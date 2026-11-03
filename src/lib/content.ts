@@ -9,7 +9,7 @@ function sectionDir(section: ContentSection) {
   return path.join(process.cwd(), "src", "content", section);
 }
 
-/** Lê o frontmatter de todos os .mdx de uma seção. Só roda em build/server. */
+/** Lê o frontmatter dos .mdx de uma seção (exceto rascunhos). Só roda em build/server. */
 export function getAllEntries(section: ContentSection): ContentEntryMeta[] {
   const dir = sectionDir(section);
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mdx"));
@@ -21,7 +21,9 @@ export function getAllEntries(section: ContentSection): ContentEntryMeta[] {
     return { slug, ...data } as ContentEntryMeta;
   });
 
-  return entries.sort((a, b) => (a.date < b.date ? 1 : -1));
+  return entries
+    .filter((entry) => entry.status !== "rascunho")
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
 export function getSlugs(section: ContentSection): string[] {

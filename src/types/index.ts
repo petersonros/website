@@ -26,7 +26,8 @@ export type ProjectCardProps = {
 
 export type Project = ProjectCardProps;
 
-export type ContentStatus = "em-breve" | "publicado";
+/** "rascunho" fica fora do build: sem página, listagem ou sitemap. */
+export type ContentStatus = "em-breve" | "publicado" | "rascunho";
 export type ContentKind = "tutorial" | "relato";
 export type ScratchCategory = "movement" | "control" | "operators";
 
