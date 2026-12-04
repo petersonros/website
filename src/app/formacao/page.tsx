@@ -21,9 +21,9 @@ export default function FormacaoPage() {
         />
 
         <p className="text-lg leading-relaxed">
-          Sou formado em <strong>Análise e Desenvolvimento de Sistemas</strong>{" "}
-          pela Estácio, na modalidade EAD. Durante o curso, documentei parte
-          dos estudos com a ideia de <em>&quot;learning in public&quot;</em> —
+          Formado em <strong>Análise e Desenvolvimento de Sistemas</strong>{" "}
+          . Durante o curso, documentei parte
+          dos estudos —
           material que aos poucos vem virando o conteúdo deste site.
         </p>
 

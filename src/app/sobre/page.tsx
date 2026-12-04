@@ -40,8 +40,7 @@ export default function SobrePage() {
           <strong>6 anos como técnico de informática</strong>, período em que
           aprofundei meus conhecimentos em hardware e programação e me{" "}
           <strong>formei em Análise e Desenvolvimento de Sistemas</strong>{" "}
-          (ADS), focado em tecnologias como <strong>Next.js</strong>,{" "}
-          <strong>TypeScript</strong>, Python e PowerShell.
+          (ADS).
         </p>
 
         <p className="text-lg leading-relaxed">
