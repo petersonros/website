@@ -18,8 +18,8 @@ export function HeroSection() {
             Olá, eu sou Peterson
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 break-words">
-            Formado em <strong>Análise e Desenvolvimento de Sistemas</strong>,
-            com uma trajetória que vem da usinagem CNC até o desenvolvimento web.
+            <strong>Desenvolvedor</strong>, apaixonado por tecnologia.
+            Unindo a precisão da usinagem à criação de sistemas e ao ensino de programação.
           </p>
           <Link
             href="/sobre"
@@ -39,7 +39,7 @@ export function HeroSection() {
               sobre.yaml
             </span>
           </div>
-          <pre className="font-mono text-sm leading-relaxed px-5 py-4 overflow-x-auto">
+          <pre className="font-mono text-sm leading-relaxed px-5 py-4 whitespace-pre-wrap break-words overflow-x-hidden">
             <code>
               <span className="text-muted-foreground">nome:</span>{" "}
               <span className="text-foreground">Peterson (Peter)</span>
@@ -48,16 +48,31 @@ export function HeroSection() {
               <span className="text-foreground">Indaiatuba, SP</span>
               {"\n"}
               <span className="text-muted-foreground">formacao:</span>{" "}
-              <span className="text-primary">Análise e Desenvolvimento de Sistemas</span>
-              {"\n"}
-              <span className="text-muted-foreground">atuacao:</span>{" "}
-              <span className="text-foreground">
-                tecnologia educacional, aulas de Scratch
+              <span className="text-primary">
+                Análise e Desenvolvimento de Sistemas
               </span>
               {"\n"}
-              <span className="text-muted-foreground">trajetoria:</span>{" "}
+              <span className="text-muted-foreground">atuacao:</span>
+              {"\n"}
+              {"  "}
+              <span className="text-foreground">- tecnologia educacional</span>
+              {"\n"}
+              {"  "}
+              <span className="text-foreground">- aulas de Scratch</span>
+              {"\n"}
+              <span className="text-muted-foreground">trajetoria:</span>
+              {"\n"}
+              {"  "}
               <span className="text-foreground">
-                20+ anos em usinagem/CNC
+                - 20+ anos em usinagem/CNC
+              </span>
+              {"\n"}
+              {"  "}
+              <span className="text-foreground">- 6+ anos atuando em TI</span>
+              {"\n"}
+              {"  "}
+              <span className="text-foreground">
+                - Apaixonado por tecnologia desde os anos 90
               </span>
               {"\n"}
               <span className="text-muted-foreground">stack:</span>
