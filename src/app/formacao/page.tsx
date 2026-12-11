@@ -1,11 +1,11 @@
 // src/app/formacao/page.tsx
 
-import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { ShufflingTitle } from "@/components/ShufflingTitle";
-import { tccTopics } from "@/data/formacao";
-import { getAllEntries } from "@/lib/content";
+import { CardLink } from "@/components/formacao/CardLink";
+import { semestres } from "@/data/formacao";
+import { getFormacaoEntries, groupByTema } from "@/lib/formacao";
 
 export const metadata: Metadata = {
   title: "Formação",
@@ -13,9 +13,29 @@ export const metadata: Metadata = {
 };
 
 export default function FormacaoPage() {
-  const baseComputacional = getAllEntries("formacao")
-    .filter((entry) => entry.serie === "Base Computacional")
-    .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+  const entries = getFormacaoEntries();
+  const tccs = entries.filter((e) => e.tipo === "tcc");
+
+  // Só entram disciplinas com artigo de estudo publicado.
+  const estudos = semestres
+    .map((semestre) => {
+      const disciplinas = [
+        ...new Map(
+          entries
+            .filter((e) => e.tipo !== "tcc" && e.disciplina.semestre === semestre.numero)
+            .map((e) => [e.disciplina.slug, e.disciplina]),
+        ).values(),
+      ].map((disciplina) => {
+        const doDisciplina = entries.filter((e) => e.disciplina === disciplina);
+        return {
+          disciplina,
+          artigos: doDisciplina.filter((e) => e.tipo !== "tcc").length,
+          temas: groupByTema(doDisciplina).length,
+        };
+      });
+      return { semestre, disciplinas };
+    })
+    .filter((s) => s.disciplinas.length > 0);
 
   return (
     <SectionWrapper>
@@ -38,50 +58,44 @@ export default function FormacaoPage() {
         </p>
 
         <ul className="grid sm:grid-cols-2 gap-4">
-          {tccTopics.map((topic) => (
-            <li key={topic.slug}>
-              <Link
-                href={`/formacao/${topic.slug}`}
-                className="hover-accent-border block h-full rounded-lg border border-border bg-card p-4 hover:shadow-lg transition-all"
-              >
-                <div className="font-mono text-xs uppercase tracking-wide text-primary mb-1">
-                  TCC
-                </div>
-                <div className="font-semibold mb-1">{topic.title}</div>
-                <p className="text-sm text-muted-foreground">
-                  {topic.description}
-                </p>
-              </Link>
+          {tccs.map((tcc) => (
+            <li key={tcc.href}>
+              <CardLink
+                href={tcc.href}
+                label="TCC"
+                title={tcc.disciplina.titulo}
+                description="TCC do curso de ADS."
+              />
             </li>
           ))}
         </ul>
 
-        {baseComputacional.length > 0 && (
+        {estudos.length > 0 && (
           <>
             <p className="text-lg leading-relaxed">
-              Também estou transformando em artigos o que estudei ao longo do
-              curso, começando por <strong>Base Computacional</strong>, do 1º
-              semestre de 2024:
+              Também estou transformando em artigos o que estudei nas
+              disciplinas do curso:
             </p>
 
-            <ul className="grid sm:grid-cols-2 gap-4">
-              {baseComputacional.map((entry) => (
-                <li key={entry.slug}>
-                  <Link
-                    href={`/formacao/${entry.slug}`}
-                    className="hover-accent-border block h-full rounded-lg border border-border bg-card p-4 hover:shadow-lg transition-all"
-                  >
-                    <div className="font-mono text-xs uppercase tracking-wide text-primary mb-1">
-                      {entry.serie} · {entry.ordem}
-                    </div>
-                    <div className="font-semibold mb-1">{entry.title}</div>
-                    <p className="text-sm text-muted-foreground">
-                      {entry.summary}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {estudos.map(({ semestre, disciplinas }) => (
+              <section key={semestre.numero} className="space-y-4">
+                <h2 className="font-mono text-sm uppercase tracking-wide text-muted-foreground">
+                  {semestre.numero}º semestre · {semestre.periodo.slice(-4)}
+                </h2>
+                <ul className="grid sm:grid-cols-2 gap-4">
+                  {disciplinas.map(({ disciplina, artigos, temas }) => (
+                    <li key={disciplina.slug}>
+                      <CardLink
+                        href={`/formacao/${disciplina.slug}`}
+                        label="Disciplina"
+                        title={disciplina.titulo}
+                        description={`${artigos} ${artigos === 1 ? "artigo" : "artigos"} · ${temas} de ${disciplina.temas.length} temas`}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </>
         )}
       </div>

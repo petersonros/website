@@ -39,11 +39,11 @@ export type ContentEntryMeta = {
   date: string;
   /** Última mudança relevante após a publicação (AAAA-MM-DD). */
   updated?: string;
-  /** Quando o conteúdo foi estudado ou feito, ex.: "Estudado no 1º semestre de 2024". */
-  periodo?: string;
-  /** Série à qual o artigo pertence e sua posição nela. */
-  serie?: string;
+  /** Formação: slug do tema (ver src/data/formacao.ts) e posição no tema. */
+  tema?: string;
   ordem?: number;
+  /** Formação: "tcc" para o TCC da disciplina. */
+  tipo?: "tcc";
   status: ContentStatus;
   kind?: ContentKind;
   tags?: string[];

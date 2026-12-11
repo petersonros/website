@@ -53,7 +53,7 @@ O site fica em `http://localhost:3000`.
 
 Cada post é um arquivo `.mdx` em `src/content/tutoriais/` ou `src/content/scratch/`, com frontmatter `title`, `summary`, `date`, `status` (`em-breve` | `publicado` | `rascunho`) e, para Scratch, `category` (`movement` | `control` | `operators`). Publicar um post novo = adicionar o arquivo e commitar.
 
-Em `src/content/formacao/`, `date` é a data real de publicação. Use `periodo` para dizer quando o assunto foi estudado (ex.: `"Estudado no 1º semestre de 2024"`) e `updated` só para mudanças relevantes depois de publicado.
+Formação segue a grade do curso: semestre → disciplina → tema, definida em `src/data/formacao.ts`. Cada artigo fica em `src/content/formacao/<disciplina>/<artigo>.mdx`, com `tema` (slug do tema, ex.: `base-computacional`) e `ordem` no frontmatter; o TCC da disciplina é `tcc.mdx` com `tipo: "tcc"`. O período ("Estudado no 1º semestre de 2024") vem do semestre da disciplina. `date` é a data real de publicação e `updated` só entra para mudanças relevantes depois de publicado. Disciplinas sem artigo publicado não aparecem no site.
 
 ## 🌐 Deploy
 

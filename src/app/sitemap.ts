@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, STATIC_ROUTES } from "@/lib/site";
 import { getAllEntries } from "@/lib/content";
+import { getFormacaoEntries } from "@/lib/formacao";
 
 export const dynamic = "force-static";
 
@@ -10,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const dynamicRoutes = [
     ...getAllEntries("tutoriais").map((entry) => `/tutoriais/${entry.slug}/`),
     ...getAllEntries("scratch").map((entry) => `/scratch/${entry.slug}/`),
+    ...new Set(getFormacaoEntries().map((e) => `/formacao/${e.disciplina.slug}/`)),
+    ...getFormacaoEntries().map((entry) => `${entry.href}/`),
   ];
 
   return [...STATIC_ROUTES, ...dynamicRoutes].map((route) => ({

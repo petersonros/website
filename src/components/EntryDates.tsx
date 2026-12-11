@@ -15,10 +15,16 @@ function FormattedDate({ iso }: { iso: string }) {
 }
 
 /** Período de estudo em destaque, seguido das datas de publicação e atualização. */
-export function EntryDates({ entry }: { entry: ContentEntryMeta }) {
+export function EntryDates({
+  entry,
+  periodo,
+}: {
+  entry: ContentEntryMeta;
+  periodo?: string;
+}) {
   return (
     <div className="mb-8 font-mono text-xs space-y-1">
-      {entry.periodo && <p className="text-primary">{entry.periodo}</p>}
+      {periodo && <p className="text-primary">{periodo}</p>}
       <p className="text-muted-foreground">
         Publicado em <FormattedDate iso={entry.date} />
         {entry.updated && (
