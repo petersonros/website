@@ -1,0 +1,103 @@
+---
+title: "Nem todo sistema operacional faz a mesma coisa"
+summary: "Monotarefa ou multitarefa, um processador ou vários, lote, transações e tempo real: os tipos de sistema operacional e por que cada um existe."
+date: "2026-12-11"
+status: "publicado"
+tema: "conceitos-basicos-de-sistemas-operacionais"
+ordem: 2
+tags: ["sistema operacional", "multitarefa", "tempo real"]
+---
+
+O sistema que roda no seu notebook, o que controla o freio ABS de um carro e o que processa os Pix de um banco têm o mesmo nome, sistema operacional, mas resolvem problemas bem diferentes. Um precisa abrir dezenas de programas ao mesmo tempo, outro precisa responder em milissegundos sem nunca atrasar e o outro precisa aguentar milhares de pedidos por segundo.
+
+## Um programa por vez
+
+Os primeiros sistemas eram **monoprogramáveis**, ou monotarefa: o processador, a memória e os periféricos ficavam inteiros pra um único programa. O próximo esperava na fila. O MS-DOS funcionava assim.
+
+O problema é o desperdício. Ler um arquivo do disco é muito lento perto da velocidade do processador. Enquanto o programa esperava o disco, o processador ficava parado, sem nada pra fazer.
+
+## Vários programas revezando
+
+Nos sistemas **multiprogramáveis**, ou multitarefa, vários programas ficam na memória ao mesmo tempo. Quando um para pra esperar o disco, a rede ou o teclado, outro usa o processador.
+
+Quem já trabalhou numa célula de usinagem conhece a ideia. Um operador cuida de três máquinas: enquanto uma está no meio de um ciclo longo, ele troca a peça da segunda e confere a medida da terceira. Se ele ficasse parado olhando a primeira até o ciclo acabar, perderia a maior parte do turno. O operador é o processador, e as máquinas são os programas.
+
+### A conta do aproveitamento
+
+Dá pra estimar quanto o processador fica ocupado. Se cada programa passa uma fração **p** do tempo esperando entrada e saída, e há **n** programas na memória, o uso da CPU é mais ou menos:
+
+**uso da CPU = 1 − pⁿ**
+
+A lógica é que o processador só fica parado quando *todos* os programas estão esperando ao mesmo tempo. Com programas que passam 80% do tempo esperando (p = 0,8):
+
+| Programas na memória | Uso da CPU |
+| --- | --- |
+| 1 | 20% |
+| 2 | 36% |
+| 4 | 59% |
+| 10 | 89% |
+
+Esse número de programas na memória se chama **grau de multiprogramação**. Com um só, o processador fica parado 80% do tempo. Com dez, quase não para.
+
+## Mais de um processador
+
+Outro jeito de fazer mais coisas ao mesmo tempo é ter mais de um processador. As vantagens são três:
+
+- **Escalabilidade**: mais processadores, mais capacidade
+- **Disponibilidade**: se um falhar, os outros continuam
+- **Balanceamento de carga**: o trabalho é dividido entre eles
+
+Esses processadores podem estar ligados de dois jeitos.
+
+### Fortemente acoplados
+
+Os processadores dividem a mesma memória e são controlados por um único sistema operacional. Existem dois tipos:
+
+- **SMP**: todos acessam a memória com a mesma velocidade. Um processador de vários núcleos, como o do seu computador ou celular, funciona assim.
+- **NUMA**: cada processador tem a sua parte da memória, mais rápida pra ele, e acessa a dos outros por uma ligação mais lenta. É comum em servidores com dois ou mais processadores na mesma placa.
+
+### Fracamente acoplados
+
+São computadores independentes, cada um com seu sistema operacional, sua memória e seus periféricos, ligados por rede. Um cluster de servidores ou um sistema distribuído na nuvem são desse tipo.
+
+## Sistemas de grande porte
+
+Os computadores de grande porte, os mainframes, oferecem serviços que um computador pessoal raramente precisa.
+
+### Processamento em lote
+
+O sistema executa tarefas de rotina sem ninguém interagindo: a folha de pagamento do mês, o relatório de vendas de uma rede de lojas, o fechamento das contas de um banco durante a madrugada.
+
+### Processamento de transações
+
+Muitas requisições pequenas, centenas ou milhares por segundo. Cada uma é simples, mas nenhuma pode se perder ou ser feita pela metade. Pagamentos, saques e reservas de passagem aérea são o exemplo clássico.
+
+### Tempo compartilhado
+
+Vários usuários remotos usam a mesma máquina ao mesmo tempo, cada um com a impressão de que ela é só dele. Foi a ideia do Multics nos anos 1960, e é o que acontece hoje quando várias pessoas acessam o mesmo servidor.
+
+## Tempo real
+
+Aqui o que importa não é fazer muito, é fazer **na hora certa**. Existem dois tipos.
+
+### Tempo real crítico
+
+Perder o prazo causa dano. O airbag precisa abrir em milissegundos, nem antes nem depois. O controle de voo de um avião não pode atrasar uma correção.
+
+O comando de uma CNC também é assim. Pra fazer um arco, ele calcula a posição de cada eixo várias vezes por segundo, em ciclos fixos. Se um cálculo atrasar, os eixos perdem a sincronia e a ferramenta deixa marca na peça, ou coisa pior. Por isso o comando não roda num sistema comum, que pode decidir atualizar alguma coisa no meio da usinagem.
+
+Existem sistemas operacionais feitos pra isso, os **RTOS**. Um dos mais conhecidos, o VxWorks, controla inclusive os robôs que a NASA mandou pra Marte.
+
+### Tempo real não crítico
+
+Atrasar é ruim, mas não quebra nada. Uma videochamada que engasga ou um áudio que falha por um instante incomodam, mas a vida segue.
+
+## Ideias que vão e voltam
+
+Tanenbaum, autor de um dos livros mais usados sobre o assunto, observa que cada novo tipo de computador repete a história dos anteriores. Os primeiros celulares eram praticamente monotarefa, como os PCs dos anos 1980. Depois ganharam multitarefa, memória protegida e vários núcleos, a mesma evolução que os computadores tinham feito décadas antes.
+
+Às vezes uma tecnologia nova deixa uma ideia obsoleta, e outra mudança a traz de volta. A máquina virtual, que era coisa de mainframe nos anos 1970, voltou com tudo com a computação em nuvem.
+
+## O que fica
+
+Não existe um sistema operacional melhor que todos. Existe o que combina com o problema: o do notebook precisa dividir bem o processador entre muitos programas, o do banco precisa não perder nenhuma transação e o da CNC precisa nunca atrasar. Entender o tipo de sistema é entender qual dessas promessas ele faz.

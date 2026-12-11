@@ -1,0 +1,71 @@
+---
+title: "Como se monta um kernel"
+summary: "Monolítico, em camadas, microkernel, híbrido e exokernel, além das máquinas virtuais: os jeitos de organizar o núcleo de um sistema operacional e o que cada escolha custa."
+date: "2026-12-11"
+status: "publicado"
+tema: "conceitos-basicos-de-sistemas-operacionais"
+ordem: 4
+tags: ["sistema operacional", "kernel", "máquina virtual", "linux"]
+---
+
+Em janeiro de 1992, o professor Andrew Tanenbaum publicou num fórum da internet uma mensagem com o título "LINUX is obsolete", o Linux é obsoleto. O Linux tinha poucos meses de vida, e o seu autor, Linus Torvalds, respondeu no mesmo dia. A discussão que se seguiu virou um clássico da computação, e o motivo da briga era uma questão de arquitetura: como organizar o núcleo de um sistema operacional.
+
+## Monolítico: tudo num bloco só
+
+No **kernel monolítico**, todas as rotinas do sistema são compiladas separadamente e depois ligadas num único programa grande. Gerência de memória, sistema de arquivos, rede e drivers ficam todos juntos, rodando em modo kernel, e qualquer parte pode chamar qualquer outra diretamente.
+
+A vantagem é a velocidade: uma rotina conversa com a outra sem intermediário. A desvantagem é que não há isolamento. Um erro num driver de placa de vídeo roda com os mesmos poderes do resto do núcleo e pode derrubar tudo. Boa parte das telas azuis do Windows ao longo dos anos veio exatamente de drivers com defeito.
+
+O Linux é monolítico. Pra não precisar recompilar tudo a cada driver novo, ele aceita **módulos**, que são carregados no núcleo com o sistema rodando. Mas, uma vez carregados, fazem parte do bloco.
+
+## Em camadas: cada um no seu andar
+
+Na **arquitetura em camadas**, o sistema é dividido em níveis, e cada camada só usa os serviços da camada logo abaixo. O hardware fica no fundo, e os programas, no topo. O primeiro sistema assim foi o THE, criado por Dijkstra na Holanda em 1968.
+
+- **Vantagens**: cada função fica isolada, o que facilita a manutenção e a busca de erros, e as camadas internas ficam protegidas pelas de fora
+- **Desvantagem**: um pedido precisa descer andar por andar, e cada passagem custa tempo
+
+Na prática, os sistemas atuais usam poucas camadas, geralmente duas: o modo usuário e o modo kernel, que vimos no [artigo anterior](/formacao/sistemas-operacionais/modo-kernel-e-system-calls).
+
+## Microkernel: o núcleo mínimo
+
+O **microkernel** vai no sentido oposto do monolítico. O núcleo fica com o mínimo possível: comunicação entre processos, o básico da memória e do escalonamento. Drivers, sistema de arquivos e rede viram processos comuns, rodando em modo usuário.
+
+A grande vantagem é a confiabilidade. Se um driver travar, só aquele processo cai, e o sistema continua funcionando. O Minix 3 vai além: tem um processo que percebe o driver morto e o reinicia sozinho.
+
+O custo é desempenho. Como as partes ficam separadas, tudo vira troca de mensagens entre processos, e cada mensagem passa pelo kernel. Ainda assim, microkernels são muito usados onde falhar não é opção. O QNX, por exemplo, roda nos painéis e centrais multimídia de muitos carros.
+
+Era esse o ponto de Tanenbaum em 1992: um kernel monolítico seria um retrocesso. Torvalds respondeu que o desempenho e a simplicidade valiam mais, e que o Linux funcionava ali, agora. Três décadas depois, o Linux monolítico domina os servidores, e o microkernel domina os sistemas embarcados críticos. Os dois tinham uma parte de razão.
+
+## Híbrido: o meio-termo
+
+Como o microkernel puro é difícil de fazer rápido, muitos sistemas ficaram no meio. O **Windows NT** foi desenhado com ideias de microkernel, mas mantém vários serviços dentro do núcleo pra ganhar velocidade. O **macOS** usa o XNU, que junta o microkernel Mach com partes do BSD num bloco só. São os chamados kernels híbridos.
+
+## Máquinas virtuais
+
+Uma **máquina virtual** cria uma camada entre o hardware e os sistemas operacionais, o **hypervisor**. Ele faz cada sistema achar que tem um computador só pra si, com processador, memória, disco e periféricos, quando na verdade todos dividem a mesma máquina física.
+
+Existem dois tipos:
+
+- **Tipo 1**: o hypervisor roda direto no hardware, sem sistema por baixo. É o que se usa em servidores e na nuvem: VMware ESXi, Hyper-V, Xen.
+- **Tipo 2**: o hypervisor é um programa comum, instalado num sistema operacional, o **hospedeiro**. O sistema virtual, o **convidado**, fica guardado num disco virtual, que é só um arquivo grande no disco do hospedeiro. VirtualBox e VMware Workstation são desse tipo.
+
+### Nem todo processador deixa
+
+Pra virtualizar, o processador precisa avisar o hypervisor sempre que o sistema convidado tentar uma instrução privilegiada. Os processadores x86 antigos tinham instruções que, em modo usuário, falhavam em silêncio em vez de avisar, e o hypervisor nem ficava sabendo. A VMware contornou isso no fim dos anos 1990 reescrevendo esses trechos de código na hora. A solução definitiva veio por volta de 2005, quando Intel e AMD colocaram suporte à virtualização no próprio processador, o **VT-x** e o **AMD-V**.
+
+### Por que a virtualização voltou
+
+Antes, cada servidor de uma empresa costumava ocupar um computador, às vezes com sistemas diferentes. Com a virtualização, todos rodam na mesma máquina física, e uma falha num não afeta os outros. É isso que a nuvem vende: quem aluga um servidor na AWS ou no Azure geralmente recebe uma máquina virtual, uma fatia de um servidor bem maior, pagando bem menos que um servidor dedicado.
+
+> **Experimente.** No Windows, abra o Gerenciador de Tarefas, vá em Desempenho e clique em CPU: aparece "Virtualização: Habilitado" ou "Desabilitado". No Linux, rode `lscpu | grep -i virtual`. E rode `lsmod` pra ver os módulos que o kernel Linux carregou.
+
+## Exokernel: dividir em vez de copiar
+
+Uma ideia de pesquisa, criada no MIT nos anos 1990. Em vez de dar a cada máquina virtual uma cópia completa do hardware, o **exokernel** divide os recursos: uma máquina recebe os blocos 0 a 1.023 do disco, outra os blocos 1.024 a 2.047, e assim por diante. O núcleo só controla quem recebeu o quê e impede que uma máquina use o recurso da outra.
+
+A vantagem é eliminar uma camada de tradução. Num hypervisor comum, cada máquina acha que o disco dela começa no bloco 0, e o hypervisor precisa converter os endereços o tempo todo. No exokernel, cada uma já usa os endereços reais. A ideia não chegou aos sistemas comerciais, mas influenciou trabalhos posteriores.
+
+## O que fica
+
+Toda arquitetura de kernel é uma troca entre velocidade e isolamento. Juntar tudo deixa o sistema rápido, mas frágil a erros. Separar deixa o sistema robusto, mas paga em desempenho. Por isso não houve um vencedor naquela discussão de 1992: cada uso pede um ponto diferente dessa balança.

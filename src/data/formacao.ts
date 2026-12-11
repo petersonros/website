@@ -223,7 +223,7 @@ export const disciplinas: Disciplina[] = [
     titulo: "Sistemas Operacionais",
     semestre: 3,
     temas: [
-      "Conceitos Básicos de SO",
+      "Conceitos Básicos de Sistemas Operacionais",
       "Processos e Gerência do Processador",
       "Memória",
       "Sistema de Arquivos",

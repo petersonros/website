@@ -1,0 +1,86 @@
+---
+title: "Modo usuário, modo kernel e as system calls"
+summary: "Por que um programa não pode mexer direto no hardware, como ele pede as coisas ao sistema operacional e o que acontece por baixo de uma simples leitura de arquivo."
+date: "2026-12-11"
+status: "publicado"
+tema: "conceitos-basicos-de-sistemas-operacionais"
+ordem: 3
+tags: ["sistema operacional", "kernel", "system calls", "linux"]
+---
+
+O navegador que você está usando agora não sabe ler um arquivo do disco. Ele não sabe mandar dados pela placa de rede nem desenhar um pixel direto na tela. Toda vez que precisa de uma dessas coisas, ele faz um pedido ao sistema operacional e espera a resposta. Esse pedido tem nome: **system call**, ou chamada de sistema.
+
+## O kernel
+
+A parte do sistema operacional que atende esses pedidos é o **núcleo**, ou **kernel**. É um conjunto de rotinas que fica entre os programas e o hardware e cuida de:
+
+- tratar as interrupções do hardware, como uma tecla apertada ou um pacote que chegou da rede
+- criar e encerrar processos e decidir quem usa o processador
+- gerenciar a memória
+- cuidar do sistema de arquivos
+- controlar os dispositivos de entrada e saída
+- dar suporte à rede
+- registrar o uso do sistema e garantir a segurança
+
+Essas tarefas não acontecem em ordem fixa. Um pacote de rede pode chegar no meio de uma gravação no disco, enquanto o usuário move o mouse. O kernel precisa lidar com tudo isso ao mesmo tempo, sem que uma coisa atropele a outra.
+
+## Dois modos de trabalho
+
+Algumas instruções do processador são perigosas: desligar as interrupções, mexer na memória de outro programa, acessar um dispositivo diretamente. Se qualquer programa pudesse usá-las, um erro bobo, ou um vírus, derrubaria o sistema inteiro. Por isso as instruções se dividem em dois grupos:
+
+- **Privilegiadas**: as que podem comprometer o sistema
+- **Não privilegiadas**: as que não oferecem risco, como fazer uma conta ou copiar um valor
+
+O próprio processador guarda em que modo está trabalhando:
+
+| | Modo usuário | Modo kernel |
+| --- | --- | --- |
+| Quem roda | os programas | o núcleo do sistema |
+| Instruções | só as não privilegiadas | todas |
+| Memória | só a do próprio programa | toda, inclusive a do sistema |
+
+Nas máquinas CNC existe uma separação parecida. O operador carrega programas, ajusta corretores e dá ciclo à vontade. Mas os parâmetros da máquina, como os limites de curso dos eixos, ficam protegidos por uma chave ou senha que só a manutenção usa. Um parâmetro errado ali pode bater a máquina. O operador trabalha em "modo usuário", e a manutenção, em "modo kernel".
+
+### E se um programa tentar mesmo assim?
+
+O hardware não deixa. Se um programa em modo usuário tenta executar uma instrução privilegiada, o próprio processador gera um erro, e o sistema operacional encerra o programa. É uma proteção por hardware, que não depende do programa ser bem-comportado.
+
+## A porta de entrada: system calls
+
+Se o programa não pode fazer sozinho, ele pede. A system call é a porta de entrada pro kernel: cada serviço do sistema tem uma chamada associada, e cada sistema operacional tem o seu conjunto, com nomes e parâmetros próprios.
+
+Quando o pedido chega, o kernel confere se o programa tem permissão pra aquilo. Se não tiver, a operação é negada e o programa recebe um aviso de erro. É assim que aparece o famoso "permissão negada" ao tentar abrir um arquivo de outro usuário.
+
+### O caminho de uma leitura
+
+Ler um arquivo parece simples, mas passa por várias etapas. No Unix, a chamada se chama `read` e recebe três informações: qual arquivo, onde guardar os dados e quantos bytes ler.
+
+1. O programa chama a função `read` da biblioteca do sistema, passando os três parâmetros
+2. A biblioteca coloca o número da chamada num lugar combinado com o sistema, geralmente um registrador do processador
+3. Ela executa uma instrução especial, a **TRAP**, que muda o processador pro modo kernel e pula pra um endereço fixo dentro do núcleo
+4. O kernel olha o número, descobre que é um `read` e confere as permissões
+5. A rotina de leitura executa e coloca os dados na memória do programa
+6. O processador volta pro modo usuário, e o programa continua da instrução seguinte, com a resposta e um código dizendo se deu certo
+
+Toda essa ida e volta tem um custo. Por isso os programas costumam ler um bloco grande de uma vez, em vez de pedir byte por byte.
+
+## POSIX e Win32
+
+Cada família de sistemas tem o seu conjunto de chamadas. Nos sistemas Unix vale o padrão **POSIX**. No Windows, os programas usam a **API Win32**. As duas fazem coisas parecidas com nomes diferentes:
+
+| O que faz | POSIX | Win32 |
+| --- | --- | --- |
+| Criar um processo | `fork` | `CreateProcess` |
+| Abrir ou criar um arquivo | `open` | `CreateFile` |
+| Ler de um arquivo | `read` | `ReadFile` |
+| Escrever num arquivo | `write` | `WriteFile` |
+| Criar uma pasta | `mkdir` | `CreateDirectory` |
+| Apagar um arquivo | `unlink` | `DeleteFile` |
+
+Tem uma diferença importante. No Unix, a função da biblioteca corresponde quase sempre a uma chamada de sistema real. No Windows, a Win32 é uma camada intermediária: os programas falam com ela, e ela faz as chamadas verdadeiras ao núcleo, que a Microsoft não documenta e muda entre versões. Isso dá liberdade pra mexer no núcleo sem quebrar os programas antigos, mas deixa menos claro o que é chamada de sistema e o que é só uma função de biblioteca. A Win32 tem milhares de funções, muitas delas só pra janelas, menus e fontes.
+
+> **Experimente.** No Linux, rode `strace ls` no terminal. Cada linha que aparece é uma system call feita pelo comando `ls`, com os parâmetros e a resposta. Pra ver só o resumo, use `strace -c ls`. Um simples "listar arquivos" faz dezenas de pedidos ao kernel.
+
+## O que fica
+
+O programa vive numa sala fechada. Pode fazer o que quiser lá dentro, mas tudo o que envolve o mundo de fora, como disco, rede, tela ou outro programa, passa por um balcão de atendimento: a system call. O kernel atende, confere a permissão e devolve o resultado. Essa separação, garantida pelo próprio processador, é o que impede um programa com defeito de levar o sistema inteiro junto.

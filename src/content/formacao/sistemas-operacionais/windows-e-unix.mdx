@@ -1,0 +1,82 @@
+---
+title: "Windows e Unix: as duas famílias por trás de quase tudo"
+summary: "Do MS-DOS ao Windows 11, do Multics ao Linux: como surgiram as duas linhagens de sistema operacional que estão em praticamente todo computador e celular."
+date: "2026-12-11"
+status: "publicado"
+tema: "conceitos-basicos-de-sistemas-operacionais"
+ordem: 1
+tags: ["sistema operacional", "windows", "unix", "linux", "história"]
+---
+
+Pegue qualquer aparelho com tela que você tenha em casa: notebook, celular, smart TV, roteador. Quase com certeza o sistema operacional dele vem de uma de duas famílias, a do **Windows** ou a do **Unix**. As duas nasceram em mundos bem diferentes, e essa origem explica muito do jeito que cada uma funciona até hoje.
+
+Em [Para que serve um sistema operacional](/formacao/arquitetura-de-computadores/sistema-operacional) eu contei essa história em poucas linhas. Aqui vai com mais calma.
+
+## A família Windows
+
+### MS-DOS: tudo em texto
+
+Em 1981 a IBM lançou o seu computador pessoal, o IBM PC, e precisava de um sistema pra ele. A Microsoft comprou um sistema pronto de uma pequena empresa de Seattle, adaptou e entregou o **MS-DOS**.
+
+Era um sistema simples:
+
+- **16 bits**, acompanhando o processador da época
+- **monotarefa**: um programa por vez
+- **monousuário**: sem contas, sem senhas
+- **linha de comando**: nada de mouse, tudo digitado
+
+### Windows 1.0 a Me: janelas por cima do DOS
+
+O Windows 1.0 saiu em 1985, e no começo não era um sistema operacional de verdade. Era uma interface gráfica que rodava por cima do MS-DOS. O Windows 3.0, o 95, o 98 e o Me melhoraram muito essa interface, mas continuaram apoiados no DOS por baixo. Quem viveu essa época lembra: um programa travado derrubava o computador inteiro com frequência.
+
+### Windows NT: um núcleo novo
+
+Em paralelo, a Microsoft contratou uma equipe vinda da DEC, liderada por Dave Cutler, pra escrever um sistema do zero. Em 1993 saiu o **Windows NT**: 32 bits, multitarefa de verdade, memória virtual, suporte a vários processadores e um núcleo totalmente novo. Ele mantinha a aparência do Windows comum e rodava parte dos programas antigos.
+
+O NT foi pensado pra empresas e servidores. O Windows 2000 continuou essa linha e trouxe o Active Directory, usado até hoje pra gerenciar usuários em redes corporativas.
+
+### Windows XP: as duas linhas viram uma
+
+Em 2001, o **Windows XP** juntou as duas famílias: a aparência e a compatibilidade da linha doméstica, em cima do núcleo NT. A linha baseada no DOS acabou ali.
+
+Desde então, todo Windows é NT por dentro: Vista, 7, 8, 10, 11 e as versões Server. Se você usa Windows hoje, está usando um descendente direto daquele projeto de 1993.
+
+## A família Unix
+
+### Multics: grande demais
+
+Em 1965, o MIT, a Bell Labs e a General Electric se juntaram pra criar o **Multics**, um sistema de tempo compartilhado, em que vários usuários usam o mesmo computador ao mesmo tempo, cada um no seu terminal. O projeto era ambicioso e foi atrasando. Em 1969 a Bell Labs saiu.
+
+### Unix: pequeno de propósito
+
+Ken Thompson, um dos pesquisadores da Bell Labs que tinham trabalhado no Multics, resolveu fazer uma versão enxuta pra um minicomputador PDP-7 que estava parado no laboratório. Escreveu em Assembly, a linguagem da própria máquina. O nome, uma brincadeira com o Multics, virou **Unix**.
+
+Assembly tem um problema: cada processador tem o seu. Pra levar o sistema pra outra máquina, era preciso reescrever quase tudo. Thompson criou a linguagem B, e Dennis Ritchie a transformou na **linguagem C**. Em 1973 o Unix foi reescrito em C, e a partir daí bastava recompilar pra rodar em outro computador. Foi uma das primeiras vezes que um sistema operacional não ficou preso ao hardware.
+
+### BSD: o Unix das universidades
+
+A AT&T, dona da Bell Labs, estava proibida por um acordo antitruste de vender software. Então licenciava o Unix pras universidades por um valor simbólico, com o código-fonte junto. A Universidade da Califórnia em Berkeley criou a sua versão, o **BSD**, e acrescentou coisas que viraram padrão: memória virtual, um sistema de arquivos mais rápido e a implementação do **TCP/IP**, o protocolo da internet.
+
+### Minix e Linux
+
+Em 1987 o professor holandês Andrew Tanenbaum escreveu o **Minix**, um Unix pequeno feito pra ensinar sistemas operacionais. Em 1991, o estudante finlandês **Linus Torvalds** começou a escrever no Minix o seu próprio kernel e publicou o código na internet. Era o **Linux**.
+
+O Linux cresceu com a ajuda de programadores voluntários do mundo inteiro e se juntou às ferramentas do projeto GNU, que já existiam desde 1983. Dessa combinação saíram as distribuições que a gente usa hoje.
+
+## POSIX: um padrão pra tantos Unix
+
+Com tantas versões, um programa feito pra um Unix nem sempre rodava em outro. O IEEE criou então o **POSIX**, um padrão que define o mínimo que todo sistema do tipo Unix precisa oferecer: as mesmas chamadas, os mesmos comandos básicos, o mesmo comportamento.
+
+Na usinagem existe algo parecido. O código G tem uma base padronizada: G00 é deslocamento rápido e G01 é interpolação linear em qualquer comando. Mas cada fabricante tem os seus ciclos e funções a mais. Um programa que usa só o básico roda em qualquer máquina. O POSIX é essa base comum dos sistemas Unix.
+
+## Onde essas famílias estão hoje
+
+- **Windows**: a maioria dos computadores de mesa e notebooks, além de muitos servidores corporativos
+- **Linux**: a maioria dos servidores da internet, todos os 500 supercomputadores mais rápidos do mundo, roteadores, smart TVs e o **Android**, que usa o kernel Linux
+- **macOS e iOS**: vêm do NeXTSTEP, o sistema que Steve Jobs criou depois de sair da Apple, que juntava o núcleo Mach com partes do BSD. O macOS é inclusive certificado oficialmente como Unix
+
+Ou seja, aquele sistema escrito pra um computador encostado num laboratório, em 1969, tem parentes em praticamente todo celular do planeta.
+
+## O que fica
+
+O Windows nasceu de um produto comercial, simples e feito pra uma máquina só, e foi crescendo até ganhar um núcleo novo com o NT. O Unix nasceu num laboratório de pesquisa, foi pras universidades com o código aberto e se espalhou porque podia ser levado pra qualquer máquina. Essa diferença de origem ainda aparece no jeito de cada um funcionar, como a gente vai ver nos próximos artigos.

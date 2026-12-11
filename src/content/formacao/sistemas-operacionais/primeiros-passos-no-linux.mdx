@@ -1,0 +1,128 @@
+---
+title: "Primeiros passos no Linux"
+summary: "O que é uma distribuição, como ler a versão do Ubuntu, como as pastas se organizam a partir da raiz, os primeiros comandos no terminal e a diferença entre software livre e código aberto."
+date: "2026-12-11"
+status: "publicado"
+tema: "conceitos-basicos-de-sistemas-operacionais"
+ordem: 5
+tags: ["linux", "ubuntu", "terminal", "software livre"]
+---
+
+Quem trabalhou com CNC já digitou comando direto no painel, no modo MDI: escreve uma linha de código, aperta o ciclo e a máquina executa na hora. O terminal do Linux é a mesma ideia. Parece intimidador no começo, mas é só uma forma de dar ordens ao sistema, uma linha de cada vez.
+
+## Linux é o kernel. E o resto?
+
+A rigor, **Linux** é só o kernel, o núcleo que Linus Torvalds começou em 1991, como contei em [Windows e Unix](/formacao/sistemas-operacionais/windows-e-unix). Sozinho ele não serve pra muita coisa: falta terminal, falta interface gráfica, faltam programas.
+
+Uma **distribuição** junta o kernel com tudo isso: as ferramentas do projeto GNU, uma interface gráfica, um instalador, um gerenciador de pacotes e uma seleção de programas. Ubuntu, Debian, Fedora, Linux Mint e Arch são distribuições diferentes, todas com o mesmo kernel por baixo.
+
+O Linux é chamado de **Unix-like**: não descende do código do Unix, mas se comporta como ele, com multitarefa e vários usuários.
+
+### Instalado ou live
+
+Uma distribuição pode ser instalada no disco, como qualquer sistema, ou usada no modo **live**: você grava num pen drive, liga o computador por ele e o sistema roda inteiro na memória RAM, sem tocar no disco. É ótimo pra testar antes de instalar, mas tudo o que você fizer some quando desligar.
+
+Outra opção segura pra começar é instalar numa máquina virtual, como o VirtualBox. Depois de instalar, vale adicionar os "Adicionais para Convidado", no menu Dispositivos, pra ajustar a resolução da tela e o compartilhamento da área de transferência.
+
+### Lendo a versão do Ubuntu
+
+O Ubuntu, uma das distribuições mais usadas, baseada no Debian, tem um jeito próprio de numerar as versões. Veja a **24.04 LTS "Noble Numbat"**:
+
+| Parte | Significado |
+| --- | --- |
+| 24 | ano de lançamento, 2024 |
+| 04 | mês de lançamento, abril |
+| LTS | *Long Term Support*: 5 anos de atualizações |
+| Noble Numbat | o codinome, sempre um adjetivo e um animal com a mesma inicial |
+
+Sai uma versão nova a cada seis meses, em abril e outubro. As LTS saem a cada dois anos, em abril dos anos pares, e são as indicadas pra quem quer estabilidade.
+
+## Uma árvore com uma raiz só
+
+No Windows, cada disco tem uma letra: C:, D:, E:. No Linux não existe isso. Tudo parte de uma raiz única, a `/`, e qualquer disco ou pen drive aparece como uma pasta em algum ponto dessa árvore.
+
+| Pasta | O que guarda |
+| --- | --- |
+| `/` | a raiz de tudo |
+| `/home` | as pastas pessoais dos usuários |
+| `/bin` e `/usr` | os programas |
+| `/etc` | os arquivos de configuração |
+| `/boot` | o kernel e os arquivos de inicialização |
+| `/dev` | os dispositivos, como discos e portas |
+| `/proc` | informações sobre os processos em execução |
+| `/var` | arquivos que mudam com frequência, como logs |
+| `/tmp` | arquivos temporários |
+| `/media` | pen drives e outros dispositivos removíveis |
+
+Uma ideia herdada do Unix é que **tudo é arquivo**. O disco aparece em `/dev`, e informações do processador aparecem como texto em `/proc`. Rode `cat /proc/cpuinfo` e veja.
+
+Outro detalhe: o Linux diferencia maiúsculas de minúsculas. `texto.txt`, `Texto.txt` e `TEXTO.txt` são três arquivos diferentes. E o separador de pastas é a barra normal, como em `/home/peter/Documentos`.
+
+## Root, o superusuário
+
+Todo sistema tem um usuário com poder total: no Windows é o **administrador**, no Linux é o **root**. O prompt do terminal mostra quem você é:
+
+```
+peter@notebook:~$
+```
+
+- `peter` é o usuário
+- `notebook` é o nome da máquina
+- `~` é a pasta pessoal, `/home/peter`
+- `$` indica usuário comum. Se aparecer `#`, você está como root
+
+No dia a dia, a gente não entra como root. Usa o `sudo` na frente de um comando pra executar só aquele com poder de administrador, e o sistema pede a senha. É a versão Linux daquela janela do Windows que pergunta se você permite alterações no dispositivo.
+
+## Os primeiros comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `pwd` | mostra em qual pasta você está |
+| `ls` | lista os arquivos da pasta |
+| `cd pasta` | entra numa pasta (`cd ..` volta uma) |
+| `mkdir nome` | cria uma pasta |
+| `cp origem destino` | copia um arquivo |
+| `mv origem destino` | move ou renomeia |
+| `rm arquivo` | apaga |
+| `cat arquivo` | mostra o conteúdo de um arquivo |
+| `man comando` | abre o manual de qualquer comando |
+
+> **Cuidado com o `rm`.** No terminal não existe lixeira. Apagou, acabou.
+
+Pra instalar programas, cada distribuição tem o seu gerenciador de pacotes. No Ubuntu é o `apt`, que explico no tutorial de [instalação de programas com apt](/tutoriais/apt-instalando-programas).
+
+### Compilando a partir do código-fonte
+
+Alguns programas são distribuídos só como código-fonte, geralmente num arquivo `.tar.gz`. Depois de baixar, descompactar e entrar na pasta, o caminho clássico é:
+
+```
+./configure
+make
+sudo make install
+```
+
+O `configure` verifica se o sistema tem tudo o que é preciso, o `make` compila e o `make install` copia o programa pro lugar certo. Hoje quase tudo já vem pronto pelo gerenciador de pacotes, mas vale conhecer.
+
+## Livre, aberto ou proprietário
+
+Os sistemas operacionais também se diferenciam pela licença, que diz o que você pode ou não fazer com eles.
+
+**Software proprietário.** O código-fonte fica com o fabricante, e a licença limita o uso, a cópia e a modificação. O Windows é assim.
+
+**Software livre.** A Free Software Foundation, fundada por Richard Stallman, define quatro liberdades, numeradas a partir do zero:
+
+- **0**: executar o programa pra qualquer propósito
+- **1**: estudar como ele funciona e adaptá-lo, o que exige acesso ao código
+- **2**: redistribuir cópias
+- **3**: melhorar o programa e distribuir as melhorias
+
+**Código aberto.** O termo foi criado em 1998 pela Open Source Initiative, com uma definição bem parecida. Na prática, quase toda licença livre também é de código aberto, e vice-versa. A diferença é mais de discurso: o software livre fala em liberdade do usuário, e o código aberto fala nas vantagens práticas de desenvolver às claras.
+
+A diferença que mais pesa no dia a dia é outra:
+
+- **Licenças copyleft**, como a GPL do Linux: quem distribui uma versão modificada precisa liberar o código das mudanças com a mesma licença
+- **Licenças permissivas**, como MIT e Apache: dá pra usar o código até num produto fechado, desde que se mantenham os créditos
+
+## O que fica
+
+O Linux parece outro mundo no começo, mas a lógica é simples: um kernel com um monte de ferramentas em volta, uma árvore de pastas que parte de um ponto só e um terminal pra dar ordens uma linha de cada vez. E por trás de tudo, uma licença que permite a qualquer um estudar, mudar e redistribuir o sistema. Foi isso que fez ele se espalhar dos servidores aos celulares.
