@@ -35,7 +35,15 @@ export type ContentEntryMeta = {
   slug: string;
   title: string;
   summary: string;
+  /** Data real de publicação (AAAA-MM-DD). */
   date: string;
+  /** Última mudança relevante após a publicação (AAAA-MM-DD). */
+  updated?: string;
+  /** Quando o conteúdo foi estudado ou feito, ex.: "Estudado no 1º semestre de 2024". */
+  periodo?: string;
+  /** Série à qual o artigo pertence e sua posição nela. */
+  serie?: string;
+  ordem?: number;
   status: ContentStatus;
   kind?: ContentKind;
   tags?: string[];

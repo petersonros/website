@@ -7,7 +7,7 @@ const ctaCards = [
   {
     href: "/formacao",
     label: "Formação ADS",
-    description: "Trajetória do curso e trabalhos de extensão.",
+    description: "Trajetória do curso e TCCs.",
     icon: GraduationCap,
   },
   {

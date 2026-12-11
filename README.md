@@ -13,7 +13,7 @@ O projeto foi planejado com foco em:
 
 - ✅ **Início** — Hero com painel `sobre.yaml` estilo editor de código e destaques do portfólio
 - ✅ **Sobre** (`/sobre`) — trajetória pessoal e profissional
-- ✅ **Formação** (`/formacao`) — curso de ADS e trabalhos de extensão
+- ✅ **Formação** (`/formacao`) — curso de ADS e TCCs
 - ✅ **Portfólio** (`/projetos`) — projetos reais, com carrossel no mobile (Swiper.js) e grid no desktop
 - ✅ **Tutoriais** (`/tutoriais`) — posts técnicos em MDX (git, deploy, organização de projetos)
 - ✅ **Scratch** (`/scratch`) — material testado em sala de aula, cards nas cores oficiais das categorias do Scratch
@@ -51,7 +51,9 @@ O site fica em `http://localhost:3000`.
 
 ### Adicionando conteúdo (Tutoriais / Scratch)
 
-Cada post é um arquivo `.mdx` em `src/content/tutoriais/` ou `src/content/scratch/`, com frontmatter `title`, `summary`, `date`, `status` (`em-breve` | `publicado`) e, para Scratch, `category` (`movement` | `control` | `operators`). Publicar um post novo = adicionar o arquivo e commitar.
+Cada post é um arquivo `.mdx` em `src/content/tutoriais/` ou `src/content/scratch/`, com frontmatter `title`, `summary`, `date`, `status` (`em-breve` | `publicado` | `rascunho`) e, para Scratch, `category` (`movement` | `control` | `operators`). Publicar um post novo = adicionar o arquivo e commitar.
+
+Em `src/content/formacao/`, `date` é a data real de publicação. Use `periodo` para dizer quando o assunto foi estudado (ex.: `"Estudado no 1º semestre de 2024"`) e `updated` só para mudanças relevantes depois de publicado.
 
 ## 🌐 Deploy
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { getAllEntries, getSlugs } from "@/lib/content";
+import { EntryDates } from "@/components/EntryDates";
 
 export const dynamicParams = false;
 
@@ -36,6 +37,7 @@ export default async function FormacaoPage({
         <h1 className="font-sans text-3xl md:text-4xl font-bold mb-4">
           {entry?.title}
         </h1>
+        {entry && <EntryDates entry={entry} />}
         <Post />
         <Link
           href="/formacao"

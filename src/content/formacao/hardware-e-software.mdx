@@ -1,0 +1,100 @@
+---
+title: "Hardware e software: do que é feito um computador"
+summary: "Processador, memória, placa-mãe, armazenamento e programas: o que cada parte do computador faz e como elas dependem umas das outras."
+date: "2026-12-11"
+periodo: "Estudado no 1º semestre de 2024"
+status: "publicado"
+disciplina: "Base Computacional"
+serie: "Base Computacional"
+ordem: 2
+tags: ["hardware", "software"]
+---
+
+> Segundo artigo da série Base Computacional. O anterior é [Das válvulas ao smartphone](/formacao/evolucao-dos-computadores).
+
+Pra quem veio da usinagem, como eu, a diferença entre hardware e software é fácil de enxergar. Uma máquina CNC parada é **hardware**: motores, fuso, mesa, painel. O programa que ela executa é **software**. Troque o programa e a mesma máquina faz outra peça, sem mexer em um parafuso.
+
+A comparação mostra também o limite. Um programa de cinco eixos não roda em uma máquina de três, por melhor que seja o programa. No computador é igual: sem placa de rede, nenhum navegador do mundo acessa a internet.
+
+## Hardware: a parte que dá pra tocar
+
+### Processador (CPU)
+
+É quem executa as instruções: somar, comparar, copiar um valor de um lugar pra outro. Cada instrução é muito simples. O que impressiona é a quantidade, na casa dos bilhões por segundo.
+
+Quatro características importam na hora de comparar:
+
+- **Clock:** o pulso que marca o ritmo do processador, medido em hertz. Um clock de 3 GHz são 3 bilhões de pulsos por segundo.
+- **Núcleos:** processadores completos dentro do mesmo chip. Com vários núcleos, dá pra executar várias tarefas ao mesmo tempo de verdade.
+- **Cache:** uma memória pequena e muito rápida, dentro do próprio chip, que guarda o que está sendo mais usado.
+- **Soquete:** o encaixe na placa-mãe. Se não for compatível, o processador nem entra.
+
+Durante muito tempo, processador melhor era o de clock mais alto. Só que clock alto gera calor, e por volta de 2005 isso virou uma barreira. A indústria mudou de estratégia: em vez de um núcleo cada vez mais rápido, vários núcleos trabalhando juntos.
+
+Por isso, comparar só os GHz hoje engana. Um processador novo de 3 GHz é bem mais rápido que um antigo com o mesmo clock.
+
+> **Overclock** é forçar o processador a trabalhar acima do clock de fábrica. Rende mais desempenho, mas também mais calor, e pode travar o sistema ou danificar o chip.
+
+### Memória RAM
+
+É a bancada de trabalho: tudo o que está aberto fica em cima dela. O programa sai do disco, vai pra RAM e só então o processador consegue trabalhar com ele.
+
+Por dentro, a RAM é como uma parede de caixinhas de correio. Cada caixinha tem um endereço e guarda 1 byte, que são 8 bits. Uma memória de 4 GB tem mais de 4 bilhões delas. O nome vem de *Random Access Memory*, memória de acesso aleatório, porque dá pra abrir qualquer caixinha sem passar pelas outras.
+
+Ela tem um defeito importante: é **volátil**. Faltou energia, perdeu tudo. É por isso que existe o botão salvar.
+
+### Armazenamento
+
+É onde os dados ficam quando o computador desliga. Se a RAM é a bancada, o armazenamento é o armário: cabe muito mais, só que demora mais pra pegar.
+
+| Tipo | Como funciona | Velocidade de leitura (aproximada) |
+| --- | --- | --- |
+| HD | discos magnéticos girando | 100 a 200 MB/s |
+| SSD SATA 3 | chips, sem peça móvel | até 550 MB/s |
+| SSD NVMe | chips ligados por PCI Express | de 2.000 a mais de 7.000 MB/s |
+
+Trocar um HD por um SSD costuma ser o upgrade que mais se sente em um computador antigo.
+
+> **MB ou Mb?** Com B maiúsculo é *byte*, com b minúsculo é *bit*, e 1 byte são 8 bits. Uma internet de 400 Mb/s baixa no máximo 50 MB por segundo. Muita reclamação de "internet lenta" vem dessa confusão.
+
+### Placa-mãe
+
+É a placa que liga tudo: processador, memória, armazenamento e periféricos. Os caminhos por onde os dados passam entre eles se chamam **barramentos**.
+
+Boa parte do que antes se comprava separado, como som, rede e vídeo, hoje já vem integrada nela. No celular isso foi levado ao extremo: quase tudo fica em uma única placa, e por isso não dá pra trocar a memória de um smartphone.
+
+### Periféricos
+
+São os dispositivos que fazem a conversa do computador com o mundo:
+
+- **Entrada:** teclado, mouse, microfone, câmera
+- **Saída:** monitor, caixa de som, impressora
+- **Entrada e saída:** tela touchscreen, placa de rede, pen drive
+
+## Software: a parte que dá função
+
+O software se divide em dois grupos.
+
+O **software de aplicação** é aquele que a gente abre de propósito pra fazer alguma coisa: navegador, editor de texto, planilha, jogo.
+
+O **software de sistema** trabalha nos bastidores pra que os aplicativos funcionem. Entram aqui:
+
+- **Sistema operacional:** Windows, Linux, macOS, Android. É o assunto do próximo artigo.
+- **Drivers:** ensinam o sistema a conversar com cada peça, como a placa de vídeo ou a impressora.
+- **Firmware:** programa gravado dentro do próprio equipamento, como a BIOS da placa-mãe.
+
+## Tudo junto: o que acontece ao abrir um programa
+
+1. Você clica no ícone, e o **mouse** (entrada) avisa o **sistema operacional**
+2. O sistema copia o programa do **SSD** pra **RAM**
+3. O **processador** lê as instruções na RAM e começa a executar
+4. O que está sendo mais usado fica no **cache**, pra ir mais rápido
+5. O resultado aparece no **monitor** (saída)
+
+Se uma dessas etapas for lenta, ela segura todas as outras. Um processador excelente com um HD antigo ainda vai demorar pra abrir o programa.
+
+## O que fica
+
+Hardware define o que **é possível** fazer. Software define o que **vai ser feito**. E, na hora de melhorar um computador, a pergunta certa não é qual a melhor peça, e sim qual é a peça que está segurando as outras.
+
+**Próximo artigo:** [Para que serve um sistema operacional](/formacao/sistema-operacional)

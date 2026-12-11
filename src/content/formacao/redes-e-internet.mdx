@@ -1,0 +1,88 @@
+---
+title: "Da ARPANET ao streaming: como a internet conectou tudo"
+summary: "De quatro computadores em 1969 até o streaming e a internet por satélite: como as redes surgiram, como um pacote encontra o destino e por que internet e web não são a mesma coisa."
+date: "2026-12-11"
+periodo: "Estudado no 1º semestre de 2024"
+status: "publicado"
+disciplina: "Base Computacional"
+serie: "Base Computacional"
+ordem: 4
+tags: ["redes", "internet", "história"]
+---
+
+> Quarto artigo da série Base Computacional. O anterior é [Para que serve um sistema operacional](/formacao/sistema-operacional).
+
+Em 29 de outubro de 1969, um computador da Universidade da Califórnia tentou enviar a palavra "LOGIN" pra outro, a uns 500 quilômetros de distância. O sistema caiu depois de duas letras. A primeira mensagem da rede que deu origem à internet foi **"LO"**.
+
+## Uma rede pra compartilhar computadores
+
+Essa rede era a **ARPANET**, financiada pelo Departamento de Defesa dos Estados Unidos. Computadores eram raros e caríssimos, e a ideia era permitir que pesquisadores usassem máquinas que estavam em outras cidades. No fim de 1969 ela tinha quatro pontos ligados.
+
+Puxar um cabo entre duas máquinas é a parte fácil. Difícil é fazer as duas se entenderem, principalmente quando são de fabricantes diferentes. Pra isso servem os **protocolos**: regras combinadas de como começar a conversa, como enviar os dados e o que fazer quando algo se perde.
+
+Em 1983, a ARPANET adotou o **TCP/IP**, que é a base da internet até hoje. Com todo mundo falando a mesma língua, redes diferentes puderam se ligar umas às outras. É daí que vem o nome: *internet*, uma rede entre redes.
+
+## Como uma mensagem chega ao destino
+
+### O endereço
+
+Cada máquina precisa de um endereço pra ser encontrada, o **endereço IP**. No formato mais conhecido, o IPv4, são quatro números de 0 a 255:
+
+| Endereço | O que é |
+| --- | --- |
+| `8.8.8.8` | um servidor público do Google |
+| `192.168.1.1` | endereço de rede local, muito usado por roteadores domésticos |
+| `127.0.0.1` | o próprio computador (o famoso *localhost*) |
+
+O IPv4 permite cerca de 4,3 bilhões de endereços. Parecia sobrar, mas acabou. Uma parte da solução foi fazer a casa toda dividir um único endereço público, trabalho que o roteador faz. A solução definitiva é o **IPv6**, com endereços bem mais longos, como `2001:4860:4860::8888`, em quantidade que dificilmente vai se esgotar.
+
+### O caminho
+
+Os dados não viajam inteiros. São cortados em **pacotes**, e cada um leva o endereço de origem e o de destino.
+
+Nas fronteiras entre as redes ficam os **roteadores**, que funcionam como agências dos correios: olham o destino e mandam o pacote pra próxima agência. Nenhum deles precisa conhecer o caminho todo, só o próximo passo. Os pacotes podem até seguir por rotas diferentes, porque o TCP coloca tudo em ordem na chegada e pede de novo o que faltou.
+
+> Dá pra ver esse caminho: rode `tracert google.com` no Windows ou `traceroute google.com` no Linux. Cada linha é um roteador no meio da viagem.
+
+## Internet não é a mesma coisa que web
+
+A **internet** é a estrada: cabos, roteadores e protocolos. A **web** é um dos serviços que passam por ela, formada pelas páginas que a gente abre no navegador. O e-mail, por exemplo, é de 1971, vinte anos mais velho que a web.
+
+A web foi criada por Tim Berners-Lee no CERN, na Suíça, e aberta ao público em 1991. Com os primeiros navegadores gráficos, a internet deixou de ser coisa de universidade. No Brasil, o acesso comercial começou em 1995.
+
+## Do barulhinho do modem à fibra
+
+A linha telefônica já chegava na casa das pessoas, então foi por ela que a internet entrou. O modem ligava pro provedor, fazia aquele barulho e ocupava o telefone da casa.
+
+A velocidade era outra realidade. Veja quanto tempo leva, na teoria, pra baixar uma música de 5 MB:
+
+| Conexão | Velocidade | Tempo |
+| --- | --- | --- |
+| Modem dos anos 1990 | 14,4 kb/s | 46 minutos |
+| Modem mais rápido da época | 56 kb/s | 12 minutos |
+| ADSL | 1 Mb/s | 40 segundos |
+| Fibra | 400 Mb/s | 0,1 segundo |
+
+O ADSL melhorou o uso da mesma linha de cobre e liberou o telefone. A fibra ótica trocou o cobre por luz.
+
+## O que cada salto permitiu
+
+**Conversar na hora.** O e-mail era rápido perto da carta, mas não era uma conversa. Vieram o IRC (1988), o ICQ (1996) e, com o smartphone, o WhatsApp (2009).
+
+**Jogar com quem está longe.** Primeiro foi em rede local, o que encheu as LAN houses. No fim de 1996, a Blizzard lançou a Battle.net junto com o jogo Diablo e ajudou a levar as partidas pra internet. Daí saíram os e-sports.
+
+**Encontrar as coisas.** Com milhões de páginas no ar, achar a certa virou um problema. O Google, de 1998, resolveu isso melhor que os concorrentes.
+
+**Assistir a qualquer hora.** Com banda larga, o vídeo deixou de ser baixado e passou a ser transmitido. O YouTube é de 2005, e a Netflix começou o streaming em 2007.
+
+**Levar a rede no bolso.** Internet, GPS e câmera no mesmo aparelho abriram espaço pra aplicativos como Waze e Uber, que só funcionam porque todo mundo está conectado ao mesmo tempo.
+
+## Pra onde vai
+
+Ainda existem regiões onde não compensa passar cabo, e é aí que entra a internet por satélite. Ela não é nova, mas os satélites antigos ficavam a quase 36 mil quilômetros de altura, e o sinal demorava pra ir e voltar. Serviços como a Starlink, que já funciona no Brasil, usam milhares de satélites a cerca de 550 quilômetros, o que reduz bastante a espera.
+
+## O que fica
+
+A internet funciona porque não tem um centro. São milhares de redes independentes que concordaram em seguir os mesmos protocolos, e cada roteador só precisa saber o próximo passo.
+
+E assim as peças se juntam: o [hardware ficou pequeno](/formacao/evolucao-dos-computadores), o [software deu função a ele](/formacao/hardware-e-software), o [sistema operacional organizou tudo](/formacao/sistema-operacional) e a rede ligou uma máquina à outra.

@@ -1,0 +1,93 @@
+---
+title: "Para que serve um sistema operacional"
+summary: "O que o Windows, o Linux ou o Android fazem por baixo da tela: o papel do sistema operacional, o que acontece ao ligar o computador e a história até os celulares."
+date: "2026-12-11"
+periodo: "Estudado no 1º semestre de 2024"
+status: "publicado"
+disciplina: "Base Computacional"
+serie: "Base Computacional"
+ordem: 3
+tags: ["sistema operacional", "linux", "windows"]
+---
+
+> Terceiro artigo da série Base Computacional. O anterior é [Hardware e software](/formacao/hardware-e-software).
+
+Existem milhares de modelos de impressora, e o editor de texto não conhece nenhum deles. Mesmo assim, você clica em imprimir e o papel sai. Quem resolve essa parte é o **sistema operacional**, o programa que fica entre o hardware e todos os outros programas.
+
+## O tradutor
+
+Na usinagem existe algo muito parecido. No software de CAM, a gente define o caminho da ferramenta sem se prender a uma máquina específica. Depois, o **pós-processador** converte aquilo no código que o comando de cada máquina entende. A peça é a mesma, mas o código muda de uma máquina pra outra.
+
+O sistema operacional faz esse papel com a ajuda dos drivers. O programa pede "salve este arquivo", sem saber se vai ser em um HD, um SSD ou um pen drive. O sistema traduz o pedido pro equipamento que estiver ali.
+
+O nome técnico disso é **abstração**: esconder os detalhes complicados atrás de um pedido simples.
+
+## As outras funções
+
+### Dividir o processador
+
+Um computador comum tem alguns núcleos e centenas de processos abertos. A conta não fecha, então o sistema reveza: cada programa usa o processador por alguns milissegundos e passa a vez. A troca é tão rápida que parece que tudo roda junto.
+
+A parte do sistema que decide quem é o próximo se chama **escalonador**.
+
+### Organizar a memória
+
+O sistema reserva um pedaço da RAM pra cada programa e impede que um mexa no pedaço do outro. É por isso que, quando um programa trava, o resto costuma continuar funcionando.
+
+Se a RAM acaba, ele usa um pedaço do disco como memória extra, a **memória virtual**. Quebra o galho, mas o disco é bem mais lento, e aí o computador começa a se arrastar.
+
+### Cuidar dos arquivos
+
+No disco só existem bits. Pastas, nomes e extensões são uma organização criada pelo sistema pra que a gente consiga achar as coisas.
+
+### Controlar as permissões
+
+O sistema decide quem pode fazer o quê. O pedido de senha de administrador no Windows, o `sudo` no Linux e o aviso de "permitir acesso à câmera?" no celular são a mesma função.
+
+> Pra ver tudo isso funcionando, abra o Gerenciador de Tarefas no Windows (Ctrl + Shift + Esc) ou rode `top` no terminal do Linux.
+
+## O que acontece ao ligar o computador
+
+Aqui tem um problema curioso. O sistema operacional é um programa, e programa precisa estar na RAM pra rodar. Só que a RAM está vazia quando o computador liga. Quem carrega o sistema, se o sistema ainda não carregou?
+
+1. O processador começa executando um programa gravado em um chip da placa-mãe: a **BIOS** ou, nos computadores mais novos, o **UEFI**
+2. Esse programa testa o hardware básico e procura um disco com sistema instalado
+3. Ele chama o **carregador de boot**, como o GRUB no Linux
+4. O carregador coloca o **kernel**, o núcleo do sistema, na RAM
+5. O kernel assume o controle e inicia o resto, até aparecer a tela de login
+
+O UEFI é o substituto da BIOS, mais rápido e com recursos de segurança como o Secure Boot. Muita gente ainda chama os dois de BIOS.
+
+## Uma história rápida
+
+**Anos 1950 e 1960.** Cada máquina tinha o seu próprio sistema, quando tinha. Programa feito pra uma não rodava em outra.
+
+**Unix (1969).** Criado nos laboratórios Bell e depois reescrito na linguagem C, o que permitiu levá-lo pra máquinas diferentes. Chegou às universidades com o código-fonte junto e formou uma geração de programadores. Tudo funcionava por comandos de texto.
+
+**MS-DOS (1981).** Veio com o PC da IBM e fez a fama da Microsoft. Também era só texto.
+
+**Macintosh (1984) e Windows (1985).** Janelas, ícones e mouse, ideias que já vinham sendo testadas nos laboratórios da Xerox. A Apple popularizou primeiro, mas foi o Windows que dominou os PCs e chegou a passar de 90% do mercado.
+
+**Linux (1991).** O estudante finlandês Linus Torvalds publicou um kernel inspirado no Unix, com código aberto. Hoje ele está na maioria dos servidores da internet.
+
+**iOS (2007) e Android (2008).** O sistema operacional chega de vez ao bolso. A Microsoft tentou entrar na disputa com o Windows Phone e acabou desistindo.
+
+Um detalhe que eu acho interessante: o Android usa o kernel Linux, e o iOS e o macOS têm raízes no Unix. Aquele sistema de 1969 tem descendentes em praticamente todo celular do planeta.
+
+## Experimente: a linha de comando
+
+A interface de texto nunca foi embora. No Windows, aperte Windows + R, digite `cmd` e dê Enter. No Linux, na maioria das distribuições, é Ctrl + Alt + T.
+
+| O que fazer | Windows (cmd) | Linux |
+| --- | --- | --- |
+| Listar os arquivos da pasta | `dir` | `ls` |
+| Entrar em uma pasta | `cd nome` | `cd nome` |
+| Ver os processos abertos | `tasklist` | `ps aux` |
+
+Nos tutoriais daqui do site eu uso bastante o terminal, como no de [instalação de programas com apt](/tutoriais/apt-instalando-programas).
+
+## O que fica
+
+O bom sistema operacional é aquele que a gente esquece que existe. Ele divide o processador, organiza a memória, guarda os arquivos e conversa com o hardware, pra que cada programa cuide só do próprio serviço.
+
+**Próximo artigo:** [Da ARPANET ao streaming: como a internet conectou tudo](/formacao/redes-e-internet)

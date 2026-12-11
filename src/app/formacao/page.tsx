@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { ShufflingTitle } from "@/components/ShufflingTitle";
 import { tccTopics } from "@/data/formacao";
+import { getAllEntries } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Formação",
@@ -12,6 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default function FormacaoPage() {
+  const baseComputacional = getAllEntries("formacao")
+    .filter((entry) => entry.serie === "Base Computacional")
+    .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+
   return (
     <SectionWrapper>
       <div className="max-w-3xl mx-auto space-y-8">
@@ -28,8 +33,8 @@ export default function FormacaoPage() {
         </p>
 
         <p className="text-lg leading-relaxed">
-          Ao longo dos cinco semestres, desenvolvi trabalhos de extensão
-          (TCCs) em diferentes áreas do curso:
+          No último semestre, desenvolvi TCCs em diferentes áreas do
+          curso:
         </p>
 
         <ul className="grid sm:grid-cols-2 gap-4">
@@ -50,6 +55,35 @@ export default function FormacaoPage() {
             </li>
           ))}
         </ul>
+
+        {baseComputacional.length > 0 && (
+          <>
+            <p className="text-lg leading-relaxed">
+              Também estou transformando em artigos o que estudei ao longo do
+              curso, começando por <strong>Base Computacional</strong>, do 1º
+              semestre de 2024:
+            </p>
+
+            <ul className="grid sm:grid-cols-2 gap-4">
+              {baseComputacional.map((entry) => (
+                <li key={entry.slug}>
+                  <Link
+                    href={`/formacao/${entry.slug}`}
+                    className="hover-accent-border block h-full rounded-lg border border-border bg-card p-4 hover:shadow-lg transition-all"
+                  >
+                    <div className="font-mono text-xs uppercase tracking-wide text-primary mb-1">
+                      {entry.serie} · {entry.ordem}
+                    </div>
+                    <div className="font-semibold mb-1">{entry.title}</div>
+                    <p className="text-sm text-muted-foreground">
+                      {entry.summary}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </SectionWrapper>
   );
