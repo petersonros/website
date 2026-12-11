@@ -1,0 +1,159 @@
+---
+title: "Ponteiros em C: guardar o endereço em vez do valor"
+summary: "O que é um ponteiro, os operadores & e *, a diferença entre passar um valor e passar um endereço para uma função, e ponteiros para structs e para funções."
+date: "2026-12-11"
+status: "publicado"
+tema: "estruturas-de-dados-conceitos-e-representacao"
+ordem: 2
+tags: ["linguagem c", "ponteiros", "memória"]
+---
+
+Pra visitar um amigo, você não precisa que ele traga a casa até você. Basta o endereço. Com ele, você chega lá, entrega um presente e até ajuda numa reforma. Um **ponteiro** é isso: uma variável que não guarda um valor, mas o **endereço** onde o valor está.
+
+## Toda variável mora num endereço
+
+A memória do computador é uma fileira enorme de posições numeradas. Quando você declara `int x = 10;`, o programa reserva algumas dessas posições e guarda o 10 ali. O número da primeira posição é o endereço de `x`.
+
+Dois operadores fazem todo o trabalho:
+
+| Operador | Lê-se | O que faz |
+| --- | --- | --- |
+| `&x` | "endereço de x" | devolve onde `x` está na memória |
+| `*p` | "conteúdo apontado por p" | vai até o endereço guardado em `p` e acessa o valor |
+
+O asterisco também aparece na declaração, pra dizer que a variável é um ponteiro:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int x = 10;
+    int *p = &x;  /* p guarda o endereço de x */
+
+    printf("valor de x:      %d\n", x);
+    printf("endereço de x:   %p\n", (void *)&x);
+    printf("conteúdo de p:   %p\n", (void *)p);
+    printf("valor via p:     %d\n", *p);
+
+    *p = 20;      /* muda x através do ponteiro */
+    printf("x agora vale:    %d\n", x);
+    return 0;
+}
+```
+
+As duas linhas de endereço imprimem o mesmo número, algo como `0x7ffd5e8c`. E a última linha mostra 20: `x` mudou sem que o nome dele aparecesse na atribuição.
+
+Quem programou macro numa CNC Fanuc já usou essa ideia. Lá, `#1` é uma variável, e `#[#1]` quer dizer "a variável cujo número está guardado em #1". Se `#1` vale 100, `#[#1]` é a `#100`. É o mesmo endereçamento indireto: um valor que aponta pra outro lugar.
+
+## Passando dados para funções
+
+Aqui está o uso mais comum de ponteiros no dia a dia. Em C, quando você passa uma variável pra uma função, a função recebe uma **cópia**.
+
+### Por valor
+
+```c
+void dobrar(int x) {
+    x = x * 2;  /* dobra a cópia */
+}
+
+int main(void) {
+    int numero = 5;
+    dobrar(numero);
+    /* numero continua 5 */
+    return 0;
+}
+```
+
+É como entregar a xerox de uma receita: a pessoa pode riscar e anotar à vontade, e o original continua intacto. É o padrão do C e o jeito mais seguro quando a função só precisa *usar* o dado, pra calcular ou mostrar alguma coisa.
+
+### Por referência
+
+Quando a função precisa *alterar* a variável original, você passa o endereço:
+
+```c
+void dobrar(int *x) {
+    *x = *x * 2;  /* dobra o original */
+}
+
+int main(void) {
+    int numero = 5;
+    dobrar(&numero);
+    /* numero agora vale 10 */
+    return 0;
+}
+```
+
+Agora é como entregar o caderno com a receita original. O exemplo clássico é trocar o valor de duas variáveis, coisa impossível de fazer só com cópias:
+
+```c
+void trocar(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+```
+
+> A função `scanf` usa exatamente isso. Em `scanf("%d", &idade)`, o `&` entrega o endereço de `idade` pra que a função possa escrever o valor digitado lá dentro. Esquecer o `&` é um dos erros mais comuns de quem está começando.
+
+## Ponteiros para structs
+
+Ponteiros também apontam pra structs. Pra acessar um campo através do ponteiro, o C tem um atalho, a seta `->`:
+
+```c
+typedef struct {
+    char nome[50];
+    int idade;
+} Pessoa;
+
+void aniversario(Pessoa *p) {
+    p->idade++;  /* o mesmo que (*p).idade++ */
+}
+```
+
+Passar o endereço de uma struct em vez de uma cópia tem outra vantagem: uma struct pode ser grande, e copiar 8 bytes de endereço é bem mais barato que copiar a ficha inteira.
+
+## Ponteiros para funções
+
+Uma função também mora num endereço da memória, e dá pra guardar esse endereço numa variável. A sintaxe assusta um pouco:
+
+```c
+float (*operacao)(int, int);
+```
+
+Lê-se assim: `operacao` é um ponteiro para uma função que recebe dois `int` e devolve um `float`. Com isso, o programa pode decidir em tempo de execução qual função chamar, como num menu em que cada opção aponta pra uma rotina.
+
+Quando uma função recebe outra como parâmetro pra chamar depois, essa função recebida se chama **callback**. A própria biblioteca do C tem um exemplo: a `qsort` ordena qualquer vetor, desde que você passe uma função dizendo como comparar dois elementos.
+
+```c
+#include <stdlib.h>
+
+int crescente(const void *a, const void *b) {
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (x > y) - (x < y);  /* -1, 0 ou 1 */
+}
+
+int main(void) {
+    int numeros[] = {42, 7, 19, 3};
+    qsort(numeros, 4, sizeof(int), crescente);
+    /* numeros agora é {3, 7, 19, 42} */
+    return 0;
+}
+```
+
+A `qsort` não sabe nada sobre os seus dados. Ela só sabe ordenar, e pergunta pra sua função quem vem antes.
+
+## Cuidados
+
+Um ponteiro que não foi inicializado aponta pra um lugar qualquer da memória. Usar esse ponteiro é pedir pra o programa travar ou, pior, mudar um dado que não tinha nada a ver. Se ainda não há pra onde apontar, use `NULL` e confira antes de usar:
+
+```c
+int *p = NULL;
+if (p != NULL) {
+    *p = 5;
+}
+```
+
+## O que fica
+
+Um ponteiro é um endereço. Com ele, uma função consegue mexer no dado original em vez de numa cópia, uma struct grande não precisa ser copiada e até funções podem ser passadas de um lado pro outro. É também a base pra montar as estruturas que crescem durante a execução, como listas e árvores, que dependem de pedir memória ao sistema na hora certa.

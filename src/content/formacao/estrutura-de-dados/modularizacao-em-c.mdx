@@ -1,0 +1,143 @@
+---
+title: "Modularização em C: dividir para conquistar"
+summary: "Como quebrar um programa em funções e arquivos com responsabilidades claras: arquivos .h e .c, abstração de dados e a diferença entre variáveis locais e globais."
+date: "2026-12-11"
+status: "publicado"
+tema: "estruturas-de-dados-conceitos-e-representacao"
+ordem: 4
+tags: ["linguagem c", "modularização", "boas práticas"]
+---
+
+Na cozinha de um restaurante grande, o chef não faz tudo sozinho. Uma pessoa cuida dos grelhados, outra dos molhos, outra das sobremesas. Cada uma conhece bem a sua parte, e juntas montam o prato. Se o molho mudar, ninguém precisa reaprender a grelhar.
+
+Um programa grande escrito num arquivo só, numa função `main` de mil linhas, é a cozinha com uma pessoa fazendo tudo. Funciona até certo ponto, e depois ninguém mais consegue mexer. **Modularizar** é dividir o programa em partes menores, os **módulos**, cada uma com uma responsabilidade bem definida.
+
+## Por que modularizar
+
+- **Entender**: dá pra ler uma parte sem precisar entender o resto
+- **Manter**: um erro fica confinado num lugar, e a correção também
+- **Testar**: cada módulo pode ser testado separado
+- **Reaproveitar**: uma função bem feita serve em vários pontos, e até em outros programas
+- **Trabalhar em equipe**: uma pessoa cuida do módulo de pagamentos enquanto outra cuida do cadastro
+
+## Funções: o primeiro nível
+
+A unidade básica é a **função**, um bloco de código com nome que faz uma tarefa e pode ser chamado de qualquer ponto do programa.
+
+Na CNC isso tem nome conhecido: **subprograma**. Em vez de repetir o mesmo bloco de furação em cada posição, o programa principal chama `M98 P1000` e o subprograma O1000 executa e volta com `M99`. Se o ciclo de furação mudar, você corrige num lugar só. Uma função em C é exatamente isso.
+
+Uma boa função faz uma coisa só, e o nome diz qual. `calcularMedia`, `exibirAluno` e `lerNotas` são boas. `processar` e `fazTudo` são sinais de que algo deveria ser dividido.
+
+## Arquivos: o segundo nível
+
+Quando o programa cresce, as funções vão pra arquivos separados. Em C, cada módulo costuma ter dois arquivos:
+
+- o **cabeçalho** (`.h`), que diz *o que* o módulo oferece: os tipos e as assinaturas das funções
+- a **implementação** (`.c`), que diz *como* cada função funciona
+
+Um módulo de alunos ficaria assim:
+
+```c
+/* aluno.h */
+#ifndef ALUNO_H
+#define ALUNO_H
+
+typedef struct {
+    char nome[50];
+    float media;
+} Aluno;
+
+void exibirAluno(Aluno a);
+int aprovado(Aluno a);
+
+#endif
+```
+
+```c
+/* aluno.c */
+#include <stdio.h>
+#include "aluno.h"
+
+void exibirAluno(Aluno a) {
+    printf("%s: %.1f\n", a.nome, a.media);
+}
+
+int aprovado(Aluno a) {
+    return a.media >= 6.0;
+}
+```
+
+```c
+/* main.c */
+#include "aluno.h"
+
+int main(void) {
+    Aluno a = {"Maria", 7.5};
+    exibirAluno(a);
+    return 0;
+}
+```
+
+E pra compilar, você passa os arquivos `.c` juntos:
+
+```
+gcc main.c aluno.c -o programa
+```
+
+As linhas com `#ifndef`, `#define` e `#endif` são uma **proteção de inclusão**. Se dois arquivos incluírem o `aluno.h`, o compilador só lê o conteúdo uma vez, e a struct não é declarada em dobro.
+
+Repare na diferença entre `<stdio.h>`, com sinais de menor e maior, e `"aluno.h"`, com aspas. Os sinais indicam um cabeçalho da biblioteca padrão. As aspas indicam um arquivo do próprio projeto.
+
+### Os cabeçalhos da biblioteca padrão
+
+| Cabeçalho | Para que serve | Exemplos |
+| --- | --- | --- |
+| `stdio.h` | entrada e saída | `printf`, `scanf` |
+| `stdlib.h` | utilidades gerais e memória | `malloc`, `free`, `rand` |
+| `string.h` | texto | `strlen`, `strcpy`, `strcmp` |
+| `math.h` | matemática | `sqrt`, `pow`, `sin` |
+| `time.h` | data e hora | `time`, `clock` |
+| `ctype.h` | testes de caractere | `isdigit`, `toupper` |
+| `stdbool.h` | tipo lógico | `bool`, `true`, `false` |
+
+## Abstração: mostrar só o necessário
+
+O cliente do restaurante vê o prato, não a receita do molho. Na programação, quem usa uma função precisa saber *o que* ela faz e *como chamar*, não como ela funciona por dentro. Isso é **abstração**.
+
+O `.h` é justamente a vitrine do módulo. Quem escreve o `main.c` lê o cabeçalho, vê que existe `aprovado(Aluno a)` e usa. Se amanhã a nota mínima mudar de 6 pra 7, só o `aluno.c` muda, e o resto do programa nem fica sabendo.
+
+Um módulo que expõe um tipo e as operações sobre ele, escondendo os detalhes, é chamado de **tipo abstrato de dados**. É a mesma ideia que as linguagens orientadas a objetos transformaram em classes.
+
+## Escopo: onde cada variável existe
+
+O **escopo** de uma variável é a região do código onde ela pode ser usada. Num hotel, a chave de cada hóspede abre só o próprio quarto, e o cartão do gerente abre todos.
+
+```c
+#include <stdio.h>
+
+int contador = 0;  /* global: visível em todo o arquivo */
+
+void registrar(void) {
+    int passo = 1;  /* local: só existe dentro de registrar */
+    contador += passo;
+}
+
+int main(void) {
+    registrar();
+    registrar();
+    printf("%d\n", contador);  /* imprime 2 */
+    /* aqui, passo não existe */
+    return 0;
+}
+```
+
+- **Local**: declarada dentro de uma função. Nasce quando a função começa e some quando ela termina. Ninguém de fora consegue mexer.
+- **Global**: declarada fora de qualquer função. Qualquer parte do programa lê e altera.
+
+Variável global é como uma lista escrita no quadro da cozinha: todo mundo vê, todo mundo pode mudar, e quando aparece um valor errado ninguém sabe quem foi. Por isso a regra prática é usar variáveis locais e passar os dados por parâmetro, deixando as globais só pro que realmente precisa ser compartilhado.
+
+> A palavra `static` na frente de uma variável global ou de uma função faz com que ela só seja visível dentro do próprio arquivo `.c`. É um jeito de esconder os detalhes internos de um módulo, reforçando a abstração.
+
+## O que fica
+
+Modularizar é organizar o programa como uma boa equipe: cada função com uma tarefa, cada arquivo com um assunto, cada variável visível só onde precisa. O `.h` mostra o que o módulo oferece, o `.c` guarda como ele faz, e o resto do programa só conversa pela vitrine. Assim, mudar uma parte não obriga a mexer em todas.

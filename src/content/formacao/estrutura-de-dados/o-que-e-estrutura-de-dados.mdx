@@ -1,0 +1,109 @@
+---
+title: "O que é uma estrutura de dados"
+summary: "Vetores, listas, pilhas, filas, árvores e grafos: os jeitos de organizar informação na memória, quando usar cada um e como a struct do C junta dados que andam juntos."
+date: "2026-12-11"
+status: "publicado"
+tema: "estruturas-de-dados-conceitos-e-representacao"
+ordem: 1
+tags: ["estrutura de dados", "linguagem c", "struct"]
+---
+
+Num almoxarifado de ferramentas bagunçado, achar uma fresa de 10 mm pode levar meia hora. Num almoxarifado organizado, com gavetas por tipo e diâmetro, leva meio minuto. As ferramentas são as mesmas. O que muda é a organização.
+
+Com os dados de um programa é igual. Uma **estrutura de dados** é a forma de organizar informações na memória pra que dê pra guardar, achar e mudar cada uma com eficiência. Escolher a estrutura certa costuma importar mais do que escrever um código esperto.
+
+Toda estrutura responde a quatro perguntas: como **inserir** um item, como **remover**, como **buscar** e como **percorrer** todos. Cada uma é boa em algumas dessas operações e ruim em outras.
+
+## Lineares: um depois do outro
+
+Nas estruturas **lineares**, os elementos ficam em sequência. Tirando o primeiro e o último, cada um tem exatamente um anterior e um próximo.
+
+### Vetor
+
+O **vetor**, ou array, guarda os elementos em posições vizinhas da memória, como caixas numeradas lado a lado. Como as caixas têm o mesmo tamanho, o programa calcula na hora onde está a posição 500, sem passar pelas outras 499.
+
+O ponto fraco é o tamanho fixo e as inserções no meio: pra colocar um item na posição 2, tudo o que vem depois precisa andar uma casa.
+
+### Lista ligada
+
+Na **lista ligada**, cada elemento guarda o seu valor e o endereço do próximo, como as contas de um colar. Os elementos podem estar espalhados pela memória.
+
+Inserir no meio é fácil: basta mudar pra onde dois elementos apontam. Em compensação, pra chegar ao quinhentésimo, é preciso passar por todos os anteriores, um a um.
+
+### Pilha
+
+A **pilha** segue a regra **LIFO** (*last in, first out*): o último que entra é o primeiro que sai. É uma pilha de pratos limpos: você põe em cima e tira de cima.
+
+O Ctrl + Z dos editores funciona assim, desfazendo primeiro a última ação. E o próprio processador usa uma pilha pra controlar as funções de um programa: a função chamada por último precisa terminar antes de voltar pra que a chamou.
+
+### Fila
+
+A **fila** segue a regra **FIFO** (*first in, first out*): o primeiro que entra é o primeiro que sai, como na fila do caixa do mercado.
+
+É o que organiza os documentos esperando a impressora, os atendimentos de um call center e as tarefas esperando a vez num servidor. A fila de peças esperando a próxima operação no chão de fábrica também é uma fila nesse sentido.
+
+| | Pilha | Fila |
+| --- | --- | --- |
+| Regra | último a entrar, primeiro a sair | primeiro a entrar, primeiro a sair |
+| Exemplo do dia a dia | pilha de pratos | fila do caixa |
+| Exemplo em computação | desfazer (Ctrl + Z) | fila de impressão |
+
+## Não lineares: várias ligações
+
+Nas estruturas **não lineares**, um elemento pode estar ligado a vários outros. Não existe um único caminho do começo ao fim.
+
+### Árvore
+
+Na **árvore**, cada elemento, chamado de **nó**, tem um único "pai" e pode ter vários "filhos". As pastas do computador são uma árvore: uma pasta está dentro de uma só, mas pode conter muitas. O organograma de uma empresa, com presidente, diretores e gerentes, também.
+
+### Grafo
+
+No **grafo**, qualquer nó pode se ligar a qualquer outro, formando uma rede. Cidades ligadas por estradas, estações de metrô, amigos numa rede social e roteadores da internet são grafos. Quando o aplicativo de mapa calcula a melhor rota, ele está percorrendo um grafo.
+
+## Struct: juntando o que anda junto
+
+Antes de montar estruturas maiores, é preciso representar cada item. Um aluno tem nome, idade e média. Guardar isso em três variáveis soltas funciona pra um aluno, mas vira bagunça com cem.
+
+Na linguagem C, a **struct** agrupa variáveis de tipos diferentes sob um mesmo nome. Cada variável dentro dela é um **campo**:
+
+```c
+struct Aluno {
+    char nome[50];
+    int idade;
+    float media;
+};
+```
+
+Na usinagem, a tabela de ferramentas do comando faz exatamente isso. Cada linha guarda o número da ferramenta, o raio, o comprimento e o desgaste. São informações de tipos diferentes, mas que só fazem sentido juntas. Cada linha da tabela é uma struct.
+
+### Typedef
+
+Sem nada a mais, toda variável desse tipo precisa ser declarada como `struct Aluno`. O **typedef** cria um apelido e deixa o código mais limpo:
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    char nome[50];
+    int idade;
+    float media;
+} Aluno;
+
+int main(void) {
+    Aluno a1 = {"João", 20, 8.5};
+    a1.idade = 21;  /* o ponto acessa um campo */
+
+    printf("%s, %d anos, média %.1f\n", a1.nome, a1.idade, a1.media);
+    return 0;
+}
+```
+
+E com a struct pronta dá pra criar um vetor delas, `Aluno turma[40];`, e ter uma turma inteira organizada num lugar só.
+
+### Encapsulamento
+
+Juntar os dados relacionados num bloco único é o primeiro passo do **encapsulamento**: tratar o aluno como uma coisa só, em vez de três variáveis que por acaso andam juntas. O código fica mais legível, as funções recebem um aluno em vez de três parâmetros e fica mais difícil misturar a idade de um com o nome de outro. Nas linguagens orientadas a objetos essa ideia vai mais longe, mas ela já começa aqui.
+
+## O que fica
+
+Estrutura de dados é a gaveta certa pra cada ferramenta. Vetor quando o acesso direto importa, lista quando o tamanho muda muito, pilha quando a última coisa precisa sair primeiro, fila quando a ordem de chegada manda, árvore pra hierarquias e grafo pra redes. E a struct é o que permite que cada item dessas estruturas seja uma ficha completa, e não um monte de dados soltos.

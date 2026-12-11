@@ -1,0 +1,137 @@
+---
+title: "Memória dinâmica em C: malloc, calloc e free"
+summary: "Quando o programa não sabe de antemão quanta memória vai precisar: a diferença entre alocação estática e dinâmica, como pedir e devolver memória e os erros que causam vazamentos."
+date: "2026-12-11"
+status: "publicado"
+tema: "estruturas-de-dados-conceitos-e-representacao"
+ordem: 3
+tags: ["linguagem c", "memória", "ponteiros"]
+---
+
+Um programa de cadastro de alunos precisa guardar quantos alunos? Uma turma pode ter 15, outra 60, e a escola inteira, 2 mil. Se o programa reservar espaço pra 2 mil sempre, desperdiça memória na maioria das vezes. Se reservar pra 40, quebra na primeira turma grande. A saída é pedir memória **durante a execução**, quando a quantidade já é conhecida.
+
+## Dois jeitos de reservar memória
+
+| | Alocação estática ou automática | Alocação dinâmica |
+| --- | --- | --- |
+| Como | declarando a variável: `int notas[40];` | pedindo ao sistema: `malloc(...)` |
+| Tamanho | definido ao escrever o código | definido com o programa rodando |
+| Quem libera | o próprio C, automaticamente | o programador, com `free` |
+| Onde fica | na **pilha** (*stack*) | no **heap** |
+
+A pilha é a mesma ideia do LIFO: cada função que começa empilha as suas variáveis, e elas somem quando a função termina. É rápida e automática, mas pequena e com prazo de validade.
+
+O **heap** é uma área maior, onde a memória fica reservada até alguém mandar liberar. É de lá que saem os blocos pedidos com `malloc`.
+
+## As três funções
+
+Todas ficam em `stdlib.h`.
+
+### malloc
+
+`malloc` (*memory allocation*) reserva um bloco de bytes e devolve um ponteiro pro começo dele. O conteúdo não é limpo: vem com o que estava na memória antes.
+
+```c
+int *notas = malloc(40 * sizeof(int));
+```
+
+O `sizeof(int)` diz quantos bytes ocupa um inteiro naquela máquina, então a conta pede espaço exato pra 40 inteiros. Com o ponteiro em mãos, o bloco funciona como um vetor comum: `notas[0]`, `notas[1]` e assim por diante.
+
+É como alugar um armário sem vistoria: você recebe a chave, mas pode ter coisa do inquilino anterior lá dentro.
+
+### calloc
+
+`calloc` (*clear allocation*) faz o mesmo, mas zera todos os bytes. Recebe a quantidade de elementos e o tamanho de cada um:
+
+```c
+int *notas = calloc(40, sizeof(int));  /* 40 inteiros, todos valendo 0 */
+```
+
+O armário vem limpo e vazio.
+
+### free
+
+`free` devolve a memória ao sistema:
+
+```c
+free(notas);
+notas = NULL;
+```
+
+Na ferramentaria, é devolver a ferramenta ao almoxarifado. Se ninguém devolve, a ficha continua no seu nome, a ferramenta não está disponível pra mais ninguém e, no fim do mês, falta ferramenta no estoque mesmo sem ninguém estar usando.
+
+Zerar o ponteiro depois do `free` não é obrigatório, mas evita um erro clássico, que aparece mais adiante.
+
+### realloc
+
+Uma quarta função completa o conjunto: `realloc` muda o tamanho de um bloco já alocado, copiando o conteúdo se precisar mudá-lo de lugar. É o que permite um vetor crescer conforme chegam novos dados.
+
+## Um exemplo completo
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int quantidade;
+    printf("Quantos alunos? ");
+    scanf("%d", &quantidade);
+
+    float *medias = malloc(quantidade * sizeof(float));
+    if (medias == NULL) {
+        printf("Memória insuficiente.\n");
+        return 1;
+    }
+
+    for (int i = 0; i < quantidade; i++) {
+        printf("Média do aluno %d: ", i + 1);
+        scanf("%f", &medias[i]);
+    }
+
+    /* ... usa as médias ... */
+
+    free(medias);
+    return 0;
+}
+```
+
+Repare no `if` logo depois do `malloc`. Se o sistema não conseguir a memória, `malloc` devolve `NULL`, e usar esse ponteiro derruba o programa. Conferir sempre é um hábito barato.
+
+> Muitos materiais escrevem `(int *)malloc(...)`, com o tipo entre parênteses na frente. Em C isso não é necessário, porque o ponteiro genérico que `malloc` devolve é convertido sozinho. O costume vem do C++, onde a conversão é obrigatória.
+
+## Os erros que mais aparecem
+
+### Vazamento de memória
+
+Acontece quando o programa perde o endereço de um bloco antes de liberá-lo. Veja:
+
+```c
+int b = 10;
+int *a = malloc(sizeof(int));
+*a = 20;
+a = &b;    /* o endereço do bloco se perdeu */
+free(a);   /* e isto tenta liberar b, que nem veio do malloc */
+```
+
+Na quarta linha, `a` passa a apontar pra `b`, e ninguém mais sabe onde está o bloco com o 20. Ele continua reservado até o programa terminar: é um **vazamento**. A última linha é ainda pior: `free` só pode receber endereços que vieram de `malloc` ou `calloc`, e liberar `b` tem resultado imprevisível. O certo é liberar primeiro e só depois mudar o ponteiro:
+
+```c
+free(a);
+a = &b;
+```
+
+Num programa que roda e termina, um vazamento pequeno passa despercebido. Num servidor que fica ligado meses, cada vazamento se soma até a memória acabar.
+
+### Ponteiro solto
+
+É usar um ponteiro depois do `free`. O endereço continua guardado na variável, mas a memória já pode ter sido entregue pra outra coisa. É por isso que vale fazer `ponteiro = NULL` logo depois de liberar.
+
+### Liberar duas vezes
+
+Chamar `free` duas vezes no mesmo bloco corrompe o controle interno do heap. O `= NULL` depois do `free` também protege disso, porque `free(NULL)` simplesmente não faz nada.
+
+> **Experimente.** No Linux, a ferramenta `valgrind` encontra esses erros. Compile com `gcc -g programa.c -o programa` e rode `valgrind --leak-check=full ./programa`. No fim, ela mostra quanta memória ficou sem liberar e em qual linha cada bloco foi alocado.
+
+## O que fica
+
+Alocação dinâmica é pedir ao sistema exatamente a memória que o programa precisa, na hora em que precisa. O preço é a responsabilidade: quem pede com `malloc` ou `calloc` precisa devolver com `free`, uma vez só, e sem perder o endereço no caminho. É essa memória pedida sob demanda que permite montar listas, filas e árvores que crescem com o programa rodando.
