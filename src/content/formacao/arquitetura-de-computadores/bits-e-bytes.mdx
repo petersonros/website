@@ -1,0 +1,87 @@
+---
+title: "Bits, bytes e o HD que veio menor do que a caixa dizia"
+summary: "O bit como menor unidade de informação, o byte, os prefixos quilo, mega e giga, e por que 1 TB vira 931 GB quando você liga o disco."
+date: "2026-12-11"
+status: "publicado"
+tema: "representacao-de-dados"
+ordem: 1
+tags: ["representacao-de-dados", "bits", "unidades"]
+---
+
+Você compra um HD de 1 TB, liga no computador e o Windows mostra 931 GB. A primeira reação é achar que foi enganado. Não foi: o fabricante e o sistema operacional estão medindo a mesma coisa com réguas diferentes. Pra entender de onde saíram esses 69 GB "sumidos", é preciso começar do menor pedaço de informação que existe num computador.
+
+## O bit
+
+Dentro do computador, tudo é sinal elétrico: tem tensão ou não tem, passa corrente ou não passa. Esses dois estados são representados por **0** e **1**, e cada um desses algarismos é um **bit** (de *binary digit*, dígito binário). É a menor unidade de informação de um sistema de computação. Não existe meio bit.
+
+Sozinho, um bit diz pouco: sim ou não, ligado ou desligado. A força vem de juntar vários.
+
+## O byte e o que vem depois
+
+Um grupo ordenado de **8 bits** forma um **byte**. Com 8 bits dá pra fazer 256 combinações diferentes, o bastante pra representar uma letra, um algarismo ou um sinal de pontuação. Por isso o byte virou a unidade prática de medir memória e arquivos.
+
+A conversão é direta:
+
+- **De bit pra byte:** divide por 8. 512 bits são 64 bytes.
+- **De byte pra bit:** multiplica por 8. 256 bytes são 2.048 bits.
+
+Subindo mais um pouco, os dados vão se organizando em camadas:
+
+- **Palavra:** um conjunto de bytes que o processador trata de uma vez. Num processador de 64 bits, a palavra tem 8 bytes.
+- **Registro:** um conjunto de palavras com sentido próprio, como os dados de um cliente.
+- **Arquivo:** um conjunto de registros.
+- **Banco de dados:** um conjunto organizado de arquivos.
+
+## b minúsculo, B maiúsculo
+
+A abreviação também importa. **b** minúsculo é bit, **B** maiúsculo é byte. É por isso que velocidade de internet aparece em Mb/s e tamanho de arquivo em MB. Confundir os dois dá um erro de oito vezes.
+
+Pra quem vem da usinagem, é o mesmo tipo de erro que trocar milímetro por polegada. O número está certo, a unidade está errada, e a peça vai pro lixo. Um `G20` no lugar de um `G21` no começo do programa faz um estrago parecido.
+
+## Os prefixos: mil ou 1.024?
+
+No dia a dia, os prefixos seguem o Sistema Internacional, em potências de 10. Da Via Dutra, o Rio fica a uns 434.000 metros de São Paulo, ou 434 km: quilo quer dizer mil.
+
+O computador, porém, trabalha em binário, e pra ele os números redondos são potências de 2. O mais perto de mil é 2^10 = 1.024. Por isso, durante décadas, "1 KB" em computação quis dizer 1.024 bytes, não 1.000. A diferença cresce a cada degrau:
+
+| Prefixo | Potência de 10 | Potência de 2 | Diferença |
+| --- | --- | --- | --- |
+| K (quilo) | 1.000 | 1.024 | 2,4% |
+| M (mega) | 1.000.000 | 1.048.576 | 4,9% |
+| G (giga) | 1.000.000.000 | 1.073.741.824 | 7,4% |
+| T (tera) | 1.000.000.000.000 | 1.099.511.627.776 | 10% |
+
+Agora o HD faz sentido. O fabricante vende em potências de 10: 1 TB são 1.000.000.000.000 bytes. O Windows divide esse número por 2^30 e mostra o resultado chamando de "GB": dá 931. Os bytes estão todos lá; só a régua mudou.
+
+> **KiB, MiB, GiB:** pra acabar com a ambiguidade, criou-se em 1998 uma notação própria pras potências de 2: **KiB** (kibibyte, 1.024 bytes), **MiB**, **GiB**, **TiB**. Muitos programas no Linux já usam essa notação. O macOS resolveu de outro jeito: passou a mostrar tudo em potências de 10, igual ao fabricante.
+
+## Mudando de prefixo
+
+Entre dois prefixos vizinhos, a conta é sempre a mesma: multiplica ou divide por 1.000 (ou por 1.024, na régua binária).
+
+- **Indo pra um prefixo maior** (de GB pra TB), o número diminui: divide.
+- **Indo pra um prefixo menor** (de GB pra KB), o número aumenta: multiplica.
+
+Pulando dois degraus, a conta se repete duas vezes. Alguns exemplos:
+
+- 52,9 GB em TB: 52,9 ÷ 1.000 = **0,0529 TB** (na régua binária, 52,9 ÷ 1.024 ≈ 0,0517)
+- 143 GB em KB: 143 × 1.000 × 1.000 = **143.000.000 KB** (na binária, 143 × 1.048.576 = 149.946.368)
+- 0,876 MB em TB: dois degraus pra cima, 0,876 ÷ 1.000.000 = **0,000000876 TB**
+
+Um jeito de não se perder é escrever a escada, B, KB, MB, GB, TB, e contar quantos degraus separam a unidade de partida da de chegada.
+
+> **Experimente:** no Windows, clique com o botão direito em qualquer arquivo e abra **Propriedades**. Ao lado de "Tamanho" aparecem o valor arredondado e o número exato de bytes; divida um pelo outro e você vai achar 1.024. No Linux, compare `df -h` com `df -H`: o primeiro usa potências de 2, o segundo potências de 10, e o mesmo disco aparece com tamanhos diferentes.
+
+## Tudo é bit, só muda a regra
+
+Um último ponto ajuda a ligar as coisas. Uma letra, uma música e uma foto, dentro do computador, são todas sequências de 0 e 1. O que muda é o **padrão de codificação** que diz como ler esses bits:
+
+- **ASCII** associa um número de 7 bits a cada caractere
+- **MP3** diz como transformar som numa sequência de bits
+- **PNG** diz como descrever os pixels de uma imagem em bits
+
+Os mesmos bits, lidos com a regra errada, viram lixo. É por isso que um arquivo aberto no programa errado mostra símbolos sem sentido.
+
+## O que fica
+
+O bit é a menor unidade de informação, e 8 bits formam um byte. Em computação, os prefixos podem valer potências de 10 (1.000) ou potências de 2 (1.024), e é dessa diferença que vem o "HD menor". E, no fim das contas, todo dado é uma sequência de bits: o que dá sentido a ela é o padrão usado pra lê-la.

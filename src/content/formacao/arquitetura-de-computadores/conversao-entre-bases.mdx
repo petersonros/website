@@ -1,0 +1,99 @@
+---
+title: "Convertendo entre bases: do decimal ao hexadecimal e de volta"
+summary: "Como passar um número de qualquer base pra outra usando o decimal como ponte, o atalho dos grupos de 3 e 4 bits, e onde o hexadecimal aparece no dia a dia."
+date: "2026-12-11"
+status: "publicado"
+tema: "representacao-de-dados"
+ordem: 3
+tags: ["representacao-de-dados", "binario", "hexadecimal"]
+---
+
+Num comando Fanuc, uma parte dos parâmetros é do tipo bit. Na tela, cada um aparece como uma fileira de oito 0 e 1, numerados de #7 a #0, e cada posição liga ou desliga uma função da máquina. Quem já precisou mexer num desses sabe que é preciso contar a posição com cuidado. Errou um bit, mudou o comportamento da máquina.
+
+É o mesmo problema que o computador tem em escala muito maior: números binários são longos, fáceis de errar e difíceis de ler. A solução é saber passar de uma base pra outra, e principalmente saber usar o hexadecimal como abreviação do binário.
+
+## O caminho geral: passar pelo decimal
+
+Pra converter de uma base qualquer pra outra, o caminho seguro tem duas etapas, com o decimal no meio, porque é nele que a gente sabe fazer conta.
+
+### Etapa 1: de qualquer base pro decimal
+
+Cada algarismo é multiplicado pelo valor da sua posição, que é a base elevada à posição (contando da direita, a partir de zero). Depois, soma tudo.
+
+Vamos converter 234 da base 6:
+
+- 2 × 6² = 2 × 36 = 72
+- 3 × 6¹ = 3 × 6 = 18
+- 4 × 6⁰ = 4 × 1 = 4
+- Soma: 72 + 18 + 4 = **94** em decimal
+
+### Etapa 2: do decimal pra qualquer base
+
+Aqui a operação é a inversa: em vez de multiplicar, divide. Divide-se o número pela base de destino, anota o resto, e repete com o quociente até ele chegar a zero. Os restos, lidos **de baixo pra cima**, formam o número.
+
+Passando 94 pra base 8:
+
+- 94 ÷ 8 = 11, resto **6**
+- 11 ÷ 8 = 1, resto **3**
+- 1 ÷ 8 = 0, resto **1**
+- Lendo os restos de baixo pra cima: **136₈**
+
+Então 234₆ = 94₁₀ = 136₈. Funciona entre quaisquer duas bases.
+
+## O binário pelo atalho das posições
+
+Com binário, a etapa 1 fica bem simples, porque cada algarismo só pode ser 0 ou 1. Basta conhecer os valores das posições:
+
+| Posição | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Valor | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+Cada 1 **liga** o valor daquela posição e cada 0 **desliga**. O número em decimal é a soma dos valores ligados. Em 101, estão ligados o 4 e o 1: vale **5**. Em 11010, estão ligados 16, 8 e 2: vale **26**.
+
+O caminho contrário funciona da mesma forma: pra escrever 13 em binário, procure as posições que somam 13. 8 + 4 + 1 = 13, então 13 é **1101**.
+
+## O atalho que dispensa o decimal
+
+Entre as bases 2, 8 e 16 existe um caminho muito mais curto. Como 8 = 2³, **cada algarismo octal corresponde exatamente a 3 bits**. E como 16 = 2⁴, **cada algarismo hexadecimal corresponde exatamente a 4 bits**. Não é preciso fazer conta nenhuma, só separar em grupos.
+
+### Binário pra octal: grupos de 3
+
+Separe o número da direita pra esquerda em grupos de três bits e converta cada grupo:
+
+- 111010111 → 111 | 010 | 111 → 7 | 2 | 7 → **727₈**
+
+### Binário pra hexadecimal: grupos de 4
+
+Mesma coisa, com grupos de quatro. Se o grupo da esquerda ficar incompleto, complete com zeros:
+
+- 1011011011 → 0010 | 1101 | 1011 → 2 | D | B → **2DB₁₆**
+
+### Octal pra hexadecimal
+
+Aqui não há atalho direto, mas o binário serve de ponte. Converta cada algarismo octal em 3 bits, depois reagrupe de 4 em 4:
+
+- 3174₈ → 011 | 001 | 111 | 100 → 011001111100
+- Reagrupando: 0110 | 0111 | 1100 → 6 | 7 | C → **67C₁₆**
+
+É por isso que o hexadecimal é tão usado: um byte, 8 bits, cabe em exatamente dois algarismos hexadecimais. O byte 11111111 é simplesmente **FF**. Muito mais fácil de ler, ditar e conferir.
+
+## Onde o hexadecimal aparece
+
+Depois que você aprende a reconhecer, ele está em todo lugar:
+
+- **Cores em páginas web:** `#FF8800` são três bytes, vermelho FF (255), verde 88 (136) e azul 00 (0). Dá um laranja.
+- **Endereço MAC** da placa de rede: seis bytes em hexadecimal, como `3C:52:82:1A:F0:07`.
+- **IPv6:** endereços como `2001:db8::1` são escritos em hexadecimal.
+- **Endereços de memória** e **códigos de erro**, como o `0x0000007B` de algumas telas azuis do Windows.
+
+> **Experimente:** a Calculadora do Windows tem o modo **Programador**. Digite um número e ela mostra o mesmo valor em HEX, DEC, OCT e BIN ao mesmo tempo, e ainda deixa clicar nos bits pra ligar e desligar. No Linux, `printf '%x\n' 255` mostra `ff`, `echo $((16#FF))` faz o caminho inverso, e `echo "obase=2; 13" | bc` mostra `1101`.
+
+## Bit também é verdadeiro ou falso
+
+Por trás de tudo isso há mais uma ideia. Além de algarismo, um bit pode ser lido como **verdadeiro ou falso**, sim ou não. Essa é a base da **lógica booleana**, criada pelo matemático britânico George Boole no século XIX, muito antes de existir computador.
+
+A ligação entre a lógica de Boole e os circuitos eletrônicos é o que permite ao hardware "calcular": portas lógicas combinam bits como verdadeiro e falso, e dessas combinações saem somas, comparações e decisões. É o assunto do próximo tema, Lógica Digital.
+
+## O que fica
+
+Pra converter entre duas bases quaisquer, passe pelo decimal: multiplique pelas posições pra chegar nele e divida sucessivamente pra sair dele. Entre binário, octal e hexadecimal há um atalho: cada algarismo octal é um grupo de 3 bits e cada hexadecimal, um grupo de 4. É por isso que o hexadecimal virou a forma padrão de escrever binário pra gente ler.

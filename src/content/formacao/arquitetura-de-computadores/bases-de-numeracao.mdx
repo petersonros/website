@@ -1,0 +1,98 @@
+---
+title: "Binário, octal e hexadecimal: contar com outros algarismos"
+summary: "Sistemas posicionais e não posicionais, o que é uma base, como contar em qualquer uma delas e como fazer soma e subtração fora do decimal."
+date: "2026-12-11"
+status: "publicado"
+tema: "representacao-de-dados"
+ordem: 2
+tags: ["representacao-de-dados", "binario", "hexadecimal"]
+---
+
+Repare no hodômetro de um carro antigo, aquele de roletes. Cada rolete vai de 0 a 9. Quando o da direita passa do 9, volta pro 0 e empurra o vizinho uma casa pra frente. É assim que a gente conta desde a escola, e a regra é tão automática que nem parece uma regra.
+
+Agora imagine um hodômetro com roletes de só dois algarismos, 0 e 1. Ele funciona do mesmo jeito, só que vira o vizinho muito mais cedo. Esse hodômetro está contando em **binário**, e entender isso é metade do caminho pra entender como o computador lida com números.
+
+## Posicional e não posicional
+
+No número romano XXX, cada X vale 10, não importa onde esteja. Isso é um sistema **não posicional**: o símbolo tem valor fixo. Fazer conta assim é um tormento, e não é à toa que ninguém multiplica em algarismos romanos.
+
+No nosso sistema, o mesmo algarismo muda de valor conforme a posição. Em 555, o primeiro 5 vale quinhentos, o segundo vale cinquenta e o último vale cinco. Isso é um sistema **posicional**, e é o que permite fazer contas coluna por coluna.
+
+## O que é uma base
+
+A **base** de um sistema posicional é a quantidade de algarismos que ele usa. Cada posição vale a base vezes a posição da direita.
+
+| Base | Nome | Algarismos |
+| --- | --- | --- |
+| 10 | decimal | 0 1 2 3 4 5 6 7 8 9 |
+| 2 | binária | 0 1 |
+| 8 | octal | 0 1 2 3 4 5 6 7 |
+| 16 | hexadecimal | 0 1 2 3 4 5 6 7 8 9 A B C D E F |
+
+A base 16 precisa de algarismos que valham de 10 a 15, e como não existe um símbolo único pra isso, usam-se letras: A vale 10, B vale 11, e assim até F, que vale 15.
+
+O computador trabalha em binário. Octal e hexadecimal entram porque 8 e 16 são potências de 2, então servem como uma forma compacta de escrever números binários longos. O próximo artigo mostra como.
+
+## Contando em qualquer base
+
+A regra do hodômetro vale pra todas:
+
+1. Cada posição cresce de 0 até o último algarismo válido da base
+2. Quando passa do último, volta pra 0 e soma 1 na posição da esquerda
+
+Em decimal: 18, 19, **20**. Em binário: 0, 1, **10**, 11, **100**, 101, 110, 111, **1000**. Em hexadecimal: ..., 8, 9, A, B, C, D, E, F, **10**.
+
+Um exemplo que costuma pegar: na base 7, qual é o número depois de 2456? Os algarismos vão de 0 a 6, e o 6 já é o último. Então ele volta pra 0 e a casa da esquerda sobe: **2460**. Depois vêm 2461, 2462, 2463. Não existe 2457 na base 7, assim como não existe um "9" em binário.
+
+> **Atenção à leitura:** "10" só quer dizer dez em decimal. Em binário, 10 é dois; em octal, é oito; em hexadecimal, é dezesseis. Quando há risco de confusão, escreve-se a base embaixo, como 10₂, ou usa-se um prefixo: `0b10` pra binário, `0x10` pra hexadecimal.
+
+## Soma em qualquer base
+
+A soma funciona como a da escola, coluna por coluna, da direita pra esquerda, com o "vai 1". A única diferença é quando o "vai 1" acontece: quando o resultado da coluna chega no valor da base.
+
+Um jeito prático:
+
+1. Some a coluna normalmente, em decimal
+2. Se o resultado for maior ou igual à base, subtraia a base e anote o que sobrou
+3. Leve 1 pra próxima coluna
+
+**Na base 8**, 64 + 35:
+
+- Coluna da direita: 4 + 5 = 9. Passou de 7, então 9 − 8 = **1**, e vai 1
+- Próxima coluna: 6 + 3 + 1 = 10. Passou de 7, então 10 − 8 = **2**, e vai 1
+- O 1 que sobrou desce: resultado **121₈**
+
+**Na base 2**, a tabela inteira cabe numa linha: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 10 (zero e vai 1). Então 1011 + 0110 = **10001**. Em decimal, 11 + 6 = 17, que é justamente 10001₂.
+
+**Na base 16**, 9A + 2F:
+
+- A + F é 10 + 15 = 25. Passou de 15, então 25 − 16 = 9, e vai 1
+- 9 + 2 + 1 = 12, que em hexadecimal é **C**
+- Resultado: **C9₁₆**
+
+## Subtração em qualquer base
+
+Aqui o detalhe é o "pede emprestado". Quando o algarismo de cima é menor que o de baixo, ele pega 1 da coluna da esquerda, e esse 1 vale **a base**: dez no decimal, dezesseis no hexadecimal, dois no binário.
+
+**Na base 16**, 5A3 − 1C7:
+
+- 3 − 7 não dá. Pede emprestado: 3 + 16 = 19, e 19 − 7 = 12, que é **C**
+- O A, que vale 10, emprestou e virou 9. 9 − C (12) não dá. Pede emprestado: 9 + 16 = 25, e 25 − 12 = 13, que é **D**
+- O 5 emprestou e virou 4. 4 − 1 = **3**
+- Resultado: **3DC₁₆**
+
+**Na base 2**, o empréstimo tem um jeito próprio. Em 1000 − 0011, a coluna da direita é 0 − 1. Não há nada pra emprestar logo ao lado, então o empréstimo vem do primeiro 1 à esquerda, e no caminho cada 0 vira 1:
+
+- 1000 passa a valer, na prática, 0 1 1 2 (o 1 virou 0, os zeros do meio viraram 1, e a coluna da direita recebeu 2)
+- 2 − 1 = 1, 1 − 1 = 0, 1 − 0 = 1, 0 − 0 = 0
+- Resultado: **0101**, ou seja, 8 − 3 = 5
+
+> **Curiosidade:** o processador não faz subtração desse jeito. A ULA usa um truque chamado **complemento de dois**, que transforma a subtração numa soma. Assim, o mesmo circuito somador serve pras duas operações.
+
+## Pra que tudo isso
+
+Dá pra viver anos usando computador sem nunca somar em hexadecimal. Mas foi assim que se programou por muito tempo: nos anos 1970, era comum ver programas em assembly com dezenas de milhares de linhas, escritos por quem pensava direto nesses números. E ainda hoje essa base aparece em endereços de memória, cores de páginas web, endereços de rede e mensagens de erro.
+
+## O que fica
+
+Num sistema posicional, o valor de cada algarismo depende da posição, e a base diz quantos algarismos existem. Contar em qualquer base segue a regra do hodômetro: chegou no último algarismo, volta pra 0 e soma 1 à esquerda. Soma e subtração funcionam como no decimal, mas o "vai 1" e o "empresta 1" valem a base.

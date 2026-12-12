@@ -1,0 +1,93 @@
+---
+title: "Do bit à letra: ASCII, Unicode e o famoso Ã©"
+summary: "Como o computador transforma bits em caracteres, da tabela ASCII ao Unicode e ao UTF-8, e por que acentos às vezes viram símbolos estranhos."
+date: "2026-12-11"
+status: "publicado"
+tema: "representacao-de-dados"
+ordem: 4
+tags: ["representacao-de-dados", "ascii", "unicode"]
+---
+
+Todo brasileiro que usa computador já viu um "OlÃ¡" onde deveria estar "Olá", ou um "AÃ§Ãºcar" num e-mail. Não é vírus nem arquivo corrompido. É um texto gravado com uma tabela de caracteres e lido com outra. Pra entender por que isso acontece, é preciso ver como o computador, que só guarda números, consegue guardar letras.
+
+## Tipos de dado
+
+Na hora de representar informação, o computador trabalha com três tipos básicos:
+
+- **Numérico:** os números, inteiros ou com casas decimais
+- **Lógico:** verdadeiro ou falso
+- **Caractere:** letras, algarismos, pontuação e outros símbolos, ou seja, tudo o que serve pra escrever um texto
+
+Os dois primeiros se representam em binário de forma mais ou menos natural. O caractere não: não existe nada no "A" que diga qual sequência de bits ele deve ser. Alguém precisa combinar. Essa combinação é uma **tabela de representação de dados**: uma lista que associa cada símbolo a um número.
+
+## ASCII
+
+A tabela mais famosa é o **ASCII** (*American Standard Code for Information Interchange*), padronizada nos anos 1960. Ela usa **7 bits** por caractere, o que dá 2^7 = **128** símbolos.
+
+| Faixa (hex) | O que tem |
+| --- | --- |
+| 00 a 1F | caracteres de controle, que não aparecem na tela |
+| 20 | espaço |
+| 30 a 39 | algarismos de 0 a 9 |
+| 41 a 5A | letras maiúsculas, de A a Z |
+| 61 a 7A | letras minúsculas, de a a z |
+| o resto | pontuação e símbolos como `! ? @ # ( ) [ ] + =` |
+
+A palavra ROMA, por exemplo, vira:
+
+| Letra | Decimal | Hexadecimal | Binário |
+| --- | --- | --- | --- |
+| R | 82 | 52 | 1010010 |
+| O | 79 | 4F | 1001111 |
+| M | 77 | 4D | 1001101 |
+| A | 65 | 41 | 1000001 |
+
+Um detalhe bonito: a diferença entre "A" (41) e "a" (61) é exatamente 20 em hexadecimal, 32 em decimal. Ou seja, maiúscula e minúscula diferem em **um único bit**. Pra trocar a caixa de uma letra, basta ligar ou desligar esse bit.
+
+### Os caracteres de controle
+
+Os 32 primeiros códigos não são letras: são comandos, herdados dos teletipos e das máquinas de escrever. Dois deles sobrevivem até hoje em todo arquivo de texto:
+
+- **CR** (*Carriage Return*, 0D): volta o carro pro começo da linha
+- **LF** (*Line Feed*, 0A): desce o papel uma linha
+
+O Windows termina cada linha com CR + LF; Linux e macOS, só com LF. Por isso um arquivo de texto feito num sistema às vezes aparece todo emendado, ou com `^M` no fim das linhas, no outro.
+
+Quem programa CNC também esbarra neles. No código ISO, o fim de bloco que o comando Fanuc mostra como `;` é gravado como um LF. E os comandos mais antigos ainda perguntam, na hora de transmitir um programa pela serial, se o código é **ISO** ou **EIA**, que são justamente duas tabelas diferentes pra representar os mesmos caracteres.
+
+## O problema dos acentos
+
+O ASCII foi feito pro inglês. Não tem á, ç, ã, nem ñ, nem nenhum caractere de alfabetos como o grego, o árabe ou o chinês.
+
+A primeira saída foi usar o oitavo bit do byte, que o ASCII deixava livre, pra ganhar mais 128 posições. Só que cada região usou essas posições de um jeito. A tabela Latin-1, usada no Ocidente, pôs o "é" na posição E9. Outras tabelas puseram outros caracteres no mesmo lugar. Um texto escrito com uma tabela e lido com outra trocava letras sem avisar.
+
+## Unicode
+
+A resposta definitiva veio no começo dos anos 1990 com o **Unicode**: um padrão internacional que dá **um número único pra cada caractere** de todos os sistemas de escrita. Esse número se chama **ponto de código** e é escrito como `U+` seguido do valor em hexadecimal:
+
+- S = U+0053
+- A = U+0041
+- é = U+00E9
+- € = U+20AC
+- 😀 = U+1F600
+
+Os primeiros 128 pontos de código são idênticos ao ASCII, o que manteve tudo o que já existia funcionando.
+
+A primeira versão do Unicode usava 16 bits, o que dava 65.536 caracteres, e muito material didático ainda descreve assim. Não foi suficiente: hoje o padrão comporta mais de 1,1 milhão de pontos de código e já usa mais de 150 mil, incluindo os emojis. Quem decide o que entra é o **Consórcio Unicode**, que avalia as propostas de novos caracteres todo ano.
+
+## UTF-8: como o Unicode vira bytes
+
+O Unicode diz *qual número* cada caractere tem. Falta dizer *como gravar* esse número em bytes. A forma mais usada é o **UTF-8**, hoje presente em quase todas as páginas da web:
+
+- Os caracteres do ASCII ocupam **1 byte**, exatamente como antes
+- Letras acentuadas ocupam **2 bytes**
+- Outros alfabetos e símbolos ocupam **3 bytes**
+- Emojis e caracteres raros ocupam **4 bytes**
+
+Agora dá pra explicar o "Ã©". Em UTF-8, o "é" é gravado como dois bytes: C3 e A9. Um programa que lê esse texto achando que é Latin-1 interpreta cada byte como um caractere: C3 é "Ã" e A9 é "©". O "é" vira "Ã©". Os bytes estão certos; a tabela usada pra ler é que está errada.
+
+> **Experimente:** no Linux, `echo -n "é" | xxd` mostra os dois bytes `c3a9`, e `echo -n "A" | xxd -b` mostra o 01000001 do "A". No Windows, segure **Alt** e digite **0233** no teclado numérico: aparece um "é", que é o código dele na tabela usada pelo Windows. Pra ver o problema do Ã© na prática, abra um arquivo de texto com acentos no Bloco de Notas e use **Salvar como** com outra codificação.
+
+## O que fica
+
+Uma letra, pro computador, é só um número, e uma tabela de representação diz qual número é qual letra. O ASCII cobre 128 caracteres em 7 bits e foi feito pro inglês. O Unicode dá um número único pra cada caractere de qualquer idioma, e o UTF-8 é a forma mais comum de gravar esse número em bytes. Quando um texto aparece com símbolos estranhos no lugar dos acentos, quase sempre a causa é ter sido lido com uma tabela diferente da usada pra gravar.
