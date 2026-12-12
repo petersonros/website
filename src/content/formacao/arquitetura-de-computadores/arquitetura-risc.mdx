@@ -1,0 +1,110 @@
+---
+title: "RISC: poucas instruções, todas rápidas"
+summary: "As premissas da arquitetura RISC, o papel do compilador, como ficam o pipeline e o acesso à memória, e por que os processadores atuais são híbridos."
+date: "2026-12-11"
+status: "publicado"
+tema: "arquitetura-cisc-x-risc"
+ordem: 2
+tags: ["risc", "processador", "conjunto-de-instrucoes", "arm"]
+---
+
+Um programa CNC gerado por CAM raramente usa ciclos fixos. Uma superfície complexa sai como milhares de linhas `G01`, cada uma um movimento curto em linha reta. Nenhuma linha é sofisticada, mas o comando executa todas no mesmo ritmo, uma atrás da outra, sem precisar parar pra interpretar nada complicado. O trabalho difícil ficou com o software que gerou o programa.
+
+No começo dos anos 1980, um grupo de pesquisadores propôs construir processadores com essa mesma lógica. A proposta se chamou **RISC**, e hoje ela está dentro do seu celular.
+
+## De onde veio o RISC
+
+Estudando como os programas usavam os processadores da época, os pesquisadores encontraram três problemas:
+
+- **Instruções complexas pouco usadas:** a maioria dos programas, compilados a partir de linguagens de alto nível, usava quase só as instruções simples. As sofisticadas ocupavam espaço no chip e raramente eram executadas.
+- **Tempos imprevisíveis:** com tantos modos de endereçamento, cada instrução levava um número diferente de ciclos, o que atrapalhava o pipeline.
+- **Poucos registradores:** a unidade de controle microprogramada ocupava tanto espaço que sobravam poucos registradores, e os programas viviam indo à memória.
+
+A resposta foi **RISC** (*Reduced Instruction Set Computer*, computador com conjunto reduzido de instruções). Os nomes mais associados a ela são **David Patterson**, em Berkeley, e **John Hennessy**, em Stanford, que em 2017 receberam o Prêmio Turing, o mais importante da computação, por esse trabalho.
+
+## As premissas
+
+### Poucas instruções, simples
+
+O conjunto de instruções é pequeno, e as operações complexas são montadas combinando instruções simples. Com menos instruções, todas com **tamanho fixo**, a decodificação fica simples, e a unidade de controle pode ser feita direto em circuito, **sem microcódigo**.
+
+O espaço economizado vira **registradores**. Enquanto os CISC clássicos tinham uns 8, os processadores RISC costumam ter **32 ou mais**, e alguns chegam a centenas.
+
+### Só LOAD e STORE vão à memória
+
+As instruções comuns operam **apenas sobre registradores**: o endereçamento é sempre **R-R**. Só duas instruções acessam a memória:
+
+- **LOAD:** traz um valor da memória pra um registrador
+- **STORE:** grava o valor de um registrador na memória
+
+Por isso o RISC também é chamado de arquitetura **load/store**.
+
+### Instruções com duração parecida
+
+Como quase tudo acontece nos registradores, cada etapa de uma instrução pode ser feita em **um ciclo de clock**. Instruções com o mesmo tamanho e o mesmo ritmo encaixam perfeitamente no pipeline. As exceções são justamente LOAD e STORE, que dependem da memória.
+
+## O mesmo exemplo, do jeito RISC
+
+No artigo anterior, somar 5 a uma variável `a` na memória era uma única instrução CISC. Num processador RISC, não existe instrução que some direto na memória. A operação vira três:
+
+1. `LOAD R1, [a]`: traz o valor de `a` pra um registrador
+2. `ADDI R1, R1, 5`: soma 5 no registrador
+3. `STORE R1, [a]`: grava o resultado de volta em `a`
+
+O pipeline RISC clássico tem cinco estágios:
+
+1. **BI:** buscar a instrução
+2. **DI:** decodificar a instrução e ler os registradores
+3. **EXE:** executar a operação na ULA
+4. **AM:** acessar a memória, só pra LOAD e STORE
+5. **WB:** gravar o resultado no registrador (*write back*)
+
+Cada instrução começa um ciclo depois da anterior. Mas a soma precisa do valor que o LOAD está trazendo da memória, e tem que esperar ele chegar. Nesse exemplo, com o tempo de acesso à memória, as três instruções levam uns **10 ciclos**, contra os 7 do CISC.
+
+À primeira vista, o RISC perdeu.
+
+## O truque está no compilador
+
+A diferença aparece num programa de verdade. Com 32 registradores, uma variável é carregada **uma vez**, fica no registrador enquanto é usada, e só volta pra memória no fim. Num laço que soma 5 a `a` mil vezes, o CISC faz mil idas e voltas à memória. O RISC faz um LOAD, mil somas de um ciclo cada e um STORE.
+
+Quem organiza isso é o **compilador**. Cabe a ele traduzir o código de alto nível pro conjunto reduzido de instruções, manter os dados nos registradores e reduzir ao mínimo os acessos à memória. Se fizer bem o trabalho, o pipeline fica perto do ideal: **uma instrução terminada por ciclo**.
+
+É a mesma divisão de tarefas do CAM. O comando só precisa executar movimentos simples muito bem; a inteligência fica no software que gera o programa.
+
+## Processadores RISC
+
+| Arquitetura | Ano | Onde aparece |
+| --- | --- | --- |
+| MIPS | 1981 | estações de trabalho, roteadores, consoles como o PlayStation 1 e 2 |
+| ARM | 1983 | praticamente todos os celulares e tablets, Macs desde 2020 |
+| SPARC | 1985 | servidores da Sun |
+| PowerPC | 1990 | Macs até 2006, consoles como o Xbox 360 e o PlayStation 3 |
+| RISC-V | 2010 | arquitetura aberta, livre de licença, em expansão |
+
+O RISC foi o que tornou possíveis os processadores pequenos, baratos e econômicos em energia que estão em celulares, relógios e aparelhos de **Internet das Coisas**.
+
+## Comparando
+
+| | CISC | RISC |
+| --- | --- | --- |
+| Conjunto de instruções | grande, com instruções complexas | pequeno, com instruções simples |
+| Tamanho das instruções | variável | fixo |
+| Acesso à memória | quase qualquer instrução | só LOAD e STORE |
+| Modos de endereçamento | vários (R-R, R-M, M-M) | R-R |
+| Unidade de controle | microprogramada, complexa | em circuito, simples |
+| Registradores | poucos | muitos |
+| Trabalho pesado fica com | o hardware | o compilador |
+
+## Hoje, todo mundo é híbrido
+
+A disputa terminou sem um vencedor puro. Os processadores x86 da Intel e da AMD continuam aceitando o conjunto de instruções CISC, por compatibilidade com décadas de software. Mas, desde o Pentium Pro, em 1995, eles **traduzem internamente** cada instrução complexa em **micro-operações** simples, no estilo RISC, e é isso que o pipeline de fato executa. Por fora, CISC; por dentro, RISC.
+
+O caminho inverso também aconteceu. Os processadores ARM atuais ganharam instruções bem mais elaboradas que as do RISC original, como as de criptografia e as que processam vários dados de uma vez.
+
+Na prática, o que separa um notebook com processador x86 de um com ARM hoje é muito mais compatibilidade de software e consumo de energia do que a velha discussão sobre o tamanho do conjunto de instruções.
+
+> **Experimente:** no Windows, abra **Configurações > Sistema > Sobre** e veja o "Tipo de sistema": processador baseado em x64 ou em ARM. No Linux, `uname -m` mostra `x86_64` pra x86 de 64 bits e `aarch64` pra ARM de 64 bits.
+
+## O que fica
+
+O RISC trocou a variedade de instruções por simplicidade: poucas instruções de tamanho fixo, operações só entre registradores, memória acessada apenas por LOAD e STORE, e muitos registradores. Cada instrução faz menos, mas todas fluem pelo pipeline no mesmo ritmo, e o compilador se encarrega de evitar idas à memória. Os processadores atuais misturam as duas abordagens: o x86 é CISC por fora e RISC por dentro.

@@ -1,0 +1,84 @@
+---
+title: "CISC: uma instrução pra cada tarefa"
+summary: "Como os processadores foram ganhando instruções cada vez mais complexas, o que são os modos de endereçamento e qual o preço de uma unidade de controle microprogramada."
+date: "2026-12-11"
+status: "publicado"
+tema: "arquitetura-cisc-x-risc"
+ordem: 1
+tags: ["cisc", "processador", "conjunto-de-instrucoes"]
+---
+
+Quem programa CNC à mão conhece o valor de um ciclo fixo. Uma única linha com `G83` faz uma furação profunda inteira: desce um pouco, recua pra quebrar o cavaco, desce mais, recua de novo, até a profundidade final. Sem o ciclo, seriam dezenas de linhas de `G00` e `G01`. O comando sabe expandir aquela linha em todos os movimentos, e o programador escreve menos.
+
+Durante décadas, os processadores evoluíram com essa mesma filosofia: pra cada tarefa comum, uma instrução pronta. Essa abordagem só ganhou nome depois que surgiu a concorrente. Hoje ela é chamada de **CISC**.
+
+## O que é CISC
+
+**CISC** quer dizer *Complex Instruction Set Computer*, computador com conjunto complexo de instruções. A ideia é oferecer instruções específicas pro maior número possível de situações, com graus de complexidade bem diferentes. Uma única instrução pode buscar os operandos na memória principal, fazer a conta na ULA e gravar o resultado de volta na memória.
+
+Ninguém sentou pra "inventar o CISC". Os processadores foram crescendo assim de forma natural. À medida que a fabricação melhorava, dava pra colocar mais circuito no chip, e os fabricantes acrescentavam instruções pra problemas que antes exigiam várias. Em vez de multiplicar com uma sequência de somas, uma instrução de multiplicação. Em vez de um laço pra copiar um bloco de memória, uma instrução que copia o bloco.
+
+O nome só apareceu no começo dos anos 1980, quando a abordagem **RISC** foi proposta. Os processadores que existiam até então passaram a ser chamados de CISC, por contraste.
+
+## Instruções de todos os tamanhos
+
+Uma consequência dessa filosofia é que as instruções têm tamanhos muito diferentes. Uma instrução simples cabe em um byte; uma complexa, com vários operandos e endereços, ocupa muitos.
+
+| Processador | Ano | Tamanho das instruções |
+| --- | --- | --- |
+| IBM 370 | 1970 | 2 a 6 bytes |
+| Intel 8008 | 1972 | 1 a 3 bytes |
+| VAX-11 | 1978 | 2 a 57 bytes |
+| Intel 286 | 1982 | 2 a 5 bytes |
+| Intel 386 | 1985 | 2 a 16 bytes |
+
+Instruções de tamanho variável economizam memória, o que fazia muita diferença quando ela era cara. Em troca, o processador só sabe onde termina uma instrução depois de começar a decodificá-la.
+
+## Os modos de endereçamento
+
+A marca mais característica do CISC é a variedade de **modos de endereçamento**, ou seja, de lugares de onde uma instrução pode tirar os operandos e onde pode guardar o resultado:
+
+- **R-R** (registrador-registrador): operandos e resultado estão em registradores
+- **R-M** (registrador-memória): pelo menos um elemento está na memória e pelo menos um num registrador
+- **M-M** (memória-memória): operandos e resultado estão todos na memória
+
+A instrução CISC típica é uma operação completa: busca na memória, calcula e guarda na memória, tudo de uma vez.
+
+### Um exemplo: somar 5 a uma variável
+
+Imagine uma linha de um programa em alto nível que soma 5 a uma variável `a`, guardada na memória:
+
+- `a = a + 5`
+
+No 386, isso vira **uma única instrução**, algo como `ADD [a], 5`: some 5 ao conteúdo do endereço de `a` e guarde ali mesmo. A tradução é quase direta, uma linha de alto nível pra uma instrução de máquina, o que facilita muito a vida do compilador.
+
+Só que "uma instrução" não quer dizer "rápida". Segundo o manual do 386, essa soma leva **2 ciclos de clock** quando o operando está num registrador, e **7 ciclos** quando está na memória. A diferença é o tempo de ir à memória buscar o valor e depois gravar o resultado.
+
+## O preço: a unidade de controle
+
+Com centenas de instruções, cada uma com vários modos de endereçamento, decodificar uma instrução vira um trabalho complicado. A solução dos processadores CISC é a **microprogramação**: dentro da unidade de controle há uma pequena memória com um "programa" pra cada instrução, chamado **microcódigo**. Cada instrução complexa é executada como uma sequência de micro-operações simples.
+
+É exatamente o que o comando da CNC faz com o `G83`: a linha é uma só, mas por dentro o comando tem a receita de todos os movimentos que ela representa.
+
+Essa unidade de controle ocupa muito espaço no chip, e sobra pouco pros **registradores**. Os processadores x86 clássicos tinham só **8 registradores** de uso geral. Com poucos registradores, os dados vivem na memória, e cada ida à memória custa caro.
+
+E como cada instrução leva um tempo diferente, dependendo de quantas vezes precisa ir à memória, o processador fica imprevisível. Isso atrapalha o **pipeline**, que funciona melhor quando todas as etapas levam o mesmo tempo.
+
+## Pipelines cada vez mais longos
+
+Pra extrair desempenho de instruções tão variadas, os processadores CISC da Intel foram aumentando o número de estágios do pipeline:
+
+| Microarquitetura | Estágios de pipeline |
+| --- | --- |
+| P5 (Pentium) | 5 |
+| P6 (Pentium Pro, Pentium III) | 14 |
+| NetBurst (Pentium 4, primeiras versões) | 20 |
+| NetBurst (Prescott, Cedar Mill) | 31 |
+| Core | 14 |
+| Sandy Bridge, Haswell, Skylake | 14 a 19 |
+
+O Pentium 4 é um caso interessante. Com 31 estágios, ele alcançava clocks muito altos, mas cada desvio previsto errado jogava fora o trabalho de dezenas de estágios, e o chip esquentava demais. A Intel voltou atrás: a microarquitetura Core, que veio depois, tinha menos da metade dos estágios e era mais rápida. É o mesmo limite do calor que levou os processadores aos múltiplos núcleos.
+
+## O que fica
+
+CISC é a abordagem de oferecer muitas instruções, de tamanhos variados, capazes de operar direto sobre a memória com vários modos de endereçamento. Facilita o compilador e economiza memória de programa, mas exige uma unidade de controle microprogramada grande, deixa pouco espaço pra registradores e produz instruções com tempos de execução muito diferentes. O nome só surgiu quando apareceu uma alternativa, que é o assunto do próximo artigo.
