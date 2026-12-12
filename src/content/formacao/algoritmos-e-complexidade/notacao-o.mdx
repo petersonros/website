@@ -1,0 +1,91 @@
+---
+title: "Notação O: medir o crescimento, não o relógio"
+summary: "O que significa dizer que um algoritmo é O(n²), por que constantes e entradas pequenas são ignoradas, a escada das ordens de crescimento e a ideia de analisar sempre o pior caso."
+date: "2026-12-12"
+status: "publicado"
+tema: "analise-de-algoritmos"
+ordem: 2
+tags: ["algoritmos", "complexidade", "notação O"]
+---
+
+Quando alguém pergunta quanto tempo leva pra usinar um lote, a resposta útil não é "47 minutos e 12 segundos". É algo como "uns três minutos por peça". Com isso dá pra estimar qualquer lote: dez peças, meia hora; cem peças, cinco horas. O que interessa é **como o tempo cresce** com a quantidade, não o número exato de uma vez específica.
+
+A **notação O** (lê-se "ó grande", ou *big O*) é essa estimativa, só que pra algoritmos. Ela não diz quantos segundos um programa leva. Diz como o custo dele cresce quando a entrada cresce.
+
+## Só interessa o n grande
+
+No artigo anterior, a ideia era contar passos básicos em função do tamanho da entrada, o **n**. Suponha dois algoritmos pro mesmo problema, um que faz n + 4 passos e outro que faz n² passos:
+
+| n | n + 4 | n² |
+| --- | --- | --- |
+| 2 | 6 | 4 |
+| 5 | 9 | 25 |
+| 100 | 104 | 10.000 |
+| 1.000.000 | 1.000.004 | 10¹² |
+
+Com n = 2, o segundo ganha. A partir de n = 5, o primeiro dispara na frente e nunca mais perde. Qual é melhor?
+
+A análise de algoritmos responde sem hesitar: o primeiro. Ela olha pro comportamento quando n fica **muito grande**, a chamada **análise assintótica**. Entradas pequenas são desprezadas, porque com entrada pequena qualquer algoritmo é rápido. O problema real aparece com milhões de registros, bilhões de páginas, milhares de pontos num mapa.
+
+## Duas simplificações
+
+Pra comparar só a "velocidade de crescimento", a notação O faz duas simplificações.
+
+**Ignora constantes multiplicativas.** 2n² e 10n² crescem do mesmo jeito: dobrou o n, os dois quadruplicam. A constante depende de detalhes como a linguagem e a máquina; o formato da curva, não.
+
+**Fica só com o termo dominante.** Em 3n² + 100n + 50, quando n é grande, o 3n² engole o resto. Com n = 1 milhão, 3n² vale 3 trilhões e 100n vale 100 milhões, nem 0,01% do total. Então 3n² + 100n + 50 é simplesmente **O(n²)**.
+
+Por isso 100n², 100 + 3n² e 80 + n²/3 são, todos, O(n²). Pra notação O, são o mesmo tipo de algoritmo.
+
+## A escada das ordens
+
+Quase todo algoritmo do dia a dia cai num destes degraus, do mais barato ao mais caro:
+
+| Ordem | Nome | Se n dobra, o tempo... | Exemplo típico |
+| --- | --- | --- | --- |
+| O(1) | constante | não muda | acessar a posição 500 de um vetor |
+| O(log n) | logarítmica | ganha um passo | busca binária numa lista ordenada |
+| O(n) | linear | dobra | procurar um valor numa lista desordenada |
+| O(n log n) | log-linear | pouco mais que dobra | bons algoritmos de ordenação (merge sort) |
+| O(n²) | quadrática | quadruplica | comparar todos os pares de elementos |
+| O(n³) | cúbica | multiplica por 8 | multiplicar matrizes do jeito tradicional |
+| O(2ⁿ) | exponencial | é elevado ao quadrado | testar todas as combinações possíveis |
+| O(n!) | fatorial | explode | testar todas as ordens possíveis |
+
+O logaritmo merece destaque. Pra n = 1 milhão, log₂ n é só 20. Um algoritmo logarítmico precisa de uns 20 passos pra achar algo em um milhão de itens, e de 21 pra dois milhões. É o que acontece quando cada passo **descarta metade** do problema, como procurar uma palavra no dicionário abrindo no meio.
+
+Do outro lado da escada, exponencial e fatorial geralmente aparecem em soluções de **força bruta**: tentar todas as possibilidades. Funcionam pra n pequeno e ficam inviáveis muito rápido. 20! já passa de 2 × 10¹⁸.
+
+## A definição, sem susto
+
+A definição formal parece complicada, mas diz algo simples. Dizemos que **f(n) é O(g(n))** se existe uma constante positiva **c** e um ponto de partida **n₀** tais que:
+
+> f(n) ≤ c · g(n) para todo n ≥ n₀
+
+Em português: a partir de certo tamanho de entrada, f nunca passa de g multiplicada por alguma constante. A função g funciona como um **teto**, um limite superior pro crescimento de f.
+
+Três exemplos:
+
+- **3n³ + 20n² + 5 é O(n³).** Pra n ≥ 1, cada termo é no máximo o seu coeficiente vezes n³. Então 3n³ + 20n² + 5 ≤ 3n³ + 20n³ + 5n³ = 28n³. Basta tomar c = 28 e n₀ = 1.
+- **2ⁿ⁺² é O(2ⁿ).** Como 2ⁿ⁺² = 4 · 2ⁿ, basta c = 4. Somar uma constante ao expoente só multiplica a função por uma constante.
+- **n² não é O(n).** Seria preciso n² ≤ c · n, ou seja, n ≤ c pra todo n grande. Nenhuma constante fixa segura um n que cresce sem parar.
+
+Repare que O é um teto, não uma medida exata. Tecnicamente, 4n² também é O(n³), porque n³ fica acima. Mas a convenção é usar o **teto mais justo** possível: dizer O(n²), que informa mais.
+
+## Sempre o pior caso
+
+O mesmo algoritmo pode trabalhar mais ou menos dependendo dos dados. Procurar um valor numa lista, olhando um por um, pode acabar no primeiro elemento ou só no último. Por isso a análise fala em três casos:
+
+- **Melhor caso:** a entrada mais favorável. O valor procurado está logo na primeira posição.
+- **Caso médio:** o comportamento esperado em entradas típicas.
+- **Pior caso:** a entrada mais desfavorável. O valor está no fim, ou nem está na lista.
+
+A notação O costuma ser usada pro **pior caso**, a visão do pessimista. Ela é uma garantia: o algoritmo nunca vai ser pior que isso.
+
+Um exemplo conhecido: o **método da bolha**, na versão que para quando uma passada não faz nenhuma troca, ordena uma lista já ordenada em O(n), mas no pior caso (lista em ordem inversa) faz O(n²). O **merge sort** faz O(n log n) sempre. Isso não quer dizer que o merge sort ganhe em toda entrada; numa lista já ordenada, a bolha termina primeiro. Mas no pior caso, que é o que a análise garante, o merge sort é muito melhor. Outro caso famoso é o **quicksort**: na versão mais simples, que escolhe o primeiro elemento como pivô, uma lista já ordenada (ou quase) é justamente o seu pior caso.
+
+> **Curiosidade:** a análise também vale pra problemas, não só pra algoritmos. Multiplicar duas matrizes n × n pelo método tradicional custa O(n³), então o problema "custa no máximo" isso. Em 1969, Volker Strassen descobriu um método em torno de O(n²·⁸¹), e o teto do problema baixou. Já pra ordenar comparando elementos, está provado que não dá pra fazer melhor que O(n log n).
+
+## O que fica
+
+A notação O descreve como o custo de um algoritmo cresce com o tamanho da entrada, desprezando constantes, termos menores e entradas pequenas. Ela funciona como um teto: f é O(g) quando, a partir de certo ponto, f nunca passa de uma constante vezes g. As ordens formam uma escada, de O(1) a O(n!), e a análise usual olha pro pior caso, porque é ele que vira garantia.

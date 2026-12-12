@@ -1,0 +1,151 @@
+---
+title: "Calculando a complexidade linha por linha"
+summary: "As poucas regras que bastam para tirar o O de um algoritmo olhando o código: sequências, laços, laços aninhados, condições e chamadas de função, aplicadas a exemplos reais."
+date: "2026-12-12"
+status: "publicado"
+tema: "analise-de-algoritmos"
+ordem: 3
+tags: ["algoritmos", "complexidade", "notação O", "linguagem c"]
+---
+
+Todo programador de CNC aprende a estimar o tempo de ciclo olhando o programa. Não precisa rodar a máquina: os movimentos em avanço rápido custam pouco, os de corte custam o comprimento dividido pelo avanço, e um bloco que se repete num subprograma chamado dez vezes conta dez vezes. Soma tudo e você tem uma boa ideia de quanto a peça vai levar.
+
+Calcular a complexidade de um algoritmo é exatamente isso. Você lê o código, aplica meia dúzia de regras e chega ao O sem executar nada.
+
+## Os blocos de construção
+
+Todo algoritmo é feito de poucas estruturas: comandos simples em sequência, laços, condições e chamadas de função. Cada uma tem uma regra.
+
+### Comandos simples: O(1)
+
+Uma atribuição, uma conta, uma comparação, o acesso a `v[i]`. Custam tempo constante, não importa o tamanho da entrada.
+
+```c
+a = a * i;        /* O(1) */
+x = v[10] + 3;    /* O(1) */
+```
+
+Cuidado com o que parece simples e não é. Copiar um vetor inteiro pra outro é uma linha só em algumas linguagens, mas por baixo copia n elementos: O(n).
+
+### Sequência: soma, e fica o maior
+
+Trechos que rodam um depois do outro, sempre, se somam. E, como a notação O fica com o termo dominante, a soma vira o maior deles:
+
+> O(f) + O(g) = O(max(f, g))
+
+Um trecho O(1) seguido de um O(n) seguido de um O(n²) dá O(n²). É o **princípio da absorção**: o termo maior engole os menores.
+
+### Laço: multiplica
+
+O custo de um laço é o custo do que está dentro vezes o número de voltas.
+
+```c
+for (i = 0; i < n; i++) {   /* n voltas */
+    a = a * i;              /* O(1) */
+    c = c + a;              /* O(1) */
+}
+```
+
+n voltas × O(1) = **O(n)**.
+
+### Laços aninhados: multiplica de novo
+
+A análise vai de dentro pra fora, multiplicando o tamanho de cada laço.
+
+```c
+for (i = 0; i < n; i++)            /* n voltas */
+    for (j = 0; j < n - 1; j++)    /* n - 1 voltas */
+        a = a * (i + j);           /* O(1) */
+```
+
+n × (n − 1) × 1. Pelo jeito como a notação O simplifica, n − 1 é da ordem de n, então o total é **O(n²)**. Com três laços aninhados, cada um com ordem n, o resultado é O(n³).
+
+Essa é a regra que mais pesa na prática. Laço dentro de laço sobre os mesmos dados quase sempre significa O(n²), e é o primeiro lugar pra olhar quando um programa fica lento com muitos dados.
+
+### Condição: teste mais o ramo mais caro
+
+Num `if`/`else`, só um dos ramos executa. Como a análise é do pior caso, conta o teste mais o **ramo mais caro**:
+
+```c
+if (a < b)                       /* teste: O(1) */
+    a = a + 1;                   /* então: O(1) */
+else
+    for (i = 1; i < n; i++)      /* senão: O(n) */
+        a = a * i;
+```
+
+O(1) + max(O(1), O(n)) = **O(n)**. Mesmo que o `else` quase nunca execute, a garantia tem que cobrir o caso em que executa.
+
+### Laço sem contador fixo
+
+Num `while`, a pergunta é: no máximo, quantas voltas ele dá? Multiplica esse máximo pelo custo de cada volta. Se uma variável avança de 1 em 1 até chegar a n, são n voltas, O(n). Se ela **dobra** a cada volta, chega a n em log₂ n voltas, e o laço é O(log n). É daí que vem o logaritmo da busca binária.
+
+### Chamada de função: custa o que a função custa
+
+Uma chamada não é O(1) só porque ocupa uma linha. Primeiro se analisa a função; depois o custo dela entra na conta de quem chamou. Uma função O(n) chamada dentro de um laço de n voltas dá O(n²), mesmo que o laço pareça inocente.
+
+## Exemplo 1: menor e maior de um vetor
+
+```c
+void min_max(int v[], int n, int *min, int *max) {
+    *min = v[0];                  /* O(1) */
+    *max = v[0];                  /* O(1) */
+    for (int i = 1; i < n; i++) { /* n - 1 voltas */
+        if (v[i] > *max)          /* O(1) */
+            *max = v[i];
+        if (v[i] < *min)          /* O(1) */
+            *min = v[i];
+    }
+}
+```
+
+As duas primeiras linhas dão O(1). Dentro do laço, duas condições de custo constante: O(1) por volta. O laço dá n − 1 voltas: O(n). Somando as partes, que sempre executam: O(1) + O(n) = **O(n)**.
+
+Faz sentido: pra saber o menor e o maior, não tem como fugir de olhar cada elemento pelo menos uma vez.
+
+## Exemplo 2: zerar e preencher
+
+```c
+int i = 0;                         /* O(1) */
+while (i < n) {                    /* n voltas */
+    a[i] = 0;
+    i++;
+}
+for (i = 0; i < n; i++)            /* n voltas */
+    for (int j = 0; j < n; j++)    /* n voltas */
+        a[i] = a[i] + i * j;       /* O(1) */
+```
+
+Três partes em sequência: O(1) + O(n) + O(n²). Fica a maior: **O(n²)**. O trecho que zera o vetor some na conta, absorvido pelos laços aninhados.
+
+## Exemplo 3: ordenação por seleção
+
+```c
+void ordena(int v[], int n) {
+    for (int i = 0; i < n; i++) {
+        int pos = i;
+        for (int j = i + 1; j < n; j++)  /* acha o menor do resto */
+            if (v[j] < v[pos])
+                pos = j;
+        if (pos != i) {                  /* troca: O(1) */
+            int aux = v[i];
+            v[i] = v[pos];
+            v[pos] = aux;
+        }
+    }
+}
+```
+
+Aqui o laço de dentro encolhe: na primeira volta faz n − 1 comparações, na segunda n − 2, e assim por diante até 1. Somando tudo, dá n(n − 1)/2 comparações. Pra n = 1.000, são cerca de 500 mil.
+
+Pode parecer que "metade de n²" merece outro nome. Não merece: n(n − 1)/2 = n²/2 − n/2, e desprezando a constante e o termo menor, sobra **O(n²)**. Dobrou a lista, quadruplicou o trabalho, do mesmo jeito.
+
+> **Experimente:** escreva essa função em C, ordene 10 mil, 20 mil e 40 mil números aleatórios e meça o tempo de cada um. A cada vez que a lista dobra, o tempo deve chegar perto de quadruplicar. É a notação O aparecendo no relógio.
+
+## Um aviso sobre as constantes
+
+A notação O despreza constantes, e quase sempre isso é o certo. Mas não esqueça que elas existem. Um algoritmo que faz 10⁸⁰ · n passos é O(n) e, no papel, ganha de um que faz n² passos. Só que 10⁸⁰ é uma estimativa do número de átomos no universo observável: o algoritmo "linear" só passaria na frente com entradas maiores que isso. Na vida real, a análise assintótica aponta a direção; pra entradas pequenas, vale medir.
+
+## O que fica
+
+Pra tirar o O de um algoritmo, poucas regras bastam: comandos simples custam O(1); trechos em sequência se somam e fica o maior; laços multiplicam o custo de dentro pelo número de voltas; laços aninhados multiplicam entre si; numa condição, conta o teste mais o ramo mais caro; e uma chamada custa o que a função custa. Com isso dá pra olhar um código e saber, antes de rodar, como ele vai se comportar quando os dados crescerem.

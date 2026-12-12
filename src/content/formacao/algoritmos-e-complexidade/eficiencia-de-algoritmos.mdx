@@ -1,0 +1,92 @@
+---
+title: "Por que um computador mais rápido não salva um algoritmo ruim"
+summary: "Dois algoritmos certos para o mesmo problema podem levar microssegundos ou séculos. Por que a escolha do algoritmo pesa mais que a velocidade da máquina, e como medir isso sem cronômetro."
+date: "2026-12-12"
+status: "publicado"
+tema: "analise-de-algoritmos"
+ordem: 1
+tags: ["algoritmos", "complexidade", "eficiência"]
+---
+
+Numa peça com duzentos furos, dá pra ganhar tempo de duas formas. A primeira é comprar uma máquina com avanço rápido mais veloz. A segunda é mudar a ordem dos furos, pra ferramenta não ficar atravessando a mesa de um lado pro outro. A máquina nova custa caro e ganha alguns por cento. A ordem certa dos furos é de graça e pode cortar o tempo de deslocamento pela metade.
+
+Com algoritmos acontece a mesma coisa, só que de forma muito mais extrema. A diferença entre um algoritmo bom e um ruim pode ser a diferença entre um milésimo de segundo e alguns séculos.
+
+## Certo não basta
+
+A primeira exigência pra um algoritmo é ser **correto**: pra qualquer entrada válida, ele precisa terminar e entregar a resposta certa (ou avisar que não há resposta). Sem isso, nada mais importa.
+
+Mas um algoritmo pode ser perfeitamente correto e, ainda assim, inútil. Se ele leva três anos pra responder, a resposta chega tarde demais. Existe até uma classe inteira de problemas, os chamados **intratáveis**, pra qual ninguém conhece algoritmo que resolva em tempo razoável quando o problema cresce. Achar a melhor rota passando por centenas de cidades é o exemplo clássico.
+
+Por isso, depois de "funciona?", vem a segunda pergunta: **quanto custa?** Em tempo de execução e em memória ocupada.
+
+## Um exemplo que assusta
+
+Calcular o determinante de uma matriz é um problema de matemática do ensino médio. Existem dois jeitos conhecidos de fazer isso no computador.
+
+O primeiro é a expansão que a gente aprende na escola (a mesma ideia por trás da regra de Cramer): abre o determinante em determinantes menores, que se abrem em menores ainda. É simples de programar, mas o número de operações cresce na ordem de **n!** (fatorial de n), onde n é o tamanho da matriz.
+
+O segundo é o **método de Gauss**, que escalona a matriz até ela virar triangular. É um pouco mais trabalhoso de escrever, e faz algo na ordem de **n³** operações.
+
+Pra matrizes pequenas, tanto faz. Agora veja o que acontece quando a matriz cresce, supondo um computador que faz um bilhão de operações por segundo:
+
+| Tamanho (n) | Operações com n! | Tempo | Operações com n³ | Tempo |
+| --- | --- | --- | --- | --- |
+| 5 | 120 | instantâneo | 125 | instantâneo |
+| 10 | 3,6 milhões | 4 milésimos de segundo | 1.000 | 1 microssegundo |
+| 20 | 2,4 × 10¹⁸ | cerca de 77 anos | 8.000 | 8 microssegundos |
+| 40 | 8,2 × 10⁴⁷ | 2,6 × 10³¹ anos | 64.000 | 64 microssegundos |
+
+Com n = 5, os dois empatam. Com n = 20, um deles termina antes de você piscar e o outro termina daqui a 77 anos. Com n = 40, o primeiro levaria bilhões de bilhões de vezes a idade do universo. Os dois estão corretos. Só um serve.
+
+## E se a máquina for dez vezes mais rápida?
+
+A reação natural é pensar que o hardware resolve. Durante décadas valeu a **Lei de Moore**: a capacidade dos processadores dobrava a cada um ou dois anos. Basta esperar, certo?
+
+Não. O problema é que os dados crescem mais rápido que as máquinas. O Google indexa centenas de bilhões de páginas, e esse número sobe todo dia. E, pior, o ganho de uma máquina mais rápida depende do algoritmo.
+
+Imagine um algoritmo que, numa máquina X, consegue processar uma entrada de tamanho N em uma hora. Troque por uma máquina dez vezes mais rápida. Qual o maior problema que ela resolve na mesma hora?
+
+| Custo do algoritmo | Máquina lenta | Máquina 10× mais rápida |
+| --- | --- | --- |
+| n | N | 10 N |
+| n² | N | 3,16 N |
+| n³ | N | 2,15 N |
+| 2ⁿ | N | N + 3,3 |
+| 3ⁿ | N | N + 2,1 |
+
+Com um algoritmo linear, dez vezes mais máquina rende dez vezes mais problema. Com n², rende só três vezes. E com um algoritmo exponencial, uma máquina dez vezes mais rápida resolve um problema com **três elementos a mais**. Não três vezes maior: três elementos.
+
+É como tentar compensar uma trajetória ruim aumentando o avanço. Até certo ponto ajuda; depois disso, o problema é o caminho, não a velocidade.
+
+## Medir sem cronômetro
+
+Se o tempo depende da máquina, do sistema operacional e até do que mais está rodando no computador, como comparar dois algoritmos de forma justa?
+
+A resposta da análise de algoritmos é parar de medir segundos e passar a **contar passos**. Um **passo básico** é uma operação simples que a máquina faz em tempo constante:
+
+- uma conta aritmética;
+- uma comparação;
+- uma atribuição;
+- o acesso a uma posição de um vetor;
+- seguir um ponteiro;
+- chamar uma função e voltar dela.
+
+Aí a pergunta vira: quantos passos básicos esse algoritmo executa **em função do tamanho da entrada**? Esse tamanho, chamado de **n**, costuma ser a quantidade de elementos que o algoritmo processa: o número de itens de uma lista, de linhas de uma tabela, de páginas a indexar.
+
+Contar passos em função de n tira a máquina da conta. Um algoritmo que faz n² passos vai fazer n² passos num notebook velho ou num servidor novo. A máquina muda o tempo de cada passo, não a quantidade.
+
+## Tempo e espaço
+
+A análise olha pra dois recursos:
+
+- **Complexidade temporal:** quantos passos o algoritmo executa. É a mais estudada, porque costuma ser o gargalo.
+- **Complexidade espacial:** quanta memória ele precisa além da própria entrada.
+
+Muitas vezes um troca pelo outro. Guardar resultados já calculados gasta memória e economiza tempo; recalcular tudo economiza memória e gasta tempo. Saber medir os dois é o que permite escolher conscientemente.
+
+> **Curiosidade:** o algoritmo de busca do Google é alterado centenas de vezes por ano. Parte desse trabalho é justamente manter o tempo de resposta sob controle enquanto a quantidade de páginas não para de crescer.
+
+## O que fica
+
+Um algoritmo precisa, antes de tudo, ser correto. Mas entre algoritmos corretos, a diferença de custo pode ser de microssegundos contra séculos, e nenhuma máquina mais rápida compensa uma escolha ruim. Pra comparar algoritmos de forma justa, a gente esquece o relógio e conta passos básicos em função do tamanho da entrada, olhando tanto o tempo quanto a memória.
