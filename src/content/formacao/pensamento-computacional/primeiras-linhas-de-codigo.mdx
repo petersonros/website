@@ -1,0 +1,147 @@
+---
+title: "Primeiras linhas de código: textos, números, erros e variáveis"
+summary: "Um primeiro contato com código em JavaScript: imprimir números e strings, escrever comentários, corrigir erros de sintaxe e guardar valores em variáveis."
+date: "2026-12-11"
+status: "publicado"
+tema: "introducao-aos-principios-fundamentais-da-computacao"
+ordem: 3
+tags: ["pensamento-computacional", "javascript", "programacao"]
+---
+
+Falar de código sem escrever nenhum é como explicar usinagem sem ligar a máquina. Neste artigo, a ideia é escrever algumas linhas, ver o que acontece e errar de propósito. Nada complicado: só o mínimo pra sentir como é dar instruções a um computador.
+
+A linguagem usada é o **JavaScript**, uma das mais usadas no mundo e que tem uma vantagem enorme pra quem está começando: ela já vem instalada no seu navegador.
+
+> **Experimente:** abra qualquer página no Chrome, Edge ou Firefox e aperte **F12** (ou **Ctrl + Shift + J**). Vá na aba **Console**. Tudo o que você digitar ali e confirmar com Enter é executado na hora. Todos os exemplos deste artigo podem ser testados assim.
+
+No curso, os exemplos usavam uma instrução simplificada chamada `print`. No JavaScript de verdade, a instrução equivalente é `console.log`, e é ela que aparece aqui.
+
+## Imprimindo números e textos
+
+A primeira instrução manda o computador mostrar alguma coisa:
+
+```js
+console.log(6, "Teste");
+console.log("Bom dia", 2, "Tchau");
+```
+
+A saída é:
+
+```
+6 Teste
+Bom dia 2 Tchau
+```
+
+Repare que o 6 e o 2 foram escritos sem aspas, e as palavras foram escritas entre aspas. Essa é a primeira regra importante: um texto entre aspas é uma **string**.
+
+Strings e números são os dois tipos de dado mais comuns num programa. Nomes de pessoas, endereços, e-mails, uma redação inteira: tudo isso fica guardado na memória como string.
+
+As aspas dizem ao computador: "isto é só texto, não tente executar". Veja este caso:
+
+```js
+console.log("Bom dia", 2, "console.log");
+```
+
+Apesar de `console.log` ser o nome da própria instrução, aqui ele está entre aspas. O computador não se confunde: imprime `Bom dia 2 console.log`, porque o que está entre aspas é **dado passivo**, não comando.
+
+## Comentários
+
+Um programa pode ter anotações pra quem lê, que o computador ignora. Em JavaScript, um comentário começa com duas barras:
+
+```js
+// Imprime um número e uma string
+console.log(6, "Teste");
+```
+
+Comentários parecem detalhe, mas são o que permite entender um código escrito por outra pessoa, ou por você mesmo, seis meses depois, quando já não lembra mais o raciocínio.
+
+Em programa CNC, a ideia é a mesma: o que fica entre parênteses, como `(DESBASTE EXTERNO - T0101)`, o comando ignora. Está ali pro operador.
+
+## Erros de sintaxe
+
+A **sintaxe** é o conjunto de regras de escrita de uma linguagem. Ela é rígida e mecânica: uma aspa a mais, um parêntese a menos, e o computador recusa a instrução. É a equação fundamental em ação: a máquina não tenta adivinhar o que você quis dizer.
+
+Cada uma das linhas abaixo tem um erro. Tente achar antes de ler a explicação, e, se for testar no console, cole uma de cada vez:
+
+```js
+consle.log("A");
+console.log("B", "B);
+console.log("C", "C", "C";
+console.log("D""D");
+console.log(, "E");
+console.log"F");
+```
+
+1. `consle` está escrito errado. O navegador responde que `consle` não está definido.
+2. Falta a aspa de fechamento depois do segundo `B`.
+3. Falta o parêntese de fechamento. A mensagem é algo como *missing ) after argument list*.
+4. Falta a vírgula entre as duas strings.
+5. Falta o primeiro valor antes da vírgula.
+6. Falta o parêntese de abertura.
+
+Isso acontece com todo mundo, inclusive com programadores com décadas de experiência. Errar sintaxe não significa que você não está entendendo programação; é só parte do processo. Leia a mensagem de erro, que geralmente aponta a linha, confira com calma e corrija.
+
+Na oficina é igual. Um comando CNC que recebe um bloco com formato errado dispara um alarme e para. Ninguém conclui que o programador não sabe usinar: ele acha o caractere errado e segue.
+
+## Variáveis
+
+O último conceito deste primeiro contato é a **variável**. Pense nela como uma caixa com um nome, onde se guarda um valor pra usar depois. Na prática, é um espaço na memória do computador ao qual você deu um nome.
+
+```js
+let v = 7;
+console.log(v);
+console.log("O valor da variável v é:", v);
+```
+
+A saída é:
+
+```
+7
+O valor da variável v é: 7
+```
+
+A primeira linha cria a caixa `v` e guarda o 7 dentro dela. Daí em diante, toda vez que `v` aparece no código, o computador olha dentro da caixa e usa o valor que está lá. Repare na diferença: `v` sem aspas é a variável; `"v"` com aspas seria só a letra v.
+
+A grande vantagem aparece na hora de mudar. Troque o 7 por 1980 na primeira linha e todas as outras passam a mostrar 1980, sem mexer em mais nada.
+
+Quem já programou macro numa CNC conhece essa ideia: `#100 = 25.` guarda 25 na variável 100, e o programa inteiro pode usar `#100` no lugar do valor.
+
+### O sinal de igual não é igualdade
+
+Um detalhe que confunde quem vem da matemática: em `let v = 7`, o sinal `=` **não** quer dizer "v é igual a 7". Quer dizer "**guarde** 7 em v". É uma **atribuição**, uma ordem, não uma afirmação. Tanto que esta linha é perfeitamente válida em código e absurda em matemática:
+
+```js
+v = v + 1;
+```
+
+Ela quer dizer: pegue o valor atual de `v`, some 1 e guarde o resultado de volta em `v`.
+
+### Um exercício
+
+Com uma variável chamada `nome` guardando a string `"Maria"`, como produzir esta saída?
+
+```
+Maria Maria Maria
+Eu conheço uma amiga chamada Maria
+```
+
+Uma solução:
+
+```js
+let nome = "Maria";
+console.log(nome, nome, nome);
+console.log("Eu conheço uma amiga chamada", nome);
+```
+
+E um teste rápido pra ver se a diferença entre variável e string ficou clara. O que este código imprime?
+
+```js
+let nome = "João";
+console.log(nome, "nome", "nome");
+```
+
+A resposta é `João nome nome`. O primeiro `nome`, sem aspas, é a variável, e mostra o que está dentro dela. Os outros dois, entre aspas, são só texto.
+
+## O que fica
+
+Código é uma sequência de instruções escritas com uma sintaxe rígida. Números são escritos direto; textos, chamados strings, vão entre aspas, e o que está entre aspas é dado, nunca comando. Comentários são notas que o computador ignora. Erros de sintaxe acontecem com todo mundo e se resolvem lendo a mensagem com calma. E variáveis são caixas com nome na memória, preenchidas por atribuição, em que o `=` quer dizer "guarde", e não "é igual".

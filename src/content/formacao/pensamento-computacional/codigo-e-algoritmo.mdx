@@ -1,0 +1,79 @@
+---
+title: "Código e algoritmo: da ideia às instruções simples"
+summary: "Como uma necessidade humana vira algoritmo e depois código que o computador executa, qual a diferença entre os dois e por que a lei de Moore fez os computadores chegarem a todo lugar."
+date: "2026-12-11"
+status: "publicado"
+tema: "introducao-aos-principios-fundamentais-da-computacao"
+ordem: 2
+tags: ["pensamento-computacional", "algoritmos"]
+---
+
+Antes de uma peça nova ir pra máquina, alguém monta o plano de usinagem. Primeiro facear, depois desbastar o perfil, furar, acabar, rebarbar. Em que ordem, com que ferramenta, com que fixação. Esse plano pode estar numa folha de processo, escrito em português, e já resolve o problema: diz como transformar o bloco bruto na peça do desenho.
+
+Só que a máquina não lê a folha de processo. Alguém ainda precisa transformar cada etapa em linhas de código G, no formato exato que o comando entende. O plano e o programa são coisas diferentes, e as duas são indispensáveis.
+
+No computador, essa diferença tem nome: **algoritmo** e **código**.
+
+## Se ele é tão tolo, como faz tanta coisa?
+
+O artigo anterior terminou com uma pergunta. Se o computador só executa operações simples e não entende nada, como ele consegue fazer coisas que parecem exigir inteligência?
+
+A resposta é: alguém decompôs a tarefa inteligente em uma sequência de passos tão simples que a máquina consegue seguir.
+
+## Um exemplo: os olhos vermelhos
+
+Quem fotografava com flash conhece o efeito: a luz reflete no fundo do olho e as pessoas saem com olhos vermelhos na foto. Muitos programas de edição corrigem isso com um clique. Como alguém chegou a essa função?
+
+1. **A ideia.** Um programador pensou: "seria bom se o computador corrigisse esses olhos vermelhos, porque eles deixam a foto estranha". Isso é discernimento humano. O computador nunca vai achar uma foto estranha.
+2. **O plano.** Como reconhecer um olho vermelho? Talvez procurar pixels muito vermelhos, agrupados numa área mais ou menos redonda, e trocar a cor deles por um cinza escuro.
+3. **A tradução.** Cada um desses passos é quebrado em instruções que o computador sabe executar: ler a cor de um pixel, comparar o vermelho com um valor-limite, contar quantos pixels vizinhos também passam no teste, gravar uma cor nova.
+4. **O teste.** O programa roda, erra em alguns casos (uma blusa vermelha não é um olho), é corrigido e testado de novo, até fazer o que o plano prometia.
+
+O resultado é uma função que parece inteligente. Mas toda a inteligência está nas etapas 1 e 2, que foram feitas por uma pessoa.
+
+## Algoritmo e código
+
+Esse exemplo mostra as duas coisas separadas.
+
+| | Algoritmo | Código |
+| --- | --- | --- |
+| O que é | a sequência de passos pra resolver um problema | um conjunto de instruções escrito numa linguagem de programação |
+| Em que língua | qualquer uma, inclusive português, ou um desenho | numa linguagem padrão, senão o computador não executa |
+| O que define | **o que** fazer e em que ordem | **como** dizer isso à máquina |
+| Na oficina | a folha de processo | o programa CNC |
+
+O algoritmo pode existir sem nenhum computador: uma receita de bolo é um algoritmo. O código é a forma de entregar o algoritmo à máquina. Um código que ainda não funciona, que não alcança a finalidade, ainda não representa o algoritmo que se queria.
+
+E vale notar: o mesmo algoritmo pode virar códigos muito diferentes, em linguagens diferentes, assim como o mesmo plano de usinagem vira programas diferentes pra um comando Fanuc ou Siemens.
+
+## Os programadores no meio
+
+Juntando as peças, a divisão de trabalho fica clara:
+
+- **As pessoas** percebem uma necessidade, decidem o que seria útil e desenham o algoritmo.
+- **Os programadores** traduzem esse algoritmo em instruções simples, escritas numa linguagem que o computador aceita.
+- **O computador** executa essas instruções, sem entender nenhuma, numa velocidade enorme e a um custo baixíssimo.
+
+Programador e computador formam uma combinação poderosa justamente porque cada um faz o que o outro não consegue. Vale lembrar também de quem fica do outro lado: a utilidade de um programa é sempre de quem precisava dele. Um filtro de maquiagem num aplicativo de fotos parece frívolo, mas atende a um desejo real de alguém. O programa não cria a demanda; ele responde a ela.
+
+## Rápido e barato: a lei de Moore
+
+Se o computador é bom em ser rápido, também é bom em outra coisa: ser **barato**. E cada vez mais.
+
+Em 1965, Gordon Moore, que depois fundaria a Intel, observou que o número de transistores que cabiam num chip dobrava em intervalos regulares. Em 1975, ele ajustou a previsão pra cerca de **dois anos**. Essa observação, chamada **lei de Moore**, se manteve por décadas e virou quase uma meta pra indústria.
+
+Mais transistores no mesmo espaço significam chips mais rápidos, que gastam menos energia por operação e custam menos por unidade de processamento. O efeito acumulado é que um celular barato de hoje é mais poderoso que os supercomputadores de décadas atrás.
+
+Dá pra ver isso na própria história:
+
+- **Anos 1980:** os computadores pessoais começam a aparecer nas lojas dos Estados Unidos. No Brasil, eles só se popularizam nos anos 1990.
+- **Anos 2000:** as novidades são telas melhores e a conexão com a internet.
+- **Anos 2010:** a banda larga se espalha e o computador vai pro bolso, em forma de smartphone.
+
+> **A lei de Moore desacelerou:** nos últimos anos, encolher transistores ficou cada vez mais difícil e caro, e o ritmo de dobrar a cada dois anos deixou de se manter com a mesma regularidade. A indústria passou a buscar desempenho também por outros caminhos, como múltiplos núcleos e chips especializados.
+
+A cada geração, a tecnologia antiga fica mais barata e chega a quem antes não tinha acesso. A tecnologia muda depressa, mas a dinâmica é sempre a mesma: uma necessidade humana, um algoritmo pensado por alguém, um código que a máquina executa.
+
+## O que fica
+
+Algoritmo é a sequência de passos que resolve um problema, e pode ser escrito em qualquer língua. Código é esse algoritmo escrito numa linguagem que o computador executa. As pessoas fornecem a ideia e o plano; os programadores traduzem o plano em instruções simples; o computador executa tudo muito rápido e muito barato. E, graças à lei de Moore, cada vez mais barato.
