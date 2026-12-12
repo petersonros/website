@@ -1,0 +1,99 @@
+---
+title: "Von Neumann e o barramento: como as partes do computador conversam"
+summary: "A ideia do programa armazenado na memória, os cinco blocos de todo computador e os fios que levam dados, endereços e sinais de controle entre eles."
+date: "2026-12-11"
+status: "publicado"
+tema: "componentes-de-hardware"
+ordem: 1
+tags: ["hardware", "arquitetura", "barramento"]
+---
+
+O ENIAC, um dos primeiros computadores eletrônicos, era programado na mão. Pra mudar o cálculo, a equipe passava dias trocando cabos de lugar e mexendo em chaves nos painéis. O programa não ficava guardado em lugar nenhum: ele *era* a fiação.
+
+Em 1945, num relatório sobre o projeto do EDVAC, o matemático húngaro **John von Neumann** descreveu outro jeito de fazer as coisas: guardar o programa na mesma memória que os dados. Pra trocar o programa, bastava gravar outro. Quase todo computador que existe hoje, do servidor ao celular, ainda segue essa ideia.
+
+Quem trabalhou com CNC conhece bem a diferença. Antes do comando numérico, mudar a peça de um torno automático de came significava trocar os cames. Com o CNC, a máquina é a mesma e muda só o programa carregado na memória do comando. Foi o mesmo salto.
+
+## Dado, informação e processamento
+
+Antes de olhar as peças, vale separar três palavras que aparecem o tempo todo:
+
+- **Dado:** o fato em estado bruto. Um número, uma leitura de sensor, uma tecla.
+- **Informação:** o que se conclui a partir dos dados. "A peça está 0,02 mm fora da tolerância" é informação; as medidas que levaram a isso são dados.
+- **Processamento de dados:** a sequência ordenada de passos que transforma uns no outro. Uma receita de bolo.
+
+Escrita de forma que a máquina siga, essa receita vira um **algoritmo**. Somar os números de 1 a 100, por exemplo:
+
+1. Guardar N = 0 e SOMA = 0
+2. Ler o próximo número
+3. Somar o número a SOMA
+4. Somar 1 a N
+5. Se N for menor que 100, voltar ao passo 2
+6. Se não, mostrar SOMA e parar
+
+## Alto nível, baixo nível
+
+O processador não entende "somar SOMA e N". Ele entende **linguagem de máquina**: sequências de bits, cada uma representando uma operação. Ninguém escreve programa assim, então existem camadas por cima.
+
+| | Baixo nível | Alto nível |
+| --- | --- | --- |
+| Exemplo | Assembly | C, Python, Java |
+| Como se escreve | **mnemônicos** como `ADD`, `MOV`, `JMP` | palavras e expressões próximas da nossa |
+| Ligação com o hardware | direta, muda de processador pra processador | o mesmo código roda em máquinas diferentes |
+
+O código G é um bom paralelo. Um `G01 X50 F200` é quase um mnemônico: curto, direto e preso ao que a máquina sabe fazer. Quem programa no CAM trabalha num nível acima, desenhando a trajetória, e o pós-processador traduz pra linguagem do comando. Um compilador faz esse mesmo papel com o código de um programa.
+
+## Os cinco blocos de todo computador
+
+Por fora, um notebook e um servidor parecem coisas diferentes. Por dentro, os dois têm os mesmos blocos:
+
+- **Dispositivos de entrada:** teclado, mouse, câmera
+- **Dispositivos de saída:** monitor, impressora, caixa de som
+- **Processador (CPU):** executa as instruções
+- **Memória principal:** a RAM, onde ficam o programa em execução e os dados dele
+- **Memória secundária:** SSD, HD, pen drive, onde tudo fica guardado quando a máquina desliga
+
+Agrupando pela função, sobram três subsistemas: **processador**, **memória** e **entrada/saída (E/S)**. Cada um deles ganha um artigo próprio nesta série.
+
+## O barramento
+
+Esses blocos são eletrônicos, então conversam por sinais elétricos que correm em fios. O conjunto desses fios se chama **barramento**. Ele é um só, mas os fios são divididos em três grupos com funções diferentes:
+
+| Grupo | Leva o quê | Direção |
+| --- | --- | --- |
+| **Barramento de dados (BD)** | o dado em si | nos dois sentidos |
+| **Barramento de endereços (BE)** | o endereço da memória ou do dispositivo | só do processador pra fora |
+| **Barramento de controle (BC)** | sinais como "ler", "escrever", "pronto" | depende do sinal |
+
+Somando os fios dos três, você tem o número de pinos do processador, ou de furos no soquete da placa-mãe.
+
+### Uma leitura, passo a passo
+
+Imagine que o processador precisa do dado guardado no endereço 37.
+
+1. Ele coloca o número 37, em binário, no **barramento de endereços**
+2. Pelo **barramento de controle**, manda o sinal de leitura
+3. A memória localiza a célula 37 e coloca o conteúdo dela, digamos 75, no **barramento de dados**
+4. O processador recebe o 75 e trabalha com ele
+
+Na escrita, o caminho do dado se inverte: o processador manda o endereço, o sinal de escrita e o valor, e a memória guarda. É por isso que só o barramento de dados precisa ser de mão dupla.
+
+## Quantos fios, quanta memória
+
+A largura do barramento de endereços define até onde o processador consegue enxergar. Cada fio carrega um bit, e com L bits dá pra formar 2^L endereços diferentes:
+
+- 10 fios: 2^10 = 1.024 endereços
+- 22 fios: 2^22 = 4.194.304, os famosos 4 M
+- 32 fios: 2^32 = cerca de 4,3 bilhões
+
+Essa última conta explica uma limitação que muita gente já esbarrou. Um Windows de 32 bits não conseguia usar mais que uns 4 GB de RAM, mesmo com mais pentes instalados. Não era defeito: faltavam endereços. Os sistemas de 64 bits empurraram esse teto pra tão longe que, na prática, ele sumiu.
+
+> **Experimente:** no Windows, abra **Configurações > Sistema > Sobre** e veja o "Tipo de sistema". No Linux, rode `uname -m`: `x86_64` ou `aarch64` indicam 64 bits.
+
+## O gargalo que veio junto
+
+A ideia de von Neumann tem um preço. Como instruções e dados moram na mesma memória e passam pelo mesmo barramento, o processador vive esperando a memória. Esse limite ficou conhecido como **gargalo de von Neumann**, e boa parte do que existe dentro de um computador moderno, como o cache, foi criada pra contornar esse problema.
+
+## O que fica
+
+Todo computador tem processador, memória e entrada/saída, ligados por um barramento que leva dados, endereços e sinais de controle. O programa mora na memória junto com os dados, e é isso que permite trocar o que a máquina faz sem mexer em um fio. A largura do barramento define quanta memória dá pra endereçar.

@@ -1,0 +1,89 @@
+---
+title: "Buscar, decodificar, executar: o que o processador faz o dia todo"
+summary: "Operações primitivas, instruções de máquina, registradores e o ciclo que o processador repete bilhões de vezes por segundo."
+date: "2026-12-11"
+status: "publicado"
+tema: "componentes-de-hardware"
+ordem: 2
+tags: ["hardware", "processador", "cpu"]
+---
+
+Por mais caro que seja, um processador sabe fazer pouquíssima coisa. Somar, subtrair, comparar, copiar um número de um lugar pra outro, pular pra outra parte do programa. É praticamente isso. Tudo o que você vê na tela, do vídeo ao jogo, é montado a partir dessas operações minúsculas, repetidas bilhões de vezes por segundo.
+
+## As operações primitivas
+
+O processador é projetado pra executar direto no hardware um pequeno conjunto de **operações primitivas**:
+
+- **Aritméticas:** somar, subtrair, multiplicar, dividir
+- **Lógicas:** AND, OR, XOR, que comparam bits
+- **Movimentação:** copiar um dado da memória pra dentro do processador, ou o contrário
+- **Entrada e saída:** trocar dados com um dispositivo
+- **Desvio:** pular pra outro ponto do programa, com ou sem condição
+
+Uma linha simples de alto nível, como `X = A + B`, vira várias dessas. Buscar o valor de A, buscar o valor de B, somar, guardar o resultado em X. O compilador faz essa tradução antes; o processador só executa.
+
+## A instrução de máquina
+
+Cada operação primitiva é pedida por uma **instrução de máquina**: um conjunto de bits com duas partes.
+
+- **Código de operação:** diz *o que* fazer. Somar, mover, desviar.
+- **Operandos:** dizem *com o quê*. Podem ser um, dois ou três: os valores, ou os endereços onde eles estão.
+
+Se você já leu um bloco de código G, a estrutura é familiar. Em `G01 X50 Y20 F300`, o G01 diz o que fazer (interpolação linear) e o resto diz com que valores. A instrução de máquina é a mesma ideia, escrita em bits.
+
+Duas expressões parecidas costumam confundir:
+
+- **Conjunto de instruções:** todas as instruções que um processador entende. O Intel 8080, de 1974, tinha 78. O Pentium 4 já passava de 240. É por isso que um programa feito pra ARM não roda direto num x86: os vocabulários são diferentes.
+- **Ciclo de instrução:** o caminho que *cada* instrução percorre pra ser executada. É o assunto da próxima seção.
+
+## O ciclo: buscar, decodificar, executar
+
+O processador passa a vida repetindo três passos:
+
+1. **Buscar:** ler na memória a próxima instrução
+2. **Decodificar:** entender que operação é essa e buscar os operandos, se houver
+3. **Executar:** fazer a operação e guardar o resultado
+
+E volta pro passo 1. Pra decorar, dá pra lembrar de **BDE**.
+
+O comando de uma CNC funciona do mesmo jeito. Ele lê o bloco N10, interpreta, move os eixos, e passa pro N20. Quando encontra um desvio, como a chamada de um sub-programa ou um `GOTO`, salta pra outro bloco e continua de lá. A diferença é a escala: a máquina executa alguns blocos por segundo, o processador, bilhões de instruções.
+
+## Duas funções dentro do chip
+
+Por dentro, o processador se divide em duas partes que trabalham juntas.
+
+A **função de controle**, feita pela **unidade de controle (UC)**, comanda o ciclo: busca a instrução, interpreta e gera os sinais que acionam o que precisa ser acionado, dentro ou fora do chip.
+
+A **função de processamento** faz a conta de fato. O centro dela é a **unidade lógica e aritmética (ULA)**, onde as somas e comparações acontecem.
+
+## Registradores: a memória dentro do processador
+
+Pra trabalhar, o processador precisa de lugares pra guardar o que está usando naquele instante. Esses lugares são os **registradores**: poucos, pequenos e os mais rápidos do computador inteiro. Alguns têm papel fixo:
+
+| Registrador | Sigla | O que guarda |
+| --- | --- | --- |
+| Contador de programa | PC ou CI | o endereço da *próxima* instrução |
+| Registrador de instrução | IR ou RI | a instrução que está sendo executada |
+| Registrador de endereço de memória | MAR ou REM | o endereço que vai pro barramento |
+| Registrador de dados de memória | MBR ou RDM | o dado que chega ou sai pelo barramento |
+| Flags | | sinais sobre o último resultado: deu zero? deu negativo? estourou? |
+
+Além desses, há os **registradores de dados**, que guardam os valores que a ULA vai usar, com conjuntos separados pra números inteiros e de ponto flutuante.
+
+O **contador de programa** é quem dita a sequência. A cada instrução, ele avança pra próxima. Num desvio, recebe um endereço novo, e o programa continua de outro ponto. É o equivalente ao número do bloco que o comando da CNC está lendo.
+
+As **flags** são o que torna os desvios condicionais possíveis. Uma comparação liga ou desliga uma flag, e a instrução seguinte decide se pula ou não olhando pra ela. Todo `if` de um programa acaba virando isso.
+
+> **Experimente:** no Linux, rode `lscpu` e procure a linha **Flags**. Apesar do nome, ali aparecem as extensões do conjunto de instruções que seu processador suporta, como `sse4_2`, `avx2` e `aes`. Alguns programas só rodam se uma delas estiver presente.
+
+## O ritmo: o clock
+
+Cada passo do ciclo acontece no compasso de um sinal chamado **clock**. Um processador de 3 GHz recebe 3 bilhões de pulsos por segundo. Processadores modernos ainda executam partes de várias instruções ao mesmo tempo e têm vários núcleos, cada um com seu próprio ciclo rodando.
+
+## Pra onde isso vai
+
+A tendência agora é a especialização. Em vez de só aumentar núcleos de uso geral, os chips ganham núcleos feitos pra um tipo de conta: a **GPU** pra gráficos e cálculo em paralelo, a **NPU** pra inteligência artificial. Fazem menos coisas, mas fazem muito melhor e gastando menos energia.
+
+## O que fica
+
+O processador só sabe executar operações primitivas, pedidas por instruções de máquina com código de operação e operandos. Ele repete sem parar o ciclo de buscar, decodificar e executar, usando registradores pra guardar o que está em uso. O contador de programa diz qual é a próxima instrução, e as flags permitem que o programa tome decisões.

@@ -1,0 +1,98 @@
+---
+title: "Por que o computador tem tantas memórias"
+summary: "Registradores, cache, RAM e armazenamento: a hierarquia de memória, o princípio da localidade e a diferença entre SRAM, DRAM e DDR."
+date: "2026-12-11"
+status: "publicado"
+tema: "componentes-de-hardware"
+ordem: 3
+tags: ["hardware", "memoria", "cache"]
+---
+
+Imagine um processador que leva 2 nanossegundos pra fazer uma soma e 100 nanossegundos pra receber o próximo número da RAM. Ele passa a maior parte do tempo parado, esperando. É como um torneiro rápido que precisa ir até o almoxarifado buscar cada ferramenta: a máquina é boa, mas a produção depende da caminhada.
+
+Essa diferença de velocidade entre processador e memória é o motivo de um computador ter vários tipos de memória, e não um só.
+
+## A memória ideal não existe
+
+O ideal seria uma memória única que fosse ao mesmo tempo:
+
+- tão rápida quanto o processador
+- grande o bastante pra guardar tudo
+- **não volátil**, ou seja, que não perde os dados ao desligar
+- barata
+
+Nenhuma tecnologia entrega as quatro coisas. Memória rápida é cara e pequena; memória grande e barata é lenta. A saída foi combinar várias, cada uma num nível, no que se chama **hierarquia de memória**.
+
+## A pirâmide
+
+Quanto mais perto do processador, mais rápida, menor e mais cara por byte. Os números abaixo são ordens de grandeza, só pra dar a escala:
+
+| Nível | Onde fica | Tamanho típico | Tempo de acesso |
+| --- | --- | --- | --- |
+| Registradores | dentro do núcleo | algumas dezenas de valores | menos de 1 ns |
+| Cache L1 | dentro do núcleo | dezenas de KB | ~1 ns |
+| Cache L2 | dentro do núcleo | centenas de KB a poucos MB | ~4 ns |
+| Cache L3 | dentro do chip, compartilhada | dezenas de MB | ~10 a 20 ns |
+| RAM | pentes na placa-mãe | GB | ~60 a 100 ns |
+| SSD | armazenamento | centenas de GB a TB | dezenas de µs |
+| HD | armazenamento | TB | alguns ms |
+
+Do registrador ao HD, a diferença passa de um milhão de vezes. Os registradores, o cache e a RAM são **voláteis**. Só o armazenamento, a **memória secundária**, guarda os dados com a máquina desligada.
+
+## Por que o cache funciona: a localidade
+
+Se o cache é tão pequeno, como ele consegue ajudar? A resposta está num comportamento dos programas chamado **princípio da localidade**. Ele tem dois lados:
+
+- **Localidade espacial:** depois de acessar um endereço, é provável que o programa acesse o vizinho. Instruções costumam ser executadas em sequência, e listas de dados ficam lado a lado na memória.
+- **Localidade temporal:** o que foi usado agora tende a ser usado de novo logo. Um laço repete as mesmas instruções muitas vezes.
+
+Por isso, quando o processador busca um dado na RAM, o cache guarda uma cópia dele e dos vizinhos. Na próxima vez, a busca leva 2 nanossegundos, não 100.
+
+Na oficina, o magazine de ferramentas da máquina faz o mesmo papel. Não cabe o almoxarifado inteiro ali, mas quem faz uma série de peças iguais deixa no magazine as ferramentas daquela peça. A troca leva segundos, e ninguém atravessa o galpão a cada operação.
+
+### O caminho de uma leitura
+
+Quando o processador precisa de um dado:
+
+1. Procura no **L1**
+2. Se não achar, procura no **L2**, depois no **L3**
+3. Se não estiver em nenhum cache, vai buscar na **RAM**
+4. E se nem a RAM tiver, o sistema operacional busca no **SSD ou HD**
+
+Na escrita, o dado vai primeiro pro cache mais próximo, mas precisa chegar à RAM e, quando você salva, ao armazenamento.
+
+> **Experimente:** no Windows, abra o **Gerenciador de Tarefas > Desempenho > CPU** e veja os tamanhos de cache L1, L2 e L3 no canto inferior. No Linux, `lscpu | grep -i cache` mostra o mesmo.
+
+## Por dentro da RAM
+
+A **memória principal** é onde ficam o programa em execução e os dados dele. Ela é dividida em células do mesmo tamanho, normalmente 1 byte, cada uma com um **endereço**. O nome **RAM** (*Random Access Memory*) vem de um detalhe que hoje parece óbvio: dá pra acessar qualquer célula direto pelo endereço, sem passar pelas outras.
+
+Nem sempre foi assim. Fita magnética e videocassete têm **acesso sequencial**: pra chegar no meio, é preciso passar por tudo o que vem antes.
+
+### SRAM e DRAM
+
+Existem dois jeitos de construir uma RAM:
+
+| | SRAM (estática) | DRAM (dinâmica) |
+| --- | --- | --- |
+| Cada bit é feito de | 6 transistores, em média | 1 capacitor e 1 transistor |
+| Precisa de refresh? | não | sim, o capacitor descarrega |
+| Velocidade | mais rápida | mais lenta |
+| Custo e espaço | mais cara, ocupa mais | mais barata, mais densa |
+| Usada como | cache | memória principal |
+
+O **refresh** é o detalhe curioso da DRAM. O capacitor que guarda cada bit vai perdendo a carga, então a memória precisa ser relida e regravada milhares de vezes por segundo, só pra não esquecer o que guarda.
+
+### O que é o DDR
+
+As DRAMs atuais são **síncronas** (SDRAM): trabalham no compasso do clock, o que evita que o processador fique esperando sem saber quando o dado vai chegar. A **DDR** (*Double Data Rate*) foi um passo além: transfere dados tanto na subida quanto na descida do pulso de clock. Uma DDR com clock real de 100 MHz rende como se fosse 200 MHz. As gerações seguintes, DDR2, DDR3, DDR4 e DDR5, foram aumentando essa taxa.
+
+> **Pente de desktop e de notebook:** os módulos de memória de desktop são **DIMM**. Os de notebook são **SO-DIMM**, a versão menor. Na hora de comprar, além da geração (DDR4, DDR5), é preciso conferir o formato.
+
+### E a ROM?
+
+Ao lado da RAM existe a **ROM** (*Read Only Memory*), memória não volátil usada pra guardar programas que vêm de fábrica, como o firmware da placa-mãe. Hoje ela é regravável, pra permitir atualizações, mas continua com o mesmo papel: estar lá quando a máquina liga.
+
+## O que fica
+
+Nenhuma memória é ao mesmo tempo rápida, grande, permanente e barata, então o computador usa várias, em camadas. O cache funciona porque os programas tendem a reusar o que acabaram de usar e a acessar endereços vizinhos. Cache é SRAM, rápida e cara; RAM é DRAM, mais barata e precisa de refresh. Quando um computador parece lento, muitas vezes o problema não é o processador, e sim o tempo que ele passa esperando a memória.

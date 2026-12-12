@@ -1,0 +1,89 @@
+---
+title: "Entrada e saída: como o computador conversa com o mundo"
+summary: "Dispositivos, controladores e drivers; E/S programada, interrupções e DMA; transmissão serial e paralela; e como um HD organiza os dados."
+date: "2026-12-11"
+status: "publicado"
+tema: "componentes-de-hardware"
+ordem: 4
+tags: ["hardware", "entrada-e-saida", "drivers"]
+---
+
+O processador trabalha no compasso de um clock de bilhões de pulsos por segundo. Você digita, com sorte, umas cinco teclas por segundo, e ninguém sabe quando vai vir a próxima. Fazer esses dois mundos conversarem, um rápido e previsível, outro lento e imprevisível, é o trabalho do **subsistema de entrada e saída (E/S)**.
+
+Os dispositivos de E/S também são chamados de **periféricos**, porque ficam na periferia do núcleo formado por processador e memória.
+
+## Dispositivo e controlador
+
+Todo componente de E/S tem duas partes:
+
+- O **dispositivo** propriamente dito: o monitor, o teclado, o disco
+- A **interface**, ou **controlador**: o circuito que faz a ponte entre esse dispositivo e o resto do computador
+
+O monitor é o dispositivo; a placa de vídeo é a interface dele. O HD é o dispositivo; a controladora do disco é a interface.
+
+O controlador existe por três motivos:
+
+1. **Cada dispositivo tem seu jeito.** Velocidade, quantidade de bits por vez, formato dos dados: nada é padrão entre um teclado e um SSD.
+2. **E/S é assíncrona.** O processador não sabe quando uma tecla vai ser pressionada, nem quando o braço do disco vai terminar de se mover. Alguém precisa combinar o momento da conversa.
+3. **Cabo comprido pega ruído.** Os fios externos são longos e sujeitos a interferência, e o controlador cuida de detectar e tratar isso.
+
+## Driver: o tradutor de cada dispositivo
+
+O controlador resolve a parte elétrica. Falta o software que sabe conversar com aquele dispositivo específico: o **driver**.
+
+O driver de um disco sabe de setores, trilhas e movimento do braço. O driver do mouse sabe receber "moveu tanto pra cá, apertou o botão esquerdo". O sistema operacional fala com todos do mesmo jeito, e cada driver traduz pro seu dispositivo.
+
+Na usinagem, o pós-processador faz exatamente isso. O CAM gera uma trajetória genérica, e o pós-processador de cada máquina traduz pro dialeto do comando dela, seja Fanuc, Siemens ou Mitsubishi. Com o pós errado, o programa até sai, mas a máquina não entende. Com o driver errado, acontece a mesma coisa com a impressora.
+
+> **Experimente:** no Windows, abra o **Gerenciador de Dispositivos** (clique com o botão direito no menu Iniciar). Cada item é um dispositivo com seu driver, e um triângulo amarelo indica que falta driver ou que o driver deu problema. No Linux, `lspci -k` mostra os dispositivos da placa e o driver em uso por cada um, e `lsusb` lista o que está ligado nas portas USB.
+
+## Três jeitos de fazer E/S
+
+Como o processador fica sabendo que o dispositivo terminou o que tinha pra fazer? A resposta mudou com o tempo.
+
+### E/S programada
+
+O processador manda o comando e fica perguntando, sem parar, se já terminou. Funciona, mas desperdiça o processador inteiro esperando. É o operador parado na frente da máquina olhando o ciclo do começo ao fim.
+
+### E/S por interrupção
+
+O processador manda o comando e vai fazer outra coisa. Quando o dispositivo termina, envia um sinal de **interrupção**. O processador pausa o que estava fazendo, atende o dispositivo e depois volta de onde parou.
+
+É o operador que cuida de várias máquinas e só vai até uma quando o sinaleiro dela acende. A tecla que você aperta segue esse caminho: o teclado detecta, confirma, gera o código da tecla e interrompe o processador, que trata o código e entrega o caractere pro programa aberto.
+
+> **Experimente:** no Linux, rode `cat /proc/interrupts` duas vezes, mexendo o mouse ou digitando entre uma e outra. Os contadores de alguns dispositivos sobem: cada número é uma interrupção atendida.
+
+### DMA
+
+A interrupção resolve o caso comum, mas fica cara quando o volume é grande. Copiar um arquivo de vários gigabytes, interrompendo o processador a cada pedaço, ocuparia o processador o tempo todo.
+
+A solução é o **DMA** (*Direct Memory Access*, acesso direto à memória). O processador diz: "copie este bloco do disco pra este trecho da RAM e me avise quando acabar". O controlador de DMA faz a transferência sozinho, e o processador só participa no começo e no fim.
+
+É o alimentador de barras de um torno: abastecido uma vez, carrega a máquina sozinho por horas, sem ninguém do lado.
+
+## Serial e paralela
+
+Os dados podem viajar de dois jeitos:
+
+- **Paralela:** vários bits ao mesmo tempo, cada um no seu fio
+- **Serial:** um bit atrás do outro, num único par de fios
+
+Intuitivamente, a paralela parece mais rápida. Durante anos foi o padrão: impressoras e discos antigos usavam cabos largos, com dezenas de fios. O problema aparece em alta velocidade. Se um dos sinais chega um pouquinho atrasado em relação aos outros, o receptor monta o dado errado. Esse descompasso é chamado de **deslizamento** (*skew*), e quanto mais rápido e mais comprido o cabo, pior.
+
+A serial não tem esse problema, usa menos fios e custa menos. Por isso quase tudo migrou pra ela: **USB**, **SATA** e o **PCI Express** das placas de vídeo e dos SSDs NVMe são seriais. A transmissão paralela ficou restrita a distâncias curtíssimas, dentro do processador e entre ele e a memória.
+
+## Como um HD guarda os dados
+
+O HD é um bom exemplo de dispositivo que é ao mesmo tempo de entrada e de saída. Por dentro, ele tem:
+
+- **Pratos:** discos de material não magnético, cobertos por uma camada magnetizável, girando em alta rotação
+- **Cabeças:** uma por face de prato, montadas num braço que se move do centro pra borda
+- **Trilhas:** anéis concêntricos em cada face, separados por pequenos intervalos pra evitar interferência
+- **Setores:** os pedaços de cada trilha, a menor unidade que o disco lê ou grava
+- **Cilindro:** o conjunto das trilhas que ficam na mesma posição em todos os pratos
+
+As cabeças se movem juntas, presas ao mesmo braço. Pra ler um setor, o braço leva a cabeça até a trilha certa e espera o prato girar até o setor passar por baixo. Esse movimento mecânico é o que faz o HD ser milhares de vezes mais lento que a RAM, e o motivo de o **SSD**, sem nenhuma peça móvel, ter tomado o lugar dele.
+
+## O que fica
+
+Todo periférico é um dispositivo mais um controlador, e o driver é o software que traduz entre o sistema e aquele dispositivo. O processador fica sabendo das coisas por interrupção, em vez de ficar perguntando, e grandes volumes de dados passam por DMA, sem ocupar o processador. A transmissão serial venceu a paralela porque, em alta velocidade, mandar tudo junto deixou de compensar.
