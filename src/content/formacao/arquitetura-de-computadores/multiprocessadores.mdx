@@ -1,0 +1,80 @@
+---
+title: "Vários processadores, uma memória: Flynn, SMP, UMA e NUMA"
+summary: "A taxonomia de Flynn, o multiprocessamento simétrico, o problema da coerência de cache e a diferença entre acesso uniforme e não uniforme à memória."
+date: "2026-12-11"
+status: "publicado"
+tema: "processamento-em-paralelo"
+ordem: 2
+tags: ["processamento-paralelo", "multiprocessamento", "cache"]
+---
+
+Numa fábrica com dois turnos, cada programador tem uma cópia impressa do desenho da peça. Um dia a engenharia solta a revisão B, e um dos programadores atualiza o programa. O outro, com a revisão A na mão, continua fazendo a peça antiga. Os dois trabalham direito, cada um com a sua cópia, e o resultado está errado.
+
+Quando um computador tem vários processadores, cada um com o seu cache, o problema é exatamente esse. Antes de chegar nele, vale ver como se classificam as máquinas paralelas.
+
+## A taxonomia de Flynn
+
+Em 1966, Michael J. Flynn propôs um jeito de classificar computadores que ainda é usado. Ele olha pra dois fluxos: o de **instruções** e o de **dados**, e pergunta se cada um é único ou múltiplo.
+
+| | Um fluxo de dados | Vários fluxos de dados |
+| --- | --- | --- |
+| **Uma instrução** | **SISD:** o computador clássico, uma instrução de cada vez sobre um dado de cada vez | **SIMD:** a mesma instrução aplicada a vários dados ao mesmo tempo, como nos processadores vetoriais e nas GPUs |
+| **Várias instruções** | **MISD:** várias instruções sobre o mesmo dado; quase não existe na prática | **MIMD:** vários processadores, cada um rodando seu programa sobre seus dados |
+
+O computador de mesa de hoje é um **MIMD**: tem vários núcleos, cada um executando coisas diferentes. E cada núcleo ainda tem instruções **SIMD** pra trabalhar com vários números de uma vez.
+
+## Multiprocessamento simétrico (SMP)
+
+Por muito tempo, um computador pessoal tinha um único processador. Quando o hardware barateou, os fabricantes passaram a montar máquinas com vários, na organização chamada **SMP** (*symmetric multiprocessing*, multiprocessamento simétrico). Um sistema SMP tem estas características:
+
+- Dois ou mais processadores de capacidade parecida
+- Todos compartilham a mesma memória principal e os mesmos dispositivos de E/S
+- Todos podem desempenhar as mesmas funções; daí o nome **simétrico**, já que nenhum é o "chefe"
+- Um único sistema operacional controla tudo e distribui as tarefas entre eles
+
+As vantagens são as que se espera: mais trabalho feito ao mesmo tempo, e, se um processador falha, os outros continuam.
+
+O custo aparece na ligação entre eles. Se todos acessam a memória pelo mesmo barramento, ele vira gargalo: quanto mais processadores, mais eles disputam o mesmo caminho.
+
+## Coerência de cache
+
+Aqui volta a história do desenho. Cada processador tem o seu cache, com cópias dos dados que está usando. Se dois processadores têm uma cópia do mesmo endereço e um deles altera o valor, a cópia do outro fica desatualizada. Isso é o problema da **coerência de cache**.
+
+Quando um processador escreve um dado, o sistema precisa atualizar ou invalidar todas as outras cópias, nos caches dos outros processadores e na memória principal.
+
+### Escuta de barramento
+
+Em sistemas em que todos compartilham um barramento, a solução mais simples é a **escuta de barramento** (*bus snooping*). Todo processador fica "ouvindo" o barramento. Quando vê outro processador escrever num endereço que ele também tem no cache, descarta a sua cópia. Da próxima vez que precisar, busca a versão nova.
+
+É simples, mas gera tráfego extra num barramento que já é disputado.
+
+## UMA e NUMA
+
+Os multiprocessadores também se classificam pelo jeito de acessar a memória.
+
+### UMA: acesso uniforme
+
+Na organização **UMA** (*Uniform Memory Access*), todos os processadores acessam a memória pelo mesmo barramento compartilhado, e o tempo de acesso é o mesmo pra qualquer processador e qualquer endereço. A coerência de cache é relativamente fácil de garantir com a escuta de barramento.
+
+O limite é a escala. Cada processador a mais disputa o mesmo barramento, que satura rápido.
+
+### NUMA: acesso não uniforme
+
+Na organização **NUMA** (*Non-Uniform Memory Access*), a memória é dividida entre os processadores. Cada processador, ou grupo de processadores, tem a sua memória local, ligada por um caminho próprio, e consegue acessar a memória dos outros por uma conexão entre eles.
+
+Acessar a memória local é rápido; acessar a de outro nó é mais lento. Daí o "não uniforme". Em troca, o sistema escala muito melhor, porque os processadores não disputam um único barramento.
+
+> **Onde você encontra NUMA:** servidores com dois ou mais processadores físicos, cada um com seus próprios pentes de memória, são NUMA. O sistema operacional sabe disso e tenta deixar cada programa rodando perto da memória que ele usa. No Linux, `lscpu | grep -i numa` mostra quantos nós a máquina tem; num computador comum, aparece só um.
+
+### CC-NUMA
+
+Quando um sistema NUMA também garante a coerência de cache, ele se chama **CC-NUMA** (*Cache Coherent NUMA*). Como não há um barramento único pra escutar, a solução é outra: cada endereço de memória tem um **nó nativo**, responsável por ele.
+
+- Numa **leitura**, o processador pergunta ao nó nativo. Se ninguém alterou o dado, o nó nativo envia. Se outro nó tem uma versão modificada, o pedido é repassado pra ele, que envia a versão atual.
+- Numa **escrita**, o processador pede ao nó nativo a posse exclusiva do dado. Depois de alterar, o nó nativo avisa os outros que suas cópias estão velhas.
+
+É como ter um único responsável por cada desenho na engenharia. Quem quer alterar, pede a ele; quem tem cópia, é avisado quando sai revisão nova. Funciona bem e distribui a carga, mas fica lento quando quase todos os acessos vêm de nós distantes.
+
+## O que fica
+
+A taxonomia de Flynn classifica os computadores pelos fluxos de instruções e de dados, e o computador atual é um MIMD com recursos SIMD. No SMP, vários processadores iguais dividem memória e E/S sob um único sistema operacional. Com vários caches, é preciso manter as cópias coerentes. A organização UMA é simples, mas satura com muitos processadores; a NUMA dá memória própria a cada nó e escala melhor, ao custo de acessos remotos mais lentos.

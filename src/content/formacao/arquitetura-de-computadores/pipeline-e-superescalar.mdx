@@ -1,0 +1,75 @@
+---
+title: "Pipeline: o processador como linha de produção"
+summary: "Como o processador executa várias instruções ao mesmo tempo dividindo o trabalho em estágios: pipeline, superescalar, superpipeline e processadores vetoriais."
+date: "2026-12-11"
+status: "publicado"
+tema: "processamento-em-paralelo"
+ordem: 1
+tags: ["processamento-paralelo", "pipeline", "processador"]
+---
+
+Imagine uma peça que passa por seis operações: serrar, tornear, fresar, furar, rebarbar e inspecionar. Cada uma leva 1 hora. Se uma pessoa faz a peça inteira antes de começar a próxima, 9 peças levam 54 horas.
+
+Agora coloque seis postos em sequência, cada um fazendo só uma operação. Enquanto a primeira peça está sendo torneada, a segunda já está na serra. Quando a linha enche, sai uma peça pronta a cada hora. As 9 peças ficam prontas em 14 horas. Nenhuma operação ficou mais rápida: o ganho veio só de trabalhar em várias peças ao mesmo tempo.
+
+O processador faz exatamente isso com as instruções. A técnica se chama **pipeline**.
+
+## Por que paralelizar
+
+Celular, notebook e videogame de hoje têm mais poder de cálculo que um supercomputador dos anos 1970. E as aplicações acompanharam: edição de imagem, renderização 3D, reconhecimento de voz, videochamada, simulação. Tudo isso pede muito processamento.
+
+Há duas formas de dar conta. Fazer cada operação mais rápido, ou fazer várias operações ao mesmo tempo. A primeira esbarra em limites físicos, como o calor, que o terceiro artigo desta série explica. A segunda é o **processamento em paralelo**, e começa dentro do próprio processador.
+
+## Pipeline
+
+O ciclo de uma instrução tem etapas: buscar, decodificar, buscar os operandos, executar, gravar o resultado. Sem pipeline, o processador só começa a próxima instrução quando a anterior termina todas as etapas. Cada parte do circuito fica ociosa a maior parte do tempo.
+
+Com **pipeline**, o caminho da instrução é dividido em **estágios**, e cada estágio trabalha numa instrução diferente ao mesmo tempo. A regra é que cada estágio só pode ter uma instrução por ciclo de clock, como cada posto da linha só tem uma peça.
+
+A conta do tempo é a mesma da oficina. Com k estágios e n instruções, sem pipeline são **k × n** ciclos. Com pipeline, são **k + (n − 1)**: k ciclos pra primeira instrução atravessar a linha, e mais um ciclo pra cada uma das outras.
+
+| Estágios | Instruções | Sem pipeline | Com pipeline |
+| --- | --- | --- | --- |
+| 4 | 9 | 36 ciclos | 12 ciclos |
+| 6 | 9 | 54 ciclos | 14 ciclos |
+
+### Quando a linha para
+
+O pipeline ideal supõe que cada instrução é independente da anterior. Nem sempre é. Se uma instrução precisa do resultado da que está logo à frente, tem que esperar. E num **desvio**, como um `if` ou o fim de um laço, o processador só descobre qual é a próxima instrução depois de executar o teste. As instruções que já tinham entrado na linha podem estar erradas e precisam ser descartadas.
+
+É como descobrir na inspeção que o desenho mudou de revisão: o que estava no meio da linha volta. Pra reduzir o prejuízo, os processadores modernos tentam **prever** o resultado dos desvios e acertam a grande maioria das vezes.
+
+## Superescalar
+
+O pipeline coloca várias instruções em estágios diferentes. O passo seguinte foi ter **várias linhas lado a lado**. Um processador **superescalar**, termo criado em 1987, tem mais de uma unidade de execução e consegue iniciar duas ou mais instruções no mesmo ciclo, desde que sejam independentes.
+
+Na oficina, seria ter duas fresadoras no posto de fresamento. Se duas peças chegam juntas, as duas são fresadas ao mesmo tempo.
+
+Os processadores superescalares vão além: podem executar as instruções **fora da ordem** em que aparecem no programa. Se a instrução 5 não depende da 4, que está esperando a memória, a 5 vai na frente. No fim, os resultados são reorganizados pra que o programa se comporte como se tudo tivesse rodado em sequência.
+
+## Superpipeline
+
+Outra saída foi dividir cada estágio em partes menores, que levam metade de um ciclo de clock. Assim, o clock interno pode rodar ao dobro da velocidade, executando dois meios-estágios por ciclo. Isso é o **superpipeline**, usado em processadores como o MIPS R4000.
+
+Comparando com o superescalar, os dois chegam a um número parecido de instruções em andamento. Mas o superpipeline perde mais a cada desvio, porque tem mais estágios pra esvaziar e encher de novo.
+
+## VLIW: o compilador decide
+
+No superescalar, é o próprio processador que decide, durante a execução, quais instruções podem rodar juntas. Isso exige muito circuito.
+
+A arquitetura **VLIW** (*Very Long Instruction Word*) passa essa decisão pro **compilador**. Ele agrupa, antes, as instruções independentes numa única "instrução longa", que o processador executa sem precisar analisar nada. O hardware fica mais simples, mas o desempenho passa a depender muito da qualidade do compilador.
+
+## Mesma instrução, muitos dados
+
+Há programas em que a mesma operação se repete sobre uma quantidade enorme de dados: clarear todos os pixels de uma foto, multiplicar todos os elementos de uma matriz. Pra eles existem dois tipos de processador:
+
+- **Processador vetorial:** uma unidade com pipeline profundo que aplica a mesma instrução a um vetor inteiro de dados, elemento após elemento, em alta velocidade.
+- **Processador matricial** (ou maciçamente paralelo): muitas unidades de processamento, às vezes dezenas de milhares, executando a mesma instrução ao mesmo tempo, cada uma sobre um dado.
+
+A placa de vídeo é herdeira direta dessa ideia. Uma GPU tem milhares de núcleos simples fazendo a mesma conta em pixels diferentes, e por isso também virou a ferramenta padrão pra treinar inteligência artificial.
+
+> **Curiosidade:** processadores comuns também têm instruções desse tipo. As extensões **SSE** e **AVX** dos processadores Intel e AMD, que aparecem no `lscpu` do Linux, fazem a mesma operação em vários números de uma vez.
+
+## O que fica
+
+O pipeline divide a execução das instruções em estágios e trabalha em várias ao mesmo tempo, como uma linha de produção. O superescalar coloca várias linhas lado a lado, o superpipeline divide os estágios em partes menores e o VLIW deixa o compilador organizar o paralelismo. Pra operações repetidas sobre muitos dados, processadores vetoriais e matriciais, como a GPU, aplicam a mesma instrução a tudo de uma vez.

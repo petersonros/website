@@ -1,0 +1,91 @@
+---
+title: "Por que o processador ganhou núcleos: multicore e hyper-threading"
+summary: "O limite do calor, a regra de Pollack, como os núcleos dividem o cache, o que é multithreading simultâneo e por que o software precisa ser paralelo pra aproveitar tudo isso."
+date: "2026-12-11"
+status: "publicado"
+tema: "processamento-em-paralelo"
+ordem: 3
+tags: ["processamento-paralelo", "multicore", "hyper-threading"]
+---
+
+No começo dos anos 2000, a corrida dos processadores era por gigahertz. A cada geração o clock subia, e a promessa era chegar a 10 GHz em poucos anos. Não chegou. Por volta de 2005, os processadores esquentavam tanto que precisavam de coolers enormes, gastavam energia demais e ficavam instáveis. A indústria mudou de rumo: em vez de um núcleo cada vez mais rápido, vários núcleos no mesmo chip.
+
+Na oficina, a decisão seria parecida. Quando uma máquina não dá conta da produção, dá pra procurar uma máquina mais rápida, até o ponto em que ela não existe ou custa uma fortuna. A partir daí, a saída é ter mais máquinas.
+
+## O limite do calor
+
+O desempenho dos processadores cresceu primeiro com paralelismo dentro do núcleo: pipeline, superescalar, multithreading. Cada técnica deixava o núcleo mais complexo, com mais transistores e clock mais alto.
+
+O problema é que o consumo de energia sobe muito mais rápido que o clock. E toda energia consumida vira calor, que precisa sair de um chip do tamanho de uma unha. Transistores menores ajudavam a pôr mais coisa no chip, mas também traziam fuga de corrente e instabilidade. O caminho de "mais rápido" foi ficando caro demais.
+
+## A regra de Pollack
+
+Fred Pollack, engenheiro da Intel, observou que o desempenho de um núcleo cresce mais ou menos com a **raiz quadrada** da sua complexidade. Dobrar a lógica de um núcleo rende só uns **40%** a mais de desempenho.
+
+Por outro lado, usar o mesmo espaço do chip pra colocar **dois núcleos** pode quase dobrar o desempenho, desde que o software consiga dividir o trabalho entre eles. Com essa conta, a escolha ficou fácil.
+
+## O que é um processador multicore
+
+Um processador **multicore** combina dois ou mais núcleos (*cores*) numa única pastilha de silício. Cada núcleo é praticamente um processador completo: registradores, ULA, unidade de controle, pipeline e seus próprios caches. Muitos chips ainda integram o controlador de memória e outros controladores.
+
+As principais escolhas no projeto de um multicore são:
+
+- Quantos núcleos colocar no chip
+- Quantos níveis de cache ter
+- Quanto do cache vai ser compartilhado entre os núcleos
+- Se os núcleos vão ter multithreading simultâneo
+
+## Como os núcleos dividem o cache
+
+A organização do cache mudou junto com o número de núcleos:
+
+| Organização | Como é | Exemplo |
+| --- | --- | --- |
+| L1 dedicada | cada núcleo só tem o seu L1; o resto fica fora do chip | primeiros multicore |
+| L2 dedicada | cada núcleo tem L1 e L2 próprios | AMD Athlon 64 X2 |
+| L2 compartilhada | L1 próprio, L2 dividido entre os núcleos | Intel Core Duo |
+| L3 compartilhada | L1 e L2 próprios, L3 grande dividido por todos | Intel Core i7 e a maioria dos atuais |
+
+Compartilhar um nível de cache tem vantagens. Se dois núcleos trabalham com os mesmos dados, eles não precisam de duas cópias, e a comunicação entre eles fica mais rápida. Também fica mais simples manter a coerência entre os caches, o problema visto no artigo anterior.
+
+> **Experimente:** no Windows, abra o **Gerenciador de Tarefas > Desempenho > CPU**. No canto inferior aparecem os **Núcleos**, os **Processadores lógicos** e os tamanhos de cache L1, L2 e L3. No Linux, `lscpu` mostra as mesmas informações, e `nproc` mostra só o número de processadores lógicos.
+
+## Multithreading simultâneo (hyper-threading)
+
+Mesmo um núcleo superescalar passa boa parte do tempo com unidades paradas: esperando a memória, ou sem instruções independentes suficientes pra ocupar tudo. O **multithreading simultâneo** (SMT) aproveita esse tempo.
+
+O núcleo passa a manter o estado de duas threads ao mesmo tempo, com registradores separados pra cada uma. Quando uma delas para, esperando um dado, as instruções da outra ocupam as unidades livres. O sistema operacional enxerga cada núcleo como dois **processadores lógicos**. A Intel chama sua versão disso de **Hyper-Threading**.
+
+Comparando cenários com duas threads:
+
+- **Um núcleo superescalar sem SMT:** roda uma thread de cada vez, e as unidades ficam boa parte do tempo ociosas.
+- **Dois núcleos:** cada um roda uma thread, mas cada um continua com sobras.
+- **Um núcleo com SMT:** as duas threads dividem as mesmas unidades e preenchem os buracos uma da outra.
+- **Dois núcleos com SMT:** quatro processadores lógicos sobre dois físicos.
+
+Um processador lógico não vale um núcleo inteiro. As duas threads disputam as mesmas unidades, e o ganho típico do SMT fica bem abaixo do de dobrar os núcleos. Ainda assim, é desempenho extra com pouco custo de silício.
+
+Na usinagem, é o operador que, enquanto uma máquina faz um ciclo longo, prepara a fixação da próxima peça na outra. Não virou dois operadores, mas aproveitou o tempo de espera.
+
+## O software precisa acompanhar
+
+Núcleos só ajudam se houver trabalho pra dividir. Um programa escrito como uma única sequência de instruções usa um núcleo e deixa os outros parados.
+
+E mesmo programas paralelos têm partes que precisam rodar em sequência. Essa parte limita o ganho. Pela chamada **lei de Amdahl**, se 10% de um programa é sequencial, nenhum número de núcleos o deixa mais de 10 vezes mais rápido: aqueles 10% sempre vão levar o mesmo tempo.
+
+Alguns tipos de software aproveitam bem vários núcleos:
+
+- **Aplicações multithread:** poucos processos, cada um dividido em muitas threads, como editores de vídeo e jogos modernos
+- **Aplicações com vários processos:** muitos processos independentes, como os navegadores, que separam cada aba
+- **Plataformas como Java:** a própria máquina virtual já trabalha com várias threads
+- **Várias instâncias:** mesmo um programa que não se divide pode rodar em várias cópias ao mesmo tempo, como um servidor web atendendo muitos usuários
+
+Servidores são o caso ideal, porque lidam com muitas requisições independentes ao mesmo tempo.
+
+## Pra onde isso foi
+
+A ideia continuou evoluindo. Muitos processadores atuais, de celulares a notebooks, misturam núcleos de **desempenho** e núcleos de **eficiência** no mesmo chip: os grandes entram quando há trabalho pesado, os pequenos cuidam das tarefas leves gastando pouca bateria. E, ao lado deles, GPU e NPU fazem os cálculos especializados.
+
+## O que fica
+
+O aumento de clock bateu no limite do calor e do consumo, e a regra de Pollack mostrou que vários núcleos simples rendem mais que um núcleo cada vez mais complexo. Um processador multicore tem vários núcleos completos no mesmo chip, normalmente com o último nível de cache compartilhado. O SMT, ou hyper-threading, faz cada núcleo rodar duas threads aproveitando as unidades ociosas. E nada disso ajuda se o software não for escrito pra dividir o trabalho.
