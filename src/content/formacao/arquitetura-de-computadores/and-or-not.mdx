@@ -1,0 +1,102 @@
+---
+title: "AND, OR e NOT: as três operações por trás de todo computador"
+summary: "Da álgebra de Boole às portas lógicas: tabela-verdade, as operações AND, OR e NOT, e como elas funcionam em palavras inteiras de bits."
+date: "2026-12-11"
+status: "publicado"
+tema: "logica-digital"
+ordem: 1
+tags: ["logica-digital", "portas-logicas", "boole"]
+---
+
+Em toda máquina CNC moderna existe uma regra que ninguém precisa explicar ao operador: com a porta aberta, o fuso não gira. Apertar o botão de partida não adianta. O fuso só liga se o botão for apertado **e** a porta estiver fechada **e** a pressão de ar estiver certa. Quem já abriu o diagrama ladder do CLP da máquina viu essa regra desenhada como contatos em série.
+
+Essa frase com "e" é lógica booleana, e é feita com a mesma operação que um processador executa bilhões de vezes por segundo. O computador inteiro é construído com meia dúzia de operações desse tipo.
+
+## De Boole a Shannon
+
+Em meados do século XIX, o matemático britânico **George Boole** criou uma álgebra em que as variáveis só podem valer duas coisas: verdadeiro ou falso. Por quase cem anos ela foi um assunto de lógica e filosofia, sem aplicação prática.
+
+Em 1938, **Claude Shannon**, então aluno de mestrado do MIT, mostrou que essa álgebra descrevia perfeitamente circuitos de relés e chaves. Uma chave fechada é verdadeiro, uma chave aberta é falso, e a forma como as chaves estão ligadas é uma expressão de Boole. A partir daí, dava pra projetar circuitos no papel, com álgebra, antes de soldar qualquer coisa.
+
+## Do sinal elétrico ao bit
+
+Um circuito digital não trabalha com "exatamente 0 volt" ou "exatamente 5 volts". Ele usa **faixas**: qualquer tensão abaixo de um certo limite é lida como **0**, qualquer tensão acima de outro limite é lida como **1**. O que fica no meio é uma zona proibida, que o circuito evita. É essa margem que torna o digital tão resistente a ruído.
+
+Com dois valores bem definidos, dá pra construir componentes que recebem bits e devolvem bits de acordo com uma regra. Esses componentes são as **portas lógicas**.
+
+## A tabela-verdade
+
+Pra descrever o que uma porta faz, usa-se uma **tabela-verdade**: uma lista de todas as combinações possíveis das entradas, com a saída de cada uma. Com 2 entradas, são 4 combinações; com 3, são 8; com n entradas, 2^n linhas.
+
+Por convenção, 0 é **falso** e 1 é **verdadeiro**.
+
+## OR (OU)
+
+A luz de cortesia do carro acende se a porta estiver aberta **ou** se você apertar o interruptor dela. Basta uma das duas coisas.
+
+Chamando a porta de A, o interruptor de B e a luz de X, a expressão é **X = A + B**. O sinal + aqui não é soma: é lido "A ou B".
+
+| A | B | X = A + B |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 1 |
+
+A saída do OR só é 0 quando **todas** as entradas são 0. Um alarme com três sensores, que dispara se qualquer um deles detectar algo, é um OR de três entradas: Y = A + B + C.
+
+## AND (E)
+
+O motor do elevador só liga se o botão for apertado **e** a porta estiver fechada. O fuso da CNC só gira com o botão de partida **e** a porta fechada.
+
+A expressão é **X = A · B**, e o ponto também não é multiplicação: é lido "A e B".
+
+| A | B | X = A · B |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 0 | 1 | 0 |
+| 1 | 0 | 0 |
+| 1 | 1 | 1 |
+
+A saída do AND só é 1 quando **todas** as entradas são 1. É a operação dos intertravamentos de segurança: qualquer condição que falte bloqueia tudo.
+
+> **No ladder:** os diagramas de CLP desenham essas operações como circuito elétrico. Contatos **em série** formam um AND, porque a corrente só passa se todos estiverem fechados. Contatos **em paralelo** formam um OR, porque basta um caminho fechado.
+
+## NOT (NÃO)
+
+O NOT é diferente dos outros dois: tem uma entrada só. Ele inverte o valor. Se entra 1, sai 0; se entra 0, sai 1.
+
+| A | X = NOT A |
+| --- | --- |
+| 0 | 1 |
+| 1 | 0 |
+
+Nos livros, a negação aparece como uma barra em cima da letra. Como a barra é difícil de escrever fora do papel, também se usa o apóstrofo: **A'** quer dizer "não A". É a notação deste artigo e do próximo.
+
+No desenho de um circuito, a negação é marcada por um **pequeno círculo** na saída da porta. No ladder, aparece como um **contato normalmente fechado**: ele conduz quando o sinal está desligado. O botão de emergência é o exemplo clássico. A máquina só funciona enquanto ele **não** estiver apertado.
+
+## Operando com palavras inteiras
+
+Até aqui, cada entrada era um bit. Mas o processador opera palavras inteiras de uma vez, aplicando a mesma operação a cada par de bits da mesma posição. Isso se chama operação **bit a bit**.
+
+AND entre A = 0110 e B = 1101:
+
+| | bit 3 | bit 2 | bit 1 | bit 0 |
+| --- | --- | --- | --- | --- |
+| A | 0 | 1 | 1 | 0 |
+| B | 1 | 1 | 0 | 1 |
+| A · B | 0 | 1 | 0 | 0 |
+
+Resultado: **0100**. Com três operandos, faz-se um par de cada vez. Pra calcular A + B + C com A = 1100, B = 1111 e C = 0001, primeiro 1100 + 1111 = 1111, depois 1111 + 0001 = **1111**.
+
+### Pra que serve: as máscaras
+
+A operação bit a bit mais usada no dia a dia é a **máscara**. Fazer AND com um número que tem 1 só nas posições que interessam "apaga" todo o resto.
+
+O exemplo mais comum está na sua rede. O endereço 192.168.1.37 com a máscara 255.255.255.0 passa por um AND, bit a bit. Os três primeiros bytes da máscara são 11111111 e deixam tudo passar; o último é 00000000 e zera tudo. O resultado, 192.168.1.0, é o endereço da rede. É assim que o computador decide se outro endereço está na mesma rede que ele.
+
+> **Experimente:** na Calculadora do Windows, no modo **Programador**, o menu **Bit a bit** tem os botões AND, OR e NOT. Coloque a calculadora em BIN e teste os exemplos deste artigo. No Linux, `echo $(( 2#0110 & 2#1101 ))` faz o AND (o resultado sai em decimal, 4, que é 0100) e `echo $(( 2#1100 | 2#0001 ))` faz o OR.
+
+## O que fica
+
+Toda a lógica do computador é construída com operações sobre valores que só podem ser 0 ou 1. AND só dá 1 quando todas as entradas são 1; OR só dá 0 quando todas são 0; NOT inverte. A tabela-verdade lista todas as combinações possíveis, e o processador aplica essas operações a palavras inteiras, bit a bit. Se você já leu um ladder, já viu essas três operações trabalhando.

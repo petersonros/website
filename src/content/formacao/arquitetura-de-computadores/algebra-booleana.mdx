@@ -1,0 +1,129 @@
+---
+title: "Expressões lógicas e simplificação: a álgebra de Boole na prática"
+summary: "Como ler um circuito como expressão, a ordem de precedência, a equivalência entre funções e as regras da álgebra booleana usadas pra simplificar circuitos."
+date: "2026-12-11"
+status: "publicado"
+tema: "logica-digital"
+ordem: 3
+tags: ["logica-digital", "boole", "de-morgan"]
+---
+
+Um bom programador de CNC olha pra um programa que funciona e ainda assim procura o que dá pra tirar. Um movimento em vazio desnecessário, uma troca de ferramenta a mais, uma aproximação que podia ser mais curta. A peça sai igual, mas o ciclo fica mais curto e a máquina trabalha menos.
+
+Com circuitos lógicos é a mesma coisa. Duas combinações de portas podem fazer exatamente o mesmo trabalho, uma com o dobro de componentes. Menos portas significam um chip menor, mais barato, mais rápido e que gasta menos energia. A ferramenta pra encontrar a versão enxuta é a **álgebra de Boole**.
+
+## Circuito e expressão são a mesma coisa
+
+Todo circuito lógico executa uma **expressão booleana**, e toda expressão pode virar um circuito. Uma expressão é montada como na álgebra comum: variáveis, que só valem 0 ou 1, ligadas por operadores, com parênteses quando necessário. O resultado também é sempre 0 ou 1.
+
+Como no artigo anterior, aqui o apóstrofo indica negação: **A'** é "não A".
+
+### Do circuito pra expressão
+
+Pra escrever a expressão de um circuito desenhado, o caminho mais seguro é começar **pela saída** e ir voltando, porta por porta, dando nome aos resultados intermediários.
+
+Imagine um circuito em que A e B entram numa porta AND, e a saída dela entra numa porta OR junto com C. Voltando da saída:
+
+1. A saída S vem de um OR entre um resultado intermediário S1 e C: **S = S1 + C**
+2. S1 vem de um AND entre A e B: **S1 = A · B**
+3. Substituindo: **S = (A · B) + C**
+
+### A ordem de precedência
+
+Como na aritmética, em que a multiplicação vem antes da soma, as operações lógicas têm uma ordem:
+
+1. Parênteses
+2. **NOT**
+3. **AND**
+4. **OR** (e XOR, da esquerda pra direita)
+
+Assim, **X = A + B' · C** se lê "A ou (não B e C)". Calcula-se o NOT de B, depois o AND com C, e por último o OR com A. Com três variáveis, a tabela-verdade tem 2³ = 8 linhas:
+
+| A | B | C | B' | B' · C | X = A + B' · C |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 1 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 1 | 1 |
+| 0 | 1 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 1 | 0 | 1 |
+| 1 | 0 | 1 | 1 | 1 | 1 |
+| 1 | 1 | 0 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 0 | 0 | 1 |
+
+Criar colunas intermediárias, como B' e B' · C, é o que evita erro. O mesmo método vale pra palavras de vários bits: resolve-se etapa por etapa, cada uma bit a bit.
+
+## Quando duas funções são iguais
+
+Duas funções lógicas são **equivalentes** quando produzem a mesma saída pra todas as combinações de entrada, ou seja, quando têm a mesma tabela-verdade. Por mais diferentes que pareçam os circuitos, eles podem ser trocados um pelo outro.
+
+Um exemplo simples: **X = A · A**. Se A = 0, dá 0; se A = 1, dá 1. A tabela é idêntica à de **Y = A**. Uma porta AND com as duas entradas ligadas no mesmo sinal não faz nada; dá pra trocar por um fio.
+
+A tabela-verdade sempre serve pra provar uma equivalência. O problema é que ela dobra de tamanho a cada variável. Com 10 entradas, são 1.024 linhas. É aí que entram as regras.
+
+## As regras da álgebra booleana
+
+Estas são as regras básicas. Todas podem ser conferidas com uma tabela-verdade pequena.
+
+| Regra | Versão com AND | Versão com OR |
+| --- | --- | --- |
+| Identidade | A · 1 = A | A + 0 = A |
+| Elemento nulo | A · 0 = 0 | A + 1 = 1 |
+| Idempotência | A · A = A | A + A = A |
+| Complemento | A · A' = 0 | A + A' = 1 |
+| Involução | (A')' = A | |
+| Comutativa | A · B = B · A | A + B = B + A |
+| Distributiva | A · (B + C) = A · B + A · C | A + B · C = (A + B) · (A + C) |
+| Absorção | A · (A + B) = A | A + A · B = A |
+| Absorção do complemento | A · (A' + B) = A · B | A + A' · B = A + B |
+| De Morgan | (A · B)' = A' + B' | (A + B)' = A' · B' |
+
+Algumas parecem estranhas pra quem está acostumado com a álgebra comum. **A + A = A** e **A + 1 = 1** não valem com números, mas valem com OR: "verdadeiro ou verdadeiro" continua verdadeiro. E a segunda distributiva, A + B · C = (A + B) · (A + C), não tem equivalente na aritmética.
+
+### De Morgan
+
+O **teorema de De Morgan** merece destaque. Ele diz que, pra negar uma expressão inteira, você nega cada termo e troca AND por OR, ou OR por AND.
+
+Na linguagem do dia a dia faz sentido. "Não é verdade que a porta está fechada **e** o ar está ok" é o mesmo que "a porta está aberta **ou** o ar não está ok". É exatamente a condição que impede o fuso de girar.
+
+É também o que explica a promessa do artigo anterior, de que uma NAND com as entradas invertidas vira um OR: (A' · B')' = (A')' + (B')' = **A + B**.
+
+## Simplificando na prática
+
+**Exemplo 1.** X = A · (A + B)
+
+Pela absorção, **X = A**. Se A for 0, o AND dá 0 de qualquer jeito; se A for 1, (A + B) também é 1. O B não muda nada, e o circuito inteiro vira um fio.
+
+**Exemplo 2.** X = A · B + A · B'
+
+1. Coloca A em evidência (distributiva): X = A · (B + B')
+2. Complemento: B + B' = 1, então X = A · 1
+3. Identidade: **X = A**
+
+Duas portas AND, uma OR e um inversor, trocados por um fio.
+
+**Exemplo 3.** X = A · A + A · C + B · A + B · C
+
+1. Idempotência: A · A = A, então X = A + A · C + B · A + B · C
+2. Absorção: A + A · C = A, então X = A + B · A + B · C
+3. Absorção de novo: A + B · A = A, então **X = A + B · C**
+
+Quatro termos viraram dois.
+
+**Exemplo 4.** X = A · B · C + A · B · C' + A · B' · C
+
+1. Nos dois primeiros termos, A · B em evidência: A · B · (C + C') = A · B · 1 = A · B
+2. Agora X = A · B + A · B' · C = A · (B + B' · C)
+3. Absorção do complemento: B + B' · C = B + C
+4. **X = A · (B + C)**
+
+De três portas AND de três entradas, mais um OR e dois inversores, pra um OR e um AND.
+
+> **Confira com uma tabela-verdade:** escolha um dos exemplos e monte a tabela da expressão original e da simplificada. As colunas de saída têm que bater linha por linha. Se não baterem, alguma regra foi aplicada errado.
+
+## Pra onde isso vai
+
+Na prática, ninguém mais simplifica um processador na mão: os programas de projeto de chips fazem isso com milhões de portas. Mas eles aplicam essas mesmas regras. E elas reaparecem fora do hardware. Toda condição de `if` num programa é uma expressão booleana, e De Morgan é a regra que um programador usa, mesmo sem saber o nome, quando reescreve "não (a e b)" como "não a ou não b".
+
+## O que fica
+
+Circuito lógico e expressão booleana são duas formas de escrever a mesma coisa. A expressão se avalia na ordem NOT, AND, OR, e duas funções são equivalentes quando têm a mesma tabela-verdade. As regras da álgebra de Boole, com destaque pra absorção e De Morgan, permitem trocar um circuito por outro equivalente com menos portas. É o mesmo raciocínio de enxugar um programa CNC: a peça sai igual, com menos trabalho.

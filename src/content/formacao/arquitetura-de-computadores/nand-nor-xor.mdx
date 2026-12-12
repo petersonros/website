@@ -1,0 +1,114 @@
+---
+title: "NAND, NOR, XOR e XNOR: as portas que completam o kit"
+summary: "As portas derivadas das três básicas, por que a NAND sozinha basta pra construir qualquer circuito e como o XOR faz o computador somar."
+date: "2026-12-11"
+status: "publicado"
+tema: "logica-digital"
+ordem: 2
+tags: ["logica-digital", "portas-logicas", "xor"]
+---
+
+Numa escada com um interruptor embaixo e outro em cima, qualquer um deles acende ou apaga a lâmpada, não importa a posição do outro. O eletricista chama isso de **three-way**. Quem estuda lógica digital chama de **XOR**. É uma das quatro portas que completam o kit básico, e é justamente a que o processador usa pra somar.
+
+## Invertendo a saída: NAND e NOR
+
+O NOT pode ser aplicado não só a uma variável, mas à saída inteira de uma porta. Ligando um inversor depois de um AND ou de um OR, surgem duas portas novas. No desenho, elas têm o mesmo símbolo da porta original, com o pequeno círculo de negação na saída.
+
+### NAND (não-E)
+
+É o AND invertido: **X = (A · B)'**.
+
+| A | B | A · B | X = (A · B)' |
+| --- | --- | --- | --- |
+| 0 | 0 | 0 | 1 |
+| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 0 |
+
+A saída só é 0 quando **todas** as entradas são 1. Com palavras de bits, a conta é em duas etapas: primeiro o AND, depois inverte. Com A = 10010 e B = 11110, o AND dá 10010, e o NAND dá **01101**.
+
+### NOR (não-OU)
+
+É o OR invertido: **X = (A + B)'**.
+
+| A | B | A + B | X = (A + B)' |
+| --- | --- | --- | --- |
+| 0 | 0 | 0 | 1 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 1 | 0 |
+| 1 | 1 | 1 | 0 |
+
+A saída só é 1 quando **todas** as entradas são 0. Uma luz de "tudo em ordem" num painel, que só acende se nenhum alarme estiver ativo, é um NOR.
+
+## A porta que faz todas as outras
+
+A NAND tem uma propriedade que parece truque: **com ela sozinha dá pra construir qualquer outra porta**.
+
+- **NOT:** uma NAND com as duas entradas ligadas no mesmo sinal. Se A entra nas duas, a saída é (A · A)', que é A'.
+- **AND:** uma NAND seguida de outra NAND usada como NOT. Inverter duas vezes devolve o AND.
+- **OR:** inverta as duas entradas e passe por uma NAND. O resultado é A + B. O porquê está numa regra chamada **teorema de De Morgan**, assunto do próximo artigo.
+
+Por isso a NAND é chamada de **porta universal**. A NOR também é. Pra quem fabrica chips, isso é uma vantagem enorme: dá pra montar circuitos inteiros repetindo um único tipo de célula, que é barata e rápida de fazer.
+
+> **Curiosidade:** a memória **flash NAND**, que está no seu pen drive e no seu SSD, ganhou esse nome porque as células são ligadas em série, de um jeito que lembra o circuito de uma porta NAND.
+
+## XOR: o "ou" exclusivo
+
+O OR comum dá 1 quando pelo menos uma entrada é 1, inclusive quando as duas são. O **XOR** (*exclusive or*) é mais exigente: dá 1 quando as entradas são **diferentes**.
+
+A expressão usa um símbolo próprio: **X = A ⊕ B**.
+
+| A | B | X = A ⊕ B |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+É o interruptor da escada. Mudar qualquer uma das entradas muda a saída. Com palavras de bits, o XOR marca as posições em que os dois números diferem: 1001 ⊕ 0010 = **1011**.
+
+### O XOR soma
+
+Volte à soma binária de um bit: 0 + 0 = 0, 0 + 1 = 1, 1 + 0 = 1 e 1 + 1 = 10, ou seja, 0 e vai 1. Agora separe as duas partes do resultado:
+
+| A | B | Resultado | Vai 1 |
+| --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 1 | 0 |
+| 1 | 1 | 0 | 1 |
+
+A coluna do resultado é exatamente a tabela do **XOR**. A coluna do "vai 1" é exatamente a tabela do **AND**. Uma porta XOR e uma porta AND, lado a lado, formam um circuito que soma dois bits: o **meio somador**. Encadeando somadores, um pra cada posição, sai o circuito que soma números inteiros dentro da ULA.
+
+É aqui que a lógica e a aritmética se encontram. O processador não "sabe" somar: ele combina portas cuja tabela-verdade coincide com a tabela da soma.
+
+## XNOR: a porta da igualdade
+
+O **XNOR** é o XOR invertido: dá 1 quando as entradas são **iguais**. Também é chamado de porta de **coincidência**, e a expressão é **X = A ⊙ B**.
+
+| A | B | X = A ⊙ B |
+| --- | --- | --- |
+| 0 | 0 | 1 |
+| 0 | 1 | 0 |
+| 1 | 0 | 0 |
+| 1 | 1 | 1 |
+
+O uso mais direto é comparar. Pra saber se dois números são iguais, aplica-se um XNOR em cada par de bits e junta tudo num AND: a saída só é 1 se todas as posições coincidirem. É assim que um processador verifica, por exemplo, se o endereço pedido é o mesmo que está guardado no cache.
+
+> **Experimente:** a Calculadora do Windows, no modo **Programador**, tem NAND, NOR e XOR no menu **Bit a bit**. No Linux, o XOR é o operador `^`: `echo $(( 2#1001 ^ 2#0010 ))` dá 11, que é 1011 em binário.
+
+## Resumo das sete portas
+
+| Porta | Expressão | Saída é 1 quando |
+| --- | --- | --- |
+| AND | A · B | todas as entradas são 1 |
+| OR | A + B | pelo menos uma entrada é 1 |
+| NOT | A' | a entrada é 0 |
+| NAND | (A · B)' | pelo menos uma entrada é 0 |
+| NOR | (A + B)' | todas as entradas são 0 |
+| XOR | A ⊕ B | as entradas são diferentes |
+| XNOR | A ⊙ B | as entradas são iguais |
+
+## O que fica
+
+NAND e NOR são o AND e o OR com a saída invertida, e qualquer uma das duas basta, sozinha, pra construir todas as outras portas. O XOR dá 1 quando as entradas diferem, e o XNOR quando coincidem. Juntando um XOR e um AND, sai um circuito que soma bits: é desse ponto que a lógica vira aritmética.
