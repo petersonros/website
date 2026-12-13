@@ -11,7 +11,7 @@ const ctaCards = [
     icon: GraduationCap,
   },
   {
-    href: "/tutoriais",
+    href: "/conhecimento",
     label: "Conhecimento",
     description: "Git, deploy e organização de projetos.",
     icon: BookOpen,

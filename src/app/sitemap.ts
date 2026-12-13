@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   const dynamicRoutes = [
-    ...getAllEntries("tutoriais").map((entry) => `/tutoriais/${entry.slug}/`),
+    ...getAllEntries("conhecimento").map((entry) => `/conhecimento/${entry.slug}/`),
     ...getAllEntries("scratch").map((entry) => `/scratch/${entry.slug}/`),
     ...new Set(getFormacaoEntries().map((e) => `/formacao/${e.disciplina.slug}/`)),
     ...getFormacaoEntries().map((entry) => `${entry.href}/`),

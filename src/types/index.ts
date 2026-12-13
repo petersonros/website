@@ -30,6 +30,8 @@ export type Project = ProjectCardProps;
 export type ContentStatus = "em-breve" | "publicado" | "rascunho";
 export type ContentKind = "tutorial" | "relato";
 export type ScratchCategory = "movement" | "control" | "operators";
+/** Conhecimento: assunto do artigo (ver src/data/conhecimento.ts). */
+export type Assunto = "git" | "sistemas" | "python" | "web";
 
 export type ContentEntryMeta = {
   slug: string;
@@ -46,6 +48,7 @@ export type ContentEntryMeta = {
   tipo?: "tcc";
   status: ContentStatus;
   kind?: ContentKind;
+  assunto?: Assunto;
   tags?: string[];
   category?: ScratchCategory;
   aula?: number;

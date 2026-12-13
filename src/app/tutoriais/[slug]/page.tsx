@@ -1,49 +1,30 @@
-// src/app/tutoriais/[slug]/page.tsx
+// src/app/tutoriais/[slug]/page.tsx — endereços antigos de /conhecimento/<slug>
 
-import Link from "next/link";
 import type { Metadata } from "next";
-import { SectionWrapper } from "@/components/layout/SectionWrapper";
-import { getAllEntries, getSlugs } from "@/lib/content";
+import { LegacyRedirect, legacyMetadata } from "@/components/LegacyRedirect";
 
 export const dynamicParams = false;
 
+/** Tutoriais publicados antes da mudança para /conhecimento (dez/2026). */
+const LEGACY_SLUGS = [
+  "apt-instalando-programas",
+  "deploy-gratuito",
+  "git-multiplas-contas",
+  "organizacao-repositorios-estudo",
+  "winget-instalando-programas",
+  "winget-script-pos-formatacao",
+];
+
 export function generateStaticParams() {
-  return getSlugs("tutoriais").map((slug) => ({ slug }));
+  return LEGACY_SLUGS.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const entry = getAllEntries("tutoriais").find((e) => e.slug === slug);
-  return { title: entry?.title, description: entry?.summary };
+type Params = Promise<{ slug: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  return legacyMetadata(`/conhecimento/${(await params).slug}/`);
 }
 
-export default async function TutorialPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const entry = getAllEntries("tutoriais").find((e) => e.slug === slug);
-  const { default: Post } = await import(`@/content/tutoriais/${slug}.mdx`);
-
-  return (
-    <SectionWrapper>
-      <article className="max-w-3xl mx-auto min-w-0 w-full">
-        <h1 className="font-sans text-3xl md:text-4xl font-bold mb-4">
-          {entry?.title}
-        </h1>
-        <Post />
-        <Link
-          href="/tutoriais"
-          className="mt-8 mb-4 inline-block text-primary hover:underline"
-        >
-          ← Voltar para conhecimento
-        </Link>
-      </article>
-    </SectionWrapper>
-  );
+export default async function TutorialRedirect({ params }: { params: Params }) {
+  return <LegacyRedirect to={`/conhecimento/${(await params).slug}/`} />;
 }

@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import type { ContentEntryMeta } from "@/types";
 
 /** Formação tem subpastas por disciplina: ver src/lib/formacao.ts. */
-export type ContentSection = "tutoriais" | "scratch";
+export type ContentSection = "conhecimento" | "scratch";
 
 function sectionDir(section: ContentSection) {
   return path.join(process.cwd(), "src", "content", section);

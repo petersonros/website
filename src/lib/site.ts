@@ -7,6 +7,6 @@ export const STATIC_ROUTES = [
   "/sobre/",
   "/formacao/",
   "/projetos/",
-  "/tutoriais/",
+  "/conhecimento/",
   "/scratch/",
 ] as const;

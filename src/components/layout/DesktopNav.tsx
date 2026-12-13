@@ -9,7 +9,7 @@ import { Home, User, GraduationCap, FolderGit2, BookOpen, Blocks } from "lucide-
 const navItems = [
   { href: "/", label: "Início", icon: Home },
   { href: "/sobre", label: "Sobre", icon: User },
-  { href: "/tutoriais", label: "Conhecimento", icon: BookOpen },
+  { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
   { href: "/projetos", label: "Projetos", icon: FolderGit2 },
   { href: "/formacao", label: "Formação", icon: GraduationCap },
   { href: "/scratch", label: "Scratch", icon: Blocks },
