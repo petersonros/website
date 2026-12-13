@@ -1,0 +1,63 @@
+---
+title: "A CNC foi o meu primeiro computador"
+summary: "Hardware e software, algoritmo e código, compilador, contador de programa: os conceitos da base da computação que eu já usava na usinagem, antes de saber o nome deles."
+date: "2026-12-12"
+status: "rascunho"
+tags: ["usinagem", "cnc", "computação"]
+---
+
+Quando comecei a estudar a base da computação no curso de ADS, tive uma sensação estranha: eu já conhecia aquilo. Não pelos nomes, que eram todos novos, mas pelo jeito de funcionar. Hardware, software, algoritmo, compilador, contador de programa. Cada conceito parecia descrever alguma coisa que eu tinha visto acontecer, por anos, num comando de máquina CNC.
+
+Não é coincidência. Uma máquina CNC é um computador ligado a motores. O que muda é o que ela produz: em vez de uma tela, uma peça.
+
+## A máquina parada e o programa
+
+Uma CNC desligada é um conjunto de coisas físicas: motores, fuso, mesa, barramentos, painel. É **hardware**. Sozinha, ela não faz peça nenhuma.
+
+O que faz a peça é o programa carregado no comando. Troque o programa e a mesma máquina faz outra peça, sem mexer em um parafuso. Isso é **software**: a parte que diz ao hardware o que fazer, e que pode mudar sem mudar a máquina.
+
+Antes do comando numérico, os tornos automáticos eram controlados por cames, peças de metal com o perfil do movimento recortado nelas. Pra fazer outra peça, era preciso trocar os cames. O CNC acabou com isso, e o computador de programa armazenado fez a mesma coisa com as máquinas de calcular que precisavam ser religadas a cada problema novo. Nos dois casos, o salto foi o mesmo: o comportamento da máquina passou a morar na memória, e não na mecânica.
+
+## A folha de processo e o programa
+
+Antes de uma peça nova ir pra máquina, alguém monta o plano: facear, desbastar, furar, acabar, rebarbar. Em que ordem, com que ferramenta, com que fixação. Esse plano pode estar escrito em português numa folha de processo, e já resolve o problema. Ainda não é um programa, mas já é um **algoritmo**: uma sequência finita de passos que leva do bloco bruto à peça do desenho.
+
+O programa CNC vem depois. É o mesmo plano escrito numa linguagem que o comando entende, linha a linha, com coordenadas, avanços e rotações. É o **código**.
+
+| | O que é | Na usinagem |
+|---|---|---|
+| Algoritmo | os passos pra resolver o problema | a folha de processo |
+| Código | os passos numa linguagem que a máquina executa | o programa CNC |
+
+A separação importa porque o mesmo algoritmo pode virar códigos diferentes. O mesmo plano de usinagem vira um programa pra um comando Fanuc e outro pra um Siemens. Do mesmo jeito, o mesmo algoritmo de ordenação pode ser escrito em C, em Python ou em Java.
+
+## O pós-processador e o compilador
+
+Quase ninguém escreve à mão o programa de uma peça complexa. O programador desenha a trajetória da ferramenta num software de CAM, que trabalha num nível acima da máquina: ele pensa em superfícies, perfis e furos, e não em linhas de código G.
+
+Quem faz a ponte é o **pós-processador**. Ele pega a trajetória genérica do CAM e traduz pro dialeto de cada comando. A peça é a mesma, mas o código que sai pra uma máquina é diferente do que sai pra outra.
+
+Na computação, essa ponte tem dois nomes, dependendo de onde ela está:
+
+- o **compilador** traduz um programa escrito numa linguagem de alto nível pra instruções que o processador entende;
+- o **driver** traduz os pedidos genéricos do sistema operacional pro jeito específico de cada dispositivo falar.
+
+Com o pós-processador errado, o programa até sai, mas a máquina não entende. Com o driver errado, acontece a mesma coisa com a impressora.
+
+## Bloco a bloco
+
+O comando de uma CNC lê o programa um bloco por vez. Lê o N10, interpreta, move os eixos e passa pro N20. Quando encontra a chamada de um subprograma, salta pra lá, executa e volta pro ponto de onde saiu.
+
+O processador faz exatamente isso, num ciclo que se repete o tempo todo: **buscar** a próxima instrução na memória, **decodificar** o que ela pede e **executar**. Quem guarda o endereço da próxima instrução é o **contador de programa**, o equivalente ao número do bloco que o comando está lendo. Num desvio, ele recebe um endereço novo, e o programa continua de outro ponto.
+
+A diferença é a escala. A máquina executa alguns blocos por segundo. O processador, bilhões de instruções.
+
+## Rápida e tola
+
+Uma CNC posiciona a ferramenta com precisão de milésimo de milímetro e repete o mesmo movimento mil vezes sem errar. E, se o programa mandar, leva a ferramenta em avanço rápido direto contra a morsa. Não hesita, não pergunta se você tem certeza.
+
+O computador é igual. Faz exatamente o que está escrito, rápido e sem julgamento. Toda a inteligência do resultado está em quem escreveu as instruções. É por isso que, nas duas áreas, a gente aprende cedo a simular antes de executar: na usinagem, rodando o programa no CAD antes de mandar pra produção; na programação, testando o código antes de confiar nele.
+
+## O que fica
+
+A computação deu nomes precisos pra coisas que eu já fazia: separar a máquina do programa, separar o plano do código, confiar num tradutor entre o nível em que a gente pensa e o nível em que a máquina trabalha, e nunca esquecer que ela executa tudo o que está escrito, inclusive o erro. Estudar a base da computação foi, em boa parte, descobrir que a oficina já tinha me ensinado a pensar desse jeito.

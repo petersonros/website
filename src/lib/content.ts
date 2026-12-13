@@ -4,11 +4,12 @@ import matter from "gray-matter";
 import type { ContentEntryMeta } from "@/types";
 
 /** Formação tem subpastas por disciplina: ver src/lib/formacao.ts. */
-export type ContentSection = "conhecimento" | "scratch";
+export type ContentSection = "conhecimento" | "scratch" | "conexoes";
 
 const SECTION_DIRS: Record<ContentSection, string[]> = {
   conhecimento: ["conhecimento"],
   scratch: ["conhecimento", "scratch"],
+  conexoes: ["conexoes"],
 };
 
 function sectionDir(section: ContentSection) {

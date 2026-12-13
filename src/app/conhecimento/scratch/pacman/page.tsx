@@ -27,6 +27,16 @@ export default function PacmanPage() {
             Série de capítulos documentando aulas reais de 45 minutos,
             decididas ao vivo com a turma.
           </p>
+          <p className="text-sm opacity-90">
+            A história de como o projeto nasceu está em{" "}
+            <Link
+              href="/conexoes/pacman-em-sala-de-aula"
+              className="text-primary hover:underline"
+            >
+              Conexões
+            </Link>
+            .
+          </p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-8">

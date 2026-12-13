@@ -4,12 +4,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, GraduationCap, FolderGit2, BookOpen } from "lucide-react";
+import { Home, User, GraduationCap, FolderGit2, BookOpen, Waypoints } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Início", icon: Home },
   { href: "/sobre", label: "Sobre", icon: User },
   { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
+  { href: "/conexoes", label: "Conexões", icon: Waypoints },
   { href: "/projetos", label: "Projetos", icon: FolderGit2 },
   { href: "/formacao", label: "Formação", icon: GraduationCap },
 ];

@@ -1,0 +1,47 @@
+---
+title: "Tempo de ciclo: pensar em processo antes de pensar em código"
+summary: "Estimar o ciclo de uma peça, enxugar um programa que já funciona e organizar uma célula de máquinas: o raciocínio de processo da usinagem por trás da análise de algoritmos, do pipeline e da multiprogramação."
+date: "2026-12-12"
+status: "rascunho"
+tags: ["usinagem", "processos", "algoritmos"]
+---
+
+Na usinagem, ninguém pergunta só se o programa funciona. A pergunta seguinte vem logo: quanto tempo leva? Uma peça que sai certa em doze minutos e outra que sai certa em oito não são a mesma coisa quando o lote tem mil unidades. O **tempo de ciclo** é o número que decide se um processo se paga.
+
+Quando estudei eficiência de algoritmos no curso de ADS, reconheci esse jeito de pensar. A computação tem as mesmas perguntas, com outras palavras.
+
+## Estimar sem rodar a máquina
+
+Um programador de CNC experiente consegue estimar o ciclo de uma peça olhando o programa. Não precisa rodar a máquina. Movimentos em avanço rápido custam pouco. Movimentos de corte custam o comprimento dividido pelo avanço. Um trecho dentro de um subprograma chamado dez vezes conta dez vezes. Soma tudo e você tem uma boa ideia de quanto a peça vai levar.
+
+A **análise de algoritmos** faz a mesma conta com um programa de computador. Em vez de cronometrar, a gente conta quantas vezes cada operação executa em função do tamanho da entrada. Uma linha solta conta uma vez. Uma linha dentro de um laço que percorre *n* elementos conta *n* vezes. Um laço dentro de outro conta *n × n*.
+
+O resultado não é um número de segundos, e sim uma forma de crescimento. É isso que a **notação O** descreve: se o trabalho dobra quando a entrada dobra, o algoritmo é O(n); se quadruplica, é O(n²). Com dez itens, a diferença não aparece. Com um milhão, decide se o programa termina em um segundo ou em uma semana.
+
+O paralelo com a oficina é direto: com uma peça, qualquer processo serve. Com um lote grande, um ciclo mal pensado vira dias de máquina.
+
+## Enxugar o que já funciona
+
+Um bom programador de CNC olha pra um programa que funciona e ainda assim procura o que dá pra tirar: um movimento em vazio desnecessário, uma troca de ferramenta a mais, uma aproximação que podia ser mais curta. A peça sai igual, mas o ciclo fica menor.
+
+A computação tem esse mesmo hábito em vários níveis. Na lógica digital, a **álgebra de Boole** permite trocar um circuito por outro equivalente com menos portas: a tabela-verdade é a mesma, mas o circuito é menor, mais barato e mais rápido. Em programação, é o mesmo impulso de reescrever um trecho que funciona pra que ele faça menos trabalho, sem mudar o resultado.
+
+Nos dois casos, há uma regra que vem antes da otimização: primeiro a peça tem que sair certa. Encurtar um programa que ainda erra a medida só faz errar mais rápido.
+
+## A linha de produção dentro do processador
+
+Imagine uma peça que passa por seis operações: serrar, tornear, fresar, furar, rebarbar e inspecionar, uma hora cada. Se uma pessoa faz a peça inteira antes de começar a próxima, cada peça leva seis horas. Numa linha com seis postos, a primeira peça ainda leva seis horas, mas depois dela sai uma peça por hora, porque cada posto já está trabalhando na peça seguinte.
+
+O processador usa exatamente essa ideia, com o nome de **pipeline**. A execução de uma instrução é dividida em etapas, e cada etapa trabalha numa instrução diferente ao mesmo tempo. Nenhuma instrução fica mais rápida sozinha; o que aumenta é quantas terminam por segundo.
+
+E os problemas são os mesmos da fábrica. Se um posto depende do resultado do anterior, a linha espera. Se uma etapa é mais lenta que as outras, ela vira o **gargalo** e dita o ritmo de tudo. Quem já balanceou uma linha de produção entende de imediato por que o projeto de um processador se preocupa tanto com isso.
+
+## Um operador, três máquinas
+
+Numa célula de usinagem, um operador pode cuidar de três máquinas. Enquanto uma faz um ciclo longo, ele troca a peça da segunda e confere a medida da terceira. Se ficasse parado olhando a primeira até o ciclo acabar, perderia a maior parte do turno.
+
+É a ideia da **multiprogramação** nos sistemas operacionais. Um programa que espera o disco ou a rede não precisa segurar o processador parado. O sistema operacional passa a vez pra outro programa e volta pro primeiro quando o dado chegar. O operador é o processador, as máquinas são os programas, e o tempo de espera de um vira trabalho útil do outro.
+
+## O que fica
+
+O raciocínio de processo, de olhar pro tempo e não só pro resultado, estimar antes de executar, enxugar o que já funciona e encontrar o gargalo, não é exclusivo da fábrica. A computação formalizou esse raciocínio com ferramentas próprias, como a notação O, o pipeline e o escalonamento. Mas a pergunta por trás delas é a mesma que eu ouvia no chão de fábrica: dá pra fazer a mesma peça, com a mesma qualidade, em menos tempo?
