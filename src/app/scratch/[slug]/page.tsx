@@ -1,61 +1,31 @@
-// src/app/scratch/[slug]/page.tsx
+// src/app/scratch/[slug]/page.tsx — endereços antigos de /conhecimento/scratch/<slug>
 
-import Link from "next/link";
 import type { Metadata } from "next";
-import { Download } from "lucide-react";
-import { getAllEntries, getSlugs } from "@/lib/content";
+import { LegacyRedirect, legacyMetadata } from "@/components/LegacyRedirect";
 
 export const dynamicParams = false;
 
+/** Capítulos publicados antes da mudança para /conhecimento/scratch (dez/2026). */
+const LEGACY_SLUGS = [
+  "capitulo-1-pacman-movimento",
+  "capitulo-2-pontinhos-grade",
+  "capitulo-3-mensagens-vitamina",
+  "capitulo-4-variavel-pontos",
+  "capitulo-5-fantasma-posso-movimento",
+  "capitulo-6-fantasma-perseguir-fugir",
+  "capitulo-7-duplicar-fantasmas",
+];
+
 export function generateStaticParams() {
-  return getSlugs("scratch").map((slug) => ({ slug }));
+  return LEGACY_SLUGS.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const entry = getAllEntries("scratch").find((e) => e.slug === slug);
-  return { title: entry?.title, description: entry?.summary };
+type Params = Promise<{ slug: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  return legacyMetadata(`/conhecimento/scratch/${(await params).slug}/`);
 }
 
-export default async function ScratchEntryPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const entry = getAllEntries("scratch").find((e) => e.slug === slug);
-  const { default: Post } = await import(`@/content/scratch/${slug}.mdx`);
-
-  return (
-    <section className="scratch-panel min-h-screen pt-24 md:pt-32 px-4 md:px-6 flex flex-col items-center">
-      <article className="max-w-3xl mx-auto min-w-0 w-full">
-        <h1 className="font-sans text-3xl md:text-4xl font-bold mb-4">
-          {entry?.title}
-        </h1>
-        {entry?.sb3Download && (
-          <a
-            href={entry.sb3Download}
-            download
-            className="hover-accent-border inline-flex items-center gap-2 font-mono text-sm text-primary border border-border rounded-md px-3 py-1.5 mb-8"
-          >
-            <Download size={16} />
-            baixar projeto .sb3 (início deste capítulo)
-          </a>
-        )}
-        <Post />
-        <Link
-          href={entry?.project === "pacman" ? "/scratch/pacman" : "/scratch"}
-          className="mt-8 inline-block text-primary hover:underline"
-        >
-          {entry?.project === "pacman"
-            ? "← Voltar para o Guia Pac-Man"
-            : "← Voltar para Scratch"}
-        </Link>
-      </article>
-    </section>
-  );
+export default async function ScratchEntryRedirect({ params }: { params: Params }) {
+  return <LegacyRedirect to={`/conhecimento/scratch/${(await params).slug}/`} />;
 }

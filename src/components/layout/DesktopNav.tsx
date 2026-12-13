@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, GraduationCap, FolderGit2, BookOpen, Blocks } from "lucide-react";
+import { Home, User, GraduationCap, FolderGit2, BookOpen } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Início", icon: Home },
@@ -12,7 +12,6 @@ const navItems = [
   { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
   { href: "/projetos", label: "Projetos", icon: FolderGit2 },
   { href: "/formacao", label: "Formação", icon: GraduationCap },
-  { href: "/scratch", label: "Scratch", icon: Blocks },
 ];
 
 export function DesktopNav() {

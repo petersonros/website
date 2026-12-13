@@ -23,7 +23,7 @@ export const subsecoes = [
     descricao: "Um artigo por tema estudado no curso.",
   },
   {
-    href: "/scratch",
+    href: "/conhecimento/scratch",
     label: "Tecnologia educacional",
     titulo: "Scratch",
     descricao: "Material de aula de Scratch, capítulo por capítulo.",

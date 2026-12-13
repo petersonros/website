@@ -6,8 +6,13 @@ import type { ContentEntryMeta } from "@/types";
 /** Formação tem subpastas por disciplina: ver src/lib/formacao.ts. */
 export type ContentSection = "conhecimento" | "scratch";
 
+const SECTION_DIRS: Record<ContentSection, string[]> = {
+  conhecimento: ["conhecimento"],
+  scratch: ["conhecimento", "scratch"],
+};
+
 function sectionDir(section: ContentSection) {
-  return path.join(process.cwd(), "src", "content", section);
+  return path.join(process.cwd(), "src", "content", ...SECTION_DIRS[section]);
 }
 
 /** Lê o frontmatter dos .mdx de uma seção (exceto rascunhos). Só roda em build/server. */
