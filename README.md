@@ -87,7 +87,7 @@ npm run build     # gera out/
 
 ## 💡 Futuras melhorias
 
-* Mais artigos de ADS (um por tema estudado) e textos de Conexões
+* Mais artigos de ADS (um ou mais por tema estudado) e textos de Conexões
 * Internacionalização (i18n)
 * Acessibilidade refinada (a11y)
 
