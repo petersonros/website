@@ -4,8 +4,9 @@
  * Grade do curso de ADS, do jeito que o material de estudo está organizado:
  * semestre → disciplina → tema (cada tema é um PDF do curso).
  *
- * Os artigos ficam em src/content/formacao/<slug da disciplina>/ e apontam
- * para o tema pelo frontmatter `tema` (o slug gerado a partir do título).
+ * Os artigos de estudo ficam em src/content/conhecimento/ads/<slug da disciplina>/
+ * e apontam para o tema pelo frontmatter `tema` (o slug gerado a partir do
+ * título). Os TCCs ficam em src/content/formacao/<slug da disciplina>/tcc.mdx.
  * Só aparecem no site as disciplinas e temas que têm artigo publicado.
  */
 
@@ -16,7 +17,7 @@ export type Semestre = {
 };
 
 export type Disciplina = {
-  /** Também é a pasta em src/content/formacao/ e o endereço /formacao/<slug>. */
+  /** Também é o nome da pasta de conteúdo e o endereço /conhecimento/ads/<slug>. */
   slug: string;
   titulo: string;
   semestre: number;

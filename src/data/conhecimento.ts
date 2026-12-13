@@ -17,7 +17,7 @@ export const assuntos: { slug: Assunto; titulo: string; descricao: string }[] = 
 /** Subseções com páginas próprias, listadas depois dos assuntos. */
 export const subsecoes = [
   {
-    href: "/formacao",
+    href: "/conhecimento/ads",
     label: "ADS",
     titulo: "Análise e Desenvolvimento de Sistemas",
     descricao: "Um artigo por tema estudado no curso.",

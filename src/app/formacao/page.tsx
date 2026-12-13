@@ -1,41 +1,23 @@
 // src/app/formacao/page.tsx
 
+import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { ShufflingTitle } from "@/components/ShufflingTitle";
 import { CardLink } from "@/components/formacao/CardLink";
-import { semestres } from "@/data/formacao";
-import { getFormacaoEntries, groupByTema } from "@/lib/formacao";
+import { disciplinas, semestres } from "@/data/formacao";
+import { getEstudoEntries, getTccEntries } from "@/lib/formacao";
 
 export const metadata: Metadata = {
   title: "Formação",
-  description: "Trajetória de Peterson em Análise e Desenvolvimento de Sistemas.",
+  description:
+    "Trajetória de Peterson em Análise e Desenvolvimento de Sistemas e os TCCs do curso.",
 };
 
 export default function FormacaoPage() {
-  const entries = getFormacaoEntries();
-  const tccs = entries.filter((e) => e.tipo === "tcc");
-
-  // Só entram disciplinas com artigo de estudo publicado.
-  const estudos = semestres
-    .map((semestre) => {
-      const disciplinas = [
-        ...new Map(
-          entries
-            .filter((e) => e.tipo !== "tcc" && e.disciplina.semestre === semestre.numero)
-            .map((e) => [e.disciplina.slug, e.disciplina]),
-        ).values(),
-      ].map((disciplina) => {
-        const doDisciplina = entries.filter((e) => e.disciplina === disciplina);
-        return {
-          disciplina,
-          artigos: doDisciplina.filter((e) => e.tipo !== "tcc").length,
-          temas: groupByTema(doDisciplina).length,
-        };
-      });
-      return { semestre, disciplinas };
-    })
-    .filter((s) => s.disciplinas.length > 0);
+  const tccs = getTccEntries();
+  const comArtigos = new Set(getEstudoEntries().map((e) => e.disciplina.slug));
+  const tccPorDisciplina = new Map(tccs.map((t) => [t.disciplina.slug, t.href]));
 
   return (
     <SectionWrapper>
@@ -46,58 +28,80 @@ export default function FormacaoPage() {
         />
 
         <p className="text-lg leading-relaxed">
-          Formado em <strong>Análise e Desenvolvimento de Sistemas</strong>{" "}
-          . Durante o curso, documentei parte
-          dos estudos —
-          material que aos poucos vem virando o conteúdo deste site.
+          Formado em <strong>Análise e Desenvolvimento de Sistemas</strong>,
+          em cinco semestres, do 1º semestre de 2024 ao 1º semestre de 2026.
         </p>
 
-        <p className="text-lg leading-relaxed">
-          No último semestre, desenvolvi TCCs em diferentes áreas do
-          curso:
-        </p>
-
-        <ul className="grid sm:grid-cols-2 gap-4">
-          {tccs.map((tcc) => (
-            <li key={tcc.href}>
-              <CardLink
-                href={tcc.href}
-                label="TCC"
-                title={tcc.disciplina.titulo}
-                description="TCC do curso de ADS."
-              />
-            </li>
-          ))}
-        </ul>
-
-        {estudos.length > 0 && (
-          <>
-            <p className="text-lg leading-relaxed">
-              Também estou transformando em artigos o que estudei nas
-              disciplinas do curso:
-            </p>
-
-            {estudos.map(({ semestre, disciplinas }) => (
-              <section key={semestre.numero} className="space-y-4">
-                <h2 className="font-mono text-sm uppercase tracking-wide text-muted-foreground">
-                  {semestre.numero}º semestre · {semestre.periodo.slice(-4)}
-                </h2>
-                <ul className="grid sm:grid-cols-2 gap-4">
-                  {disciplinas.map(({ disciplina, artigos, temas }) => (
-                    <li key={disciplina.slug}>
-                      <CardLink
-                        href={`/formacao/${disciplina.slug}`}
-                        label="Disciplina"
-                        title={disciplina.titulo}
-                        description={`${artigos} ${artigos === 1 ? "artigo" : "artigos"} · ${temas} de ${disciplina.temas.length} temas`}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
+        <section className="space-y-4">
+          <h2 className="font-sans text-xl font-semibold">TCCs</h2>
+          <p className="text-muted-foreground">
+            No último semestre, desenvolvi TCCs em diferentes áreas do curso:
+          </p>
+          <ul className="grid sm:grid-cols-2 gap-4">
+            {tccs.map((tcc) => (
+              <li key={tcc.href}>
+                <CardLink
+                  href={tcc.href}
+                  label="TCC"
+                  title={tcc.disciplina.titulo}
+                  description={tcc.title}
+                />
+              </li>
             ))}
-          </>
-        )}
+          </ul>
+        </section>
+
+        <section className="space-y-6">
+          <div className="space-y-2">
+            <h2 className="font-sans text-xl font-semibold">Trajetória acadêmica</h2>
+            <p className="text-muted-foreground">
+              As disciplinas do curso, semestre a semestre. Os temas estudados
+              viram artigos em{" "}
+              <Link href="/conhecimento/ads" className="text-primary hover:underline">
+                Conhecimento › ADS
+              </Link>
+              .
+            </p>
+          </div>
+
+          {semestres.map((semestre) => (
+            <div key={semestre.numero} className="space-y-2">
+              <h3 className="font-mono text-sm uppercase tracking-wide text-muted-foreground">
+                {semestre.numero}º semestre · {semestre.periodo.slice(-4)}
+              </h3>
+              <ul className="rounded-lg border border-border bg-card divide-y divide-border">
+                {disciplinas
+                  .filter((d) => d.semestre === semestre.numero)
+                  .map((d) => {
+                    const tcc = tccPorDisciplina.get(d.slug);
+                    return (
+                      <li
+                        key={d.slug}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+                      >
+                        <span>{d.titulo}</span>
+                        <span className="flex items-center gap-3 shrink-0 font-mono text-xs">
+                          {comArtigos.has(d.slug) && (
+                            <Link
+                              href={`/conhecimento/ads/${d.slug}`}
+                              className="text-primary hover:underline"
+                            >
+                              artigos
+                            </Link>
+                          )}
+                          {tcc && (
+                            <Link href={tcc} className="text-primary hover:underline">
+                              TCC
+                            </Link>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ))}
+        </section>
       </div>
     </SectionWrapper>
   );

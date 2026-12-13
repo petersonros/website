@@ -1,52 +1,51 @@
 // src/app/formacao/[disciplina]/[artigo]/page.tsx
+//
+// Página dos TCCs. Também gera os endereços antigos dos artigos de estudo,
+// que redirecionam para /conhecimento/ads/<disciplina>/<artigo>.
 
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { EntryDates } from "@/components/EntryDates";
-import { getFormacaoEntries } from "@/lib/formacao";
+import { LegacyRedirect, legacyMetadata } from "@/components/LegacyRedirect";
+import { getTccEntries, LEGACY_ESTUDOS } from "@/lib/formacao";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getFormacaoEntries().map((e) => ({
+  const tccs = getTccEntries().map((e) => ({
     disciplina: e.disciplina.slug,
     artigo: e.slug,
   }));
+  const antigos = Object.entries(LEGACY_ESTUDOS).flatMap(([disciplina, artigos]) =>
+    artigos.map((artigo) => ({ disciplina, artigo })),
+  );
+  return [...tccs, ...antigos];
 }
 
 type Params = Promise<{ disciplina: string; artigo: string }>;
 
-async function getEntry(params: Params) {
+async function resolve(params: Params) {
   const { disciplina, artigo } = await params;
-  const entries = getFormacaoEntries();
-  const index = entries.findIndex(
+  const tcc = getTccEntries().find(
     (e) => e.disciplina.slug === disciplina && e.slug === artigo,
   );
-  const entry = entries[index];
-  // Anterior/próximo só dentro do mesmo tema.
-  const mesmoTema = (e?: (typeof entries)[number]) =>
-    e && e.tipo !== "tcc" && e.disciplina === entry.disciplina && e.tema === entry.tema;
-  return {
-    entry,
-    anterior: mesmoTema(entries[index - 1]) ? entries[index - 1] : undefined,
-    proximo: mesmoTema(entries[index + 1]) ? entries[index + 1] : undefined,
-  };
+  return { tcc, destino: `/conhecimento/ads/${disciplina}/${artigo}/` };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { entry } = await getEntry(params);
-  return { title: entry.title, description: entry.summary };
+  const { tcc, destino } = await resolve(params);
+  if (!tcc) return legacyMetadata(destino);
+  return { title: tcc.title, description: tcc.summary };
 }
 
-export default async function ArtigoPage({ params }: { params: Params }) {
-  const { entry, anterior, proximo } = await getEntry(params);
-  const { disciplina } = entry;
+export default async function TccPage({ params }: { params: Params }) {
+  const { tcc, destino } = await resolve(params);
+  if (!tcc) return <LegacyRedirect to={destino} />;
+
   // O bundler só resolve o import com variáveis simples no caminho.
   const { disciplina: pasta, artigo } = await params;
-  const { default: Post } = await import(
-    `@/content/formacao/${pasta}/${artigo}.mdx`
-  );
+  const { default: Post } = await import(`@/content/formacao/${pasta}/${artigo}.mdx`);
 
   return (
     <SectionWrapper>
@@ -55,46 +54,14 @@ export default async function ArtigoPage({ params }: { params: Params }) {
           <Link href="/formacao" className="hover:text-primary">
             Formação
           </Link>
-          {" / "}
-          <Link href={`/formacao/${disciplina.slug}`} className="hover:text-primary">
-            {disciplina.titulo}
-          </Link>
-          {entry.temaTitulo && <> / {entry.temaTitulo}</>}
+          {" / "}TCC · {tcc.disciplina.titulo}
         </nav>
-        <h1 className="font-sans text-3xl md:text-4xl font-bold mb-4">
-          {entry.title}
-        </h1>
-        <EntryDates entry={entry} periodo={entry.periodo} />
+        <h1 className="font-sans text-3xl md:text-4xl font-bold mb-4">{tcc.title}</h1>
+        <EntryDates entry={tcc} periodo={tcc.periodo} />
         <Post />
 
-        {(anterior || proximo) && (
-          <nav className="mt-10 grid sm:grid-cols-2 gap-4">
-            {anterior && (
-              <Link
-                href={anterior.href}
-                className="hover-accent-border block rounded-lg border border-border p-4"
-              >
-                <div className="font-mono text-xs text-muted-foreground mb-1">← Anterior</div>
-                <div className="font-semibold">{anterior.title}</div>
-              </Link>
-            )}
-            {proximo && (
-              <Link
-                href={proximo.href}
-                className="hover-accent-border block rounded-lg border border-border p-4 sm:col-start-2 sm:text-right"
-              >
-                <div className="font-mono text-xs text-muted-foreground mb-1">Próximo →</div>
-                <div className="font-semibold">{proximo.title}</div>
-              </Link>
-            )}
-          </nav>
-        )}
-
-        <Link
-          href={`/formacao/${disciplina.slug}`}
-          className="mt-8 inline-block text-primary hover:underline"
-        >
-          ← Voltar para {disciplina.titulo}
+        <Link href="/formacao" className="mt-8 inline-block text-primary hover:underline">
+          ← Voltar para formação
         </Link>
       </article>
     </SectionWrapper>

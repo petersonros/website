@@ -1,99 +1,31 @@
 // src/app/formacao/[disciplina]/page.tsx
+//
+// Endereços antigos das páginas de disciplina. Hoje a disciplina com TCC
+// aponta direto para o TCC, e a com artigos de estudo para Conhecimento › ADS.
 
-import Link from "next/link";
 import type { Metadata } from "next";
-import { SectionWrapper } from "@/components/layout/SectionWrapper";
-import { CardLink } from "@/components/formacao/CardLink";
-import { disciplinas, getSemestre } from "@/data/formacao";
-import {
-  getDisciplinaEntries,
-  getFormacaoEntries,
-  groupByTema,
-} from "@/lib/formacao";
+import { LegacyRedirect, legacyMetadata } from "@/components/LegacyRedirect";
+import { getTccEntries, LEGACY_ESTUDOS } from "@/lib/formacao";
 
 export const dynamicParams = false;
 
-/** Só gera página para disciplinas com algum artigo publicado. */
+function destinos(): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const slug of Object.keys(LEGACY_ESTUDOS)) map[slug] = `/conhecimento/ads/${slug}/`;
+  for (const tcc of getTccEntries()) map[tcc.disciplina.slug] = `${tcc.href}/`;
+  return map;
+}
+
 export function generateStaticParams() {
-  const slugs = new Set(getFormacaoEntries().map((e) => e.disciplina.slug));
-  return [...slugs].map((disciplina) => ({ disciplina }));
+  return Object.keys(destinos()).map((disciplina) => ({ disciplina }));
 }
 
-function getDisciplina(slug: string) {
-  return disciplinas.find((d) => d.slug === slug)!;
+type Params = Promise<{ disciplina: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  return legacyMetadata(destinos()[(await params).disciplina]);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ disciplina: string }>;
-}): Promise<Metadata> {
-  const disciplina = getDisciplina((await params).disciplina);
-  return {
-    title: disciplina.titulo,
-    description: `Artigos sobre ${disciplina.titulo}, disciplina do curso de ADS.`,
-  };
-}
-
-export default async function DisciplinaPage({
-  params,
-}: {
-  params: Promise<{ disciplina: string }>;
-}) {
-  const disciplina = getDisciplina((await params).disciplina);
-  const entries = getDisciplinaEntries(disciplina.slug);
-  const tcc = entries.find((e) => e.tipo === "tcc");
-  const temas = groupByTema(entries);
-
-  return (
-    <SectionWrapper>
-      <div className="max-w-3xl mx-auto min-w-0 w-full space-y-8">
-        <header>
-          <div className="font-mono text-xs uppercase tracking-wide text-primary mb-2">
-            {disciplina.semestre}º semestre ·{" "}
-            {getSemestre(disciplina.semestre).periodo.slice(-4)}
-          </div>
-          <h1 className="font-sans text-3xl md:text-4xl font-bold">
-            {disciplina.titulo}
-          </h1>
-        </header>
-
-        {tcc && (
-          <CardLink
-            href={tcc.href}
-            label="TCC"
-            title={tcc.title}
-            description={tcc.summary}
-          />
-        )}
-
-        {temas.map((tema) => (
-          <section key={tema.numero} className="space-y-4">
-            <h2 className="font-sans text-xl font-semibold">
-              <span className="font-mono text-sm text-muted-foreground mr-2">
-                Tema {tema.numero} de {disciplina.temas.length}
-              </span>
-              {tema.titulo}
-            </h2>
-            <ol className="space-y-4">
-              {tema.entries.map((entry) => (
-                <li key={entry.href}>
-                  <CardLink
-                    href={entry.href}
-                    label={`Artigo ${entry.ordem ?? ""}`}
-                    title={entry.title}
-                    description={entry.summary}
-                  />
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-
-        <Link href="/formacao" className="inline-block text-primary hover:underline">
-          ← Voltar para formação
-        </Link>
-      </div>
-    </SectionWrapper>
-  );
+export default async function DisciplinaRedirect({ params }: { params: Params }) {
+  return <LegacyRedirect to={destinos()[(await params).disciplina]} />;
 }
