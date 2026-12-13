@@ -92,4 +92,4 @@ npm run build     # gera out/
 * Acessibilidade refinada (a11y)
 
 ## 👨‍💻 Autor
-Desenvolvido por **Peterson** 💻 com apoio de **Orion** 🚀
+Desenvolvido por **Peterson**, com **Orion** e **Claude Code** como ferramentas de apoio técnico para acelerar o desenvolvimento.
