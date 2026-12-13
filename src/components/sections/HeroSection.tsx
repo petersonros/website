@@ -18,8 +18,19 @@ export function HeroSection() {
             Olá, eu sou Peterson
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 break-words">
-            <strong>Desenvolvedor</strong>, apaixonado por tecnologia.
-            Unindo a precisão da usinagem à criação de sistemas e ao ensino de programação.
+            <strong>Tecnologia com olhar de processo.</strong> Da precisão da
+            usinagem CNC à TI, ao desenvolvimento de sistemas e ao ensino de
+            programação.
+          </p>
+          <p className="mt-4 text-sm md:text-base text-muted-foreground max-w-2xl mx-auto lg:mx-0 break-words">
+            Quer trocar ideias sobre tecnologia, projetos ou educação? Escreva
+            para{" "}
+            <a
+              href="mailto:contato@petersonros.com"
+              className="text-primary hover:underline underline-offset-2"
+            >
+              contato@petersonros.com
+            </a>
           </p>
           <Link
             href="/sobre"

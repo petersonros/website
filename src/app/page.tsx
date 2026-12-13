@@ -1,20 +1,25 @@
 import Link from "next/link";
-import { GraduationCap, BookOpen, ArrowRight } from "lucide-react";
+import { FolderGit2, BookOpen, Waypoints } from "lucide-react";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 
-const ctaCards = [
+const destaques = [
   {
-    href: "/formacao",
-    label: "Formação ADS",
-    description: "Trajetória do curso e TCCs.",
-    icon: GraduationCap,
+    href: "/projetos",
+    label: "Projetos ativos",
+    description: "Conquista e PDF Search: o problema, a solução e o resultado de cada um.",
+    icon: FolderGit2,
   },
   {
     href: "/conhecimento",
     label: "Conhecimento",
-    description: "Git, deploy e organização de projetos.",
+    description: "Git, sistemas, web, ADS e Scratch, organizados por assunto.",
     icon: BookOpen,
+  },
+  {
+    href: "/conexoes",
+    label: "Conexões",
+    description: "Onde a usinagem, a sala de aula e a computação se encontram.",
+    icon: Waypoints,
   },
 ];
 
@@ -23,28 +28,13 @@ export default function HomePage() {
     <>
       <HeroSection />
 
-      <section className="py-20 px-4 bg-background text-foreground">
-        <div className="max-w-6xl mx-auto space-y-8">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl md:text-3xl font-bold">Projetos ativos</h2>
-            <Link
-              href="/projetos"
-              className="hover-glow font-mono text-sm text-primary hover:underline underline-offset-2 inline-flex items-center gap-1"
-            >
-              ver tudo <ArrowRight size={14} />
-            </Link>
-          </div>
-          <FeaturedProjects />
-        </div>
-      </section>
-
       <section className="py-16 px-4 bg-background text-foreground border-t border-border">
-        <div className="max-w-6xl mx-auto grid sm:grid-cols-2 gap-6 justify-center">
-          {ctaCards.map(({ href, label, description, icon: Icon }) => (
+        <div className="max-w-6xl mx-auto grid sm:grid-cols-3 gap-6">
+          {destaques.map(({ href, label, description, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className="hover-accent-border w-full max-w-sm mx-auto sm:mx-0 rounded-lg border border-border bg-card p-6 hover:shadow-lg transition-all"
+              className="hover-accent-border w-full rounded-lg border border-border bg-card p-6 hover:shadow-lg transition-all"
             >
               <Icon className="text-primary mb-3" size={28} />
               <div className="font-semibold text-lg mb-1">{label}</div>
