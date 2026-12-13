@@ -20,20 +20,22 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Peterson — Desenvolvedor", template: "%s | Peterson" },
-  description: "Portfólio, projetos e aprendizados em Next.js/TypeScript.",
+  title: { default: "Peterson — Tecnologia, processos e educação", template: "%s | Peterson" },
+  description:
+    "Da usinagem CNC à computação: projetos, conhecimento técnico e as conexões entre indústria, TI, desenvolvimento e educação.",
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Peterson — Desenvolvedor",
-    description: "Portfólio, projetos e aprendizados.",
+    title: "Peterson — Tecnologia, processos e educação",
+    description:
+      "Da usinagem CNC à computação: projetos, conhecimento técnico e as conexões entre indústria, TI, desenvolvimento e educação.",
     siteName: "Peterson",
     images: [
       {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Peterson — Portfólio",
+        alt: "Peterson",
       },
     ],
   },

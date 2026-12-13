@@ -1,5 +1,5 @@
 # ✨ Peterson — Site Pessoal
-Site pessoal desenvolvido com **Next.js**, **TypeScript** e **Tailwind CSS**: portfólio, formação em Análise e Desenvolvimento de Sistemas, tutoriais técnicos e material de Scratch usado em sala de aula.
+Site pessoal desenvolvido com **Next.js**, **TypeScript** e **Tailwind CSS**: perfil profissional que conecta usinagem CNC, TI, desenvolvimento e tecnologia educacional, com projetos ativos, base de conhecimento técnico e formação em Análise e Desenvolvimento de Sistemas.
 
 O projeto foi planejado com foco em:
 
@@ -11,12 +11,14 @@ O projeto foi planejado com foco em:
 
 ## 📌 Seções
 
-- ✅ **Início** — Hero com painel `sobre.yaml` estilo editor de código e destaques do portfólio
-- ✅ **Sobre** (`/sobre`) — trajetória pessoal e profissional
-- ✅ **Formação** (`/formacao`) — curso de ADS e TCCs
-- ✅ **Portfólio** (`/projetos`) — projetos reais, com carrossel no mobile (Swiper.js) e grid no desktop
-- ✅ **Tutoriais** (`/tutoriais`) — posts técnicos em MDX (git, deploy, organização de projetos)
-- ✅ **Scratch** (`/scratch`) — material testado em sala de aula, cards nas cores oficiais das categorias do Scratch
+- ✅ **Início** — Hero com painel `sobre.yaml` estilo editor de código, e-mail de contato e três destaques (Projetos, Conhecimento, Conexões)
+- ✅ **Sobre** (`/sobre`) — trajetória contada por competências: indústria, TI, ADS e tecnologia educacional
+- ✅ **Conhecimento** (`/conhecimento`) — artigos técnicos por assunto (Git, Sistemas, Python, Web), mais as subseções:
+  - **ADS** (`/conhecimento/ads`) — um artigo por tema estudado no curso
+  - **Scratch** (`/conhecimento/scratch`) — material de aula, cards nas cores oficiais das categorias do Scratch
+- ✅ **Conexões** (`/conexoes`) — textos sobre os pontos em que usinagem, TI, sala de aula e computação se encontram
+- ✅ **Projetos** (`/projetos`) — projetos ativos, com problema, solução e resultado
+- ✅ **Formação** (`/formacao`) — TCCs e trajetória acadêmica do curso de ADS
 - ✅ **Rodapé fixo** com ícones de redes sociais e botão "Voltar ao topo"
 
 ## 🛠️ Tecnologias e Ferramentas
@@ -25,7 +27,6 @@ O projeto foi planejado com foco em:
 - [TypeScript](https://www.typescriptlang.org/) — Tipagem estática para maior segurança
 - [Tailwind CSS](https://tailwindcss.com/) — Utilitários para estilização rápida e responsiva
 - [@next/mdx](https://www.npmjs.com/package/@next/mdx) + [gray-matter](https://www.npmjs.com/package/gray-matter) — conteúdo local em MDX com frontmatter
-- [Swiper.js](https://swiperjs.com/react) — Carrossel poderoso para mobile
 - [React Icons](https://react-icons.github.io/react-icons/) / [Lucide](https://lucide.dev/) — Ícones
 
 ## 🚀 Como rodar localmente
@@ -49,11 +50,23 @@ npm run dev
 
 O site fica em `http://localhost:3000`.
 
-### Adicionando conteúdo (Tutoriais / Scratch)
+### Adicionando conteúdo
 
-Cada post é um arquivo `.mdx` em `src/content/tutoriais/` ou `src/content/scratch/`, com frontmatter `title`, `summary`, `date`, `status` (`em-breve` | `publicado` | `rascunho`) e, para Scratch, `category` (`movement` | `control` | `operators`). Publicar um post novo = adicionar o arquivo e commitar.
+Todo post é um arquivo `.mdx` com frontmatter `title`, `summary`, `date`, `status` (`em-breve` | `publicado` | `rascunho`; rascunho fica fora do build). Publicar um post novo = adicionar o arquivo e commitar.
 
-Formação segue a grade do curso: semestre → disciplina → tema, definida em `src/data/formacao.ts`. Cada artigo fica em `src/content/formacao/<disciplina>/<artigo>.mdx`, com `tema` (slug do tema, ex.: `base-computacional`) e `ordem` no frontmatter; o TCC da disciplina é `tcc.mdx` com `tipo: "tcc"`. O período ("Estudado no 1º semestre de 2024") vem do semestre da disciplina. `date` é a data real de publicação e `updated` só entra para mudanças relevantes depois de publicado. Disciplinas sem artigo publicado não aparecem no site.
+| Seção | Pasta | Frontmatter extra |
+|---|---|---|
+| Conhecimento | `src/content/conhecimento/` | `assunto` (`git` \| `sistemas` \| `python` \| `web`, ver `src/data/conhecimento.ts`), `kind` (`tutorial` \| `relato`) |
+| Scratch | `src/content/conhecimento/scratch/` | `category` (`movement` \| `control` \| `operators`), `project`, `aula`, `sb3Download` |
+| Conexões | `src/content/conexoes/` | — |
+| ADS | `src/content/conhecimento/ads/<disciplina>/` | `tema`, `ordem` |
+| TCCs | `src/content/formacao/<disciplina>/tcc.mdx` | `tipo: "tcc"` |
+
+ADS segue a grade do curso: semestre → disciplina → tema, definida em `src/data/formacao.ts`. Cada artigo de estudo aponta para o tema pelo slug (ex.: `base-computacional`) e tem `ordem` dentro do tema; um TCC fora de `src/content/formacao/` (ou um artigo de estudo dentro dela) quebra o build. O período ("Estudado no 1º semestre de 2024") vem do semestre da disciplina. `date` é a data real de publicação e `updated` só entra para mudanças relevantes depois de publicado. Disciplinas sem artigo publicado não aparecem no site.
+
+### Endereços antigos
+
+O GitHub Pages não faz redirecionamento no servidor, e o `redirects` do `next.config` não funciona com export estático. Os endereços de antes da reorganização (dez/2026) — `/tutoriais/...`, `/scratch/...` e os artigos de estudo em `/formacao/<disciplina>/<artigo>` — são páginas geradas com `LegacyRedirect` (meta refresh + canonical + noindex), a partir de listas fixas de slugs. Não remova essas rotas: links já compartilhados dependem delas.
 
 ## 🌐 Deploy
 
@@ -74,8 +87,7 @@ npm run build     # gera out/
 
 ## 💡 Futuras melhorias
 
-* Seção/página de contato (formulário via serviço externo ou mailto)
-* Conteúdo completo das seções Tutoriais/Scratch/Formação (hoje com resumos "em breve")
+* Mais artigos de ADS (um por tema estudado) e textos de Conexões
 * Internacionalização (i18n)
 * Acessibilidade refinada (a11y)
 
