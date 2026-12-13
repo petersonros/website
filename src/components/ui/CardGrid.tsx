@@ -10,7 +10,7 @@ export const CardGrid = () => {
     <section className="min-h-screen bg-background text-foreground py-16 px-4 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <ShufflingTitle
-          text="Portfólio"
+          text="Projetos"
           className="text-3xl font-bold tracking-tight text-primary mb-10"
         />
         <div className="flex flex-wrap gap-6 justify-center sm:justify-start">

@@ -7,7 +7,7 @@ import { ShufflingTitle } from "@/components/ShufflingTitle";
 import { getAllEntries } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Tutoriais",
+  title: "Conhecimento",
   description: "Tutoriais e dicas de programação: git, deploy, arquitetura.",
 };
 
@@ -18,7 +18,7 @@ export default function TutoriaisPage() {
     <SectionWrapper>
       <div className="max-w-3xl mx-auto space-y-8">
         <ShufflingTitle
-          text="Tutoriais"
+          text="Conhecimento"
           className="text-3xl font-bold tracking-tight text-primary"
         />
         <p className="text-lg text-muted-foreground">

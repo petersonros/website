@@ -25,7 +25,7 @@ export const projects: Project[] = [
     id: 12,
     title: "PDF Search",
     description:
-      "Busca local por linguagem natural nos materiais das 5 semestres do curso de ADS.",
+      "Busca local por linguagem natural nos materiais dos 5 semestres do curso de ADS.",
     technologies: [
       { name: "Python" },
       { name: "Ollama" },

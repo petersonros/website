@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { CardGrid } from "@/components/ui/CardGrid";
 
 export const metadata: Metadata = {
-  title: "Portfólio",
+  title: "Projetos",
   description: "Projetos reais de Peterson: sistemas, ferramentas e jogos.",
 };
 

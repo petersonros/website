@@ -12,7 +12,7 @@ const ctaCards = [
   },
   {
     href: "/tutoriais",
-    label: "Tutoriais",
+    label: "Conhecimento",
     description: "Git, deploy e organização de projetos.",
     icon: BookOpen,
   },
@@ -26,7 +26,7 @@ export default function HomePage() {
       <section className="py-20 px-4 bg-background text-foreground">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl md:text-3xl font-bold">Destaques do portfólio</h2>
+            <h2 className="text-2xl md:text-3xl font-bold">Projetos ativos</h2>
             <Link
               href="/projetos"
               className="hover-glow font-mono text-sm text-primary hover:underline underline-offset-2 inline-flex items-center gap-1"

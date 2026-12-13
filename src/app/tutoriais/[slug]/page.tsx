@@ -41,7 +41,7 @@ export default async function TutorialPage({
           href="/tutoriais"
           className="mt-8 mb-4 inline-block text-primary hover:underline"
         >
-          ← Voltar para tutoriais
+          ← Voltar para conhecimento
         </Link>
       </article>
     </SectionWrapper>
