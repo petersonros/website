@@ -2,6 +2,7 @@
 title: "Nem todo sistema operacional faz a mesma coisa"
 summary: "Monotarefa ou multitarefa, um processador ou vários, lote, transações e tempo real: os tipos de sistema operacional e por que cada um existe."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "conceitos-basicos-de-sistemas-operacionais"
 ordem: 2
@@ -20,7 +21,7 @@ O problema é o desperdício. Ler um arquivo do disco é muito lento perto da ve
 
 Nos sistemas **multiprogramáveis**, ou multitarefa, vários programas ficam na memória ao mesmo tempo. Quando um para pra esperar o disco, a rede ou o teclado, outro usa o processador.
 
-Quem já trabalhou numa célula de usinagem conhece a ideia. Um operador cuida de três máquinas: enquanto uma está no meio de um ciclo longo, ele troca a peça da segunda e confere a medida da terceira. Se ele ficasse parado olhando a primeira até o ciclo acabar, perderia a maior parte do turno. O operador é o processador, e as máquinas são os programas.
+Na cozinha é fácil de ver. Quem faz o almoço não fica parado olhando o arroz cozinhar: enquanto ele está no fogo, corta a salada e tempera a carne. Se esperasse cada prato ficar pronto pra começar o próximo, o almoço sairia à noite. Quem cozinha é o processador, e os pratos são os programas.
 
 ### A conta do aproveitamento
 
@@ -84,8 +85,6 @@ Aqui o que importa não é fazer muito, é fazer **na hora certa**. Existem dois
 
 Perder o prazo causa dano. O airbag precisa abrir em milissegundos, nem antes nem depois. O controle de voo de um avião não pode atrasar uma correção.
 
-O comando de uma CNC também é assim. Pra fazer um arco, ele calcula a posição de cada eixo várias vezes por segundo, em ciclos fixos. Se um cálculo atrasar, os eixos perdem a sincronia e a ferramenta deixa marca na peça, ou coisa pior. Por isso o comando não roda num sistema comum, que pode decidir atualizar alguma coisa no meio da usinagem.
-
 Existem sistemas operacionais feitos pra isso, os **RTOS**. Um dos mais conhecidos, o VxWorks, controla inclusive os robôs que a NASA mandou pra Marte.
 
 ### Tempo real não crítico
@@ -100,4 +99,4 @@ Tanenbaum, autor de um dos livros mais usados sobre o assunto, observa que cada 
 
 ## O que fica
 
-Não existe um sistema operacional melhor que todos. Existe o que combina com o problema: o do notebook precisa dividir bem o processador entre muitos programas, o do banco precisa não perder nenhuma transação e o da CNC precisa nunca atrasar. Entender o tipo de sistema é entender qual dessas promessas ele faz.
+Não existe um sistema operacional melhor que todos. Existe o que combina com o problema: o do notebook precisa dividir bem o processador entre muitos programas, o do banco precisa não perder nenhuma transação e o do airbag precisa nunca atrasar. Entender o tipo de sistema é entender qual dessas promessas ele faz.

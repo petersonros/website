@@ -2,6 +2,7 @@
 title: "Von Neumann e o barramento: como as partes do computador conversam"
 summary: "A ideia do programa armazenado na memória, os cinco blocos de todo computador e os fios que levam dados, endereços e sinais de controle entre eles."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "componentes-de-hardware"
 ordem: 1
@@ -12,14 +13,14 @@ O ENIAC, um dos primeiros computadores eletrônicos, era programado na mão. Pra
 
 Em 1945, num relatório sobre o projeto do EDVAC, o matemático húngaro **John von Neumann** descreveu outro jeito de fazer as coisas: guardar o programa na mesma memória que os dados. Pra trocar o programa, bastava gravar outro. Quase todo computador que existe hoje, do servidor ao celular, ainda segue essa ideia.
 
-Quem trabalhou com CNC conhece bem a diferença. Antes do comando numérico, mudar a peça de um torno automático de came significava trocar os cames. Com o CNC, a máquina é a mesma e muda só o programa carregado na memória do comando. Foi o mesmo salto.
+Dá pra sentir a diferença comparando uma caixinha de música com um celular. A caixinha toca uma música só, gravada nos pinos do cilindro; pra trocar a música, é preciso trocar o cilindro. O celular toca qualquer música, porque ela fica guardada na memória. Foi o mesmo salto.
 
 ## Dado, informação e processamento
 
 Antes de olhar as peças, vale separar três palavras que aparecem o tempo todo:
 
 - **Dado:** o fato em estado bruto. Um número, uma leitura de sensor, uma tecla.
-- **Informação:** o que se conclui a partir dos dados. "A peça está 0,02 mm fora da tolerância" é informação; as medidas que levaram a isso são dados.
+- **Informação:** o que se conclui a partir dos dados. "A temperatura média da semana subiu 3 graus" é informação; as medições de cada dia são dados.
 - **Processamento de dados:** a sequência ordenada de passos que transforma uns no outro. Uma receita de bolo.
 
 Escrita de forma que a máquina siga, essa receita vira um **algoritmo**. Somar os números de 1 a 100, por exemplo:
@@ -41,7 +42,7 @@ O processador não entende "somar SOMA e N". Ele entende **linguagem de máquina
 | Como se escreve | **mnemônicos** como `ADD`, `MOV`, `JMP` | palavras e expressões próximas da nossa |
 | Ligação com o hardware | direta, muda de processador pra processador | o mesmo código roda em máquinas diferentes |
 
-O código G é um bom paralelo. Um `G01 X50 F200` é quase um mnemônico: curto, direto e preso ao que a máquina sabe fazer. Quem programa no CAM trabalha num nível acima, desenhando a trajetória, e o pós-processador traduz pra linguagem do comando. Um compilador faz esse mesmo papel com o código de um programa.
+Quem faz a ponte entre os dois níveis é o **compilador**: ele traduz o código em C, por exemplo, pras instruções de máquina do processador em que o programa vai rodar. É por isso que o mesmo programa pode ser compilado pra um notebook com processador Intel ou pra um celular com processador ARM.
 
 ## Os cinco blocos de todo computador
 

@@ -2,6 +2,7 @@
 title: "Buscar, decodificar, executar: o que o processador faz o dia todo"
 summary: "Operações primitivas, instruções de máquina, registradores e o ciclo que o processador repete bilhões de vezes por segundo."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "componentes-de-hardware"
 ordem: 2
@@ -29,7 +30,7 @@ Cada operação primitiva é pedida por uma **instrução de máquina**: um conj
 - **Código de operação:** diz *o que* fazer. Somar, mover, desviar.
 - **Operandos:** dizem *com o quê*. Podem ser um, dois ou três: os valores, ou os endereços onde eles estão.
 
-Se você já leu um bloco de código G, a estrutura é familiar. Em `G01 X50 Y20 F300`, o G01 diz o que fazer (interpolação linear) e o resto diz com que valores. A instrução de máquina é a mesma ideia, escrita em bits.
+Uma ordem do dia a dia tem a mesma forma. Em "some 5 e 3", o "some" diz o que fazer e o "5 e 3" diz com que valores. A instrução de máquina é a mesma ideia, escrita em bits.
 
 Duas expressões parecidas costumam confundir:
 
@@ -46,7 +47,7 @@ O processador passa a vida repetindo três passos:
 
 E volta pro passo 1. Pra decorar, dá pra lembrar de **BDE**.
 
-O comando de uma CNC funciona do mesmo jeito. Ele lê o bloco N10, interpreta, move os eixos, e passa pro N20. Quando encontra um desvio, como a chamada de um sub-programa ou um `GOTO`, salta pra outro bloco e continua de lá. A diferença é a escala: a máquina executa alguns blocos por segundo, o processador, bilhões de instruções.
+É como seguir uma receita. Você lê o passo 1, faz, e passa pro passo 2. Quando a receita diz "se a massa estiver mole, volte ao passo 3", você salta pra outro ponto e continua de lá. A diferença é a escala: uma pessoa executa alguns passos por minuto, o processador, bilhões de instruções por segundo.
 
 ## Duas funções dentro do chip
 
@@ -70,7 +71,7 @@ Pra trabalhar, o processador precisa de lugares pra guardar o que está usando n
 
 Além desses, há os **registradores de dados**, que guardam os valores que a ULA vai usar, com conjuntos separados pra números inteiros e de ponto flutuante.
 
-O **contador de programa** é quem dita a sequência. A cada instrução, ele avança pra próxima. Num desvio, recebe um endereço novo, e o programa continua de outro ponto. É o equivalente ao número do bloco que o comando da CNC está lendo.
+O **contador de programa** é quem dita a sequência. A cada instrução, ele avança pra próxima. Num desvio, recebe um endereço novo, e o programa continua de outro ponto. É o equivalente ao dedo que marca em que passo da receita você está.
 
 As **flags** são o que torna os desvios condicionais possíveis. Uma comparação liga ou desliga uma flag, e a instrução seguinte decide se pula ou não olhando pra ela. Todo `if` de um programa acaba virando isso.
 

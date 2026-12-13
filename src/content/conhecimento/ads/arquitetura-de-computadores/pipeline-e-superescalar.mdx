@@ -2,15 +2,16 @@
 title: "Pipeline: o processador como linha de produção"
 summary: "Como o processador executa várias instruções ao mesmo tempo dividindo o trabalho em estágios: pipeline, superescalar, superpipeline e processadores vetoriais."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "processamento-em-paralelo"
 ordem: 1
 tags: ["processamento-paralelo", "pipeline", "processador"]
 ---
 
-Imagine uma peça que passa por seis operações: serrar, tornear, fresar, furar, rebarbar e inspecionar. Cada uma leva 1 hora. Se uma pessoa faz a peça inteira antes de começar a próxima, 9 peças levam 54 horas.
+Imagine uma lanchonete em que cada sanduíche passa por seis etapas: cortar o pão, passar o molho, pôr o recheio, fechar, embalar e conferir o pedido. Cada uma leva 1 minuto. Se uma pessoa faz o sanduíche inteiro antes de começar o próximo, 9 sanduíches levam 54 minutos.
 
-Agora coloque seis postos em sequência, cada um fazendo só uma operação. Enquanto a primeira peça está sendo torneada, a segunda já está na serra. Quando a linha enche, sai uma peça pronta a cada hora. As 9 peças ficam prontas em 14 horas. Nenhuma operação ficou mais rápida: o ganho veio só de trabalhar em várias peças ao mesmo tempo.
+Agora coloque seis pessoas em sequência, cada uma fazendo só uma etapa. Enquanto o primeiro sanduíche recebe o molho, o pão do segundo já está sendo cortado. Quando a linha enche, sai um sanduíche pronto a cada minuto. Os 9 ficam prontos em 14 minutos. Nenhuma etapa ficou mais rápida: o ganho veio só de trabalhar em vários sanduíches ao mesmo tempo.
 
 O processador faz exatamente isso com as instruções. A técnica se chama **pipeline**.
 
@@ -24,9 +25,9 @@ Há duas formas de dar conta. Fazer cada operação mais rápido, ou fazer vári
 
 O ciclo de uma instrução tem etapas: buscar, decodificar, buscar os operandos, executar, gravar o resultado. Sem pipeline, o processador só começa a próxima instrução quando a anterior termina todas as etapas. Cada parte do circuito fica ociosa a maior parte do tempo.
 
-Com **pipeline**, o caminho da instrução é dividido em **estágios**, e cada estágio trabalha numa instrução diferente ao mesmo tempo. A regra é que cada estágio só pode ter uma instrução por ciclo de clock, como cada posto da linha só tem uma peça.
+Com **pipeline**, o caminho da instrução é dividido em **estágios**, e cada estágio trabalha numa instrução diferente ao mesmo tempo. A regra é que cada estágio só pode ter uma instrução por ciclo de clock, como cada pessoa da linha só cuida de um sanduíche por vez.
 
-A conta do tempo é a mesma da oficina. Com k estágios e n instruções, sem pipeline são **k × n** ciclos. Com pipeline, são **k + (n − 1)**: k ciclos pra primeira instrução atravessar a linha, e mais um ciclo pra cada uma das outras.
+A conta do tempo é a mesma da lanchonete. Com k estágios e n instruções, sem pipeline são **k × n** ciclos. Com pipeline, são **k + (n − 1)**: k ciclos pra primeira instrução atravessar a linha, e mais um ciclo pra cada uma das outras.
 
 | Estágios | Instruções | Sem pipeline | Com pipeline |
 | --- | --- | --- | --- |
@@ -43,7 +44,7 @@ O pipeline ideal supõe que cada instrução é independente da anterior. Nem se
 
 O pipeline coloca várias instruções em estágios diferentes. O passo seguinte foi ter **várias linhas lado a lado**. Um processador **superescalar**, termo criado em 1987, tem mais de uma unidade de execução e consegue iniciar duas ou mais instruções no mesmo ciclo, desde que sejam independentes.
 
-Na oficina, seria ter duas fresadoras no posto de fresamento. Se duas peças chegam juntas, as duas são fresadas ao mesmo tempo.
+Na lanchonete, seria ter duas pessoas na etapa do recheio. Se dois sanduíches chegam juntos, os dois são recheados ao mesmo tempo.
 
 Os processadores superescalares vão além: podem executar as instruções **fora da ordem** em que aparecem no programa. Se a instrução 5 não depende da 4, que está esperando a memória, a 5 vai na frente. No fim, os resultados são reorganizados pra que o programa se comporte como se tudo tivesse rodado em sequência.
 

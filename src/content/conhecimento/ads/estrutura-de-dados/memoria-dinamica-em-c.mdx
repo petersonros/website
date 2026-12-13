@@ -2,6 +2,7 @@
 title: "Memória dinâmica em C: malloc, calloc e free"
 summary: "Quando o programa não sabe de antemão quanta memória vai precisar: a diferença entre alocação estática e dinâmica, como pedir e devolver memória e os erros que causam vazamentos."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "estruturas-de-dados-conceitos-e-representacao"
 ordem: 3
@@ -58,7 +59,7 @@ free(notas);
 notas = NULL;
 ```
 
-Na ferramentaria, é devolver a ferramenta ao almoxarifado. Se ninguém devolve, a ficha continua no seu nome, a ferramenta não está disponível pra mais ninguém e, no fim do mês, falta ferramenta no estoque mesmo sem ninguém estar usando.
+É como devolver um livro à biblioteca. Se ninguém devolve, o empréstimo continua no seu nome, o livro não fica disponível pra mais ninguém e, com o tempo, a estante fica vazia mesmo sem ninguém estar lendo.
 
 Zerar o ponteiro depois do `free` não é obrigatório, mas evita um erro clássico, que aparece mais adiante.
 

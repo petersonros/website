@@ -2,13 +2,14 @@
 title: "Por que o computador tem tantas memórias"
 summary: "Registradores, cache, RAM e armazenamento: a hierarquia de memória, o princípio da localidade e a diferença entre SRAM, DRAM e DDR."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "componentes-de-hardware"
 ordem: 3
 tags: ["hardware", "memoria", "cache"]
 ---
 
-Imagine um processador que leva 2 nanossegundos pra fazer uma soma e 100 nanossegundos pra receber o próximo número da RAM. Ele passa a maior parte do tempo parado, esperando. É como um torneiro rápido que precisa ir até o almoxarifado buscar cada ferramenta: a máquina é boa, mas a produção depende da caminhada.
+Imagine um processador que leva 2 nanossegundos pra fazer uma soma e 100 nanossegundos pra receber o próximo número da RAM. Ele passa a maior parte do tempo parado, esperando. É como um cozinheiro rápido que precisa ir ao mercado buscar cada ingrediente: ele cozinha bem, mas o almoço depende da caminhada.
 
 Essa diferença de velocidade entre processador e memória é o motivo de um computador ter vários tipos de memória, e não um só.
 
@@ -48,7 +49,7 @@ Se o cache é tão pequeno, como ele consegue ajudar? A resposta está num compo
 
 Por isso, quando o processador busca um dado na RAM, o cache guarda uma cópia dele e dos vizinhos. Na próxima vez, a busca leva 2 nanossegundos, não 100.
 
-Na oficina, o magazine de ferramentas da máquina faz o mesmo papel. Não cabe o almoxarifado inteiro ali, mas quem faz uma série de peças iguais deixa no magazine as ferramentas daquela peça. A troca leva segundos, e ninguém atravessa o galpão a cada operação.
+Na cozinha, a despensa faz o mesmo papel. Não cabe o mercado inteiro em casa, mas quem cozinha todo dia deixa à mão o que mais usa: arroz, óleo, sal. Pegar leva segundos, e ninguém vai ao mercado a cada receita.
 
 ### O caminho de uma leitura
 

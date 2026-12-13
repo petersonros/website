@@ -2,6 +2,7 @@
 title: "Do bit à letra: ASCII, Unicode e o famoso Ã©"
 summary: "Como o computador transforma bits em caracteres, da tabela ASCII ao Unicode e ao UTF-8, e por que acentos às vezes viram símbolos estranhos."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "representacao-de-dados"
 ordem: 4
@@ -53,7 +54,7 @@ Os 32 primeiros códigos não são letras: são comandos, herdados dos teletipos
 
 O Windows termina cada linha com CR + LF; Linux e macOS, só com LF. Por isso um arquivo de texto feito num sistema às vezes aparece todo emendado, ou com `^M` no fim das linhas, no outro.
 
-Quem programa CNC também esbarra neles. No código ISO, o fim de bloco que o comando Fanuc mostra como `;` é gravado como um LF. E os comandos mais antigos ainda perguntam, na hora de transmitir um programa pela serial, se o código é **ISO** ou **EIA**, que são justamente duas tabelas diferentes pra representar os mesmos caracteres.
+Quem usa Git no Windows também esbarra neles. É por isso que o Git tem a opção `core.autocrlf`, que converte o fim de linha na hora de baixar e de enviar arquivos, pra que o mesmo repositório funcione bem nos dois sistemas.
 
 ## O problema dos acentos
 

@@ -2,13 +2,14 @@
 title: "Convertendo entre bases: do decimal ao hexadecimal e de volta"
 summary: "Como passar um número de qualquer base pra outra usando o decimal como ponte, o atalho dos grupos de 3 e 4 bits, e onde o hexadecimal aparece no dia a dia."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "representacao-de-dados"
 ordem: 3
 tags: ["representacao-de-dados", "binario", "hexadecimal"]
 ---
 
-Num comando Fanuc, uma parte dos parâmetros é do tipo bit. Na tela, cada um aparece como uma fileira de oito 0 e 1, numerados de #7 a #0, e cada posição liga ou desliga uma função da máquina. Quem já precisou mexer num desses sabe que é preciso contar a posição com cuidado. Errou um bit, mudou o comportamento da máquina.
+No Linux, as permissões de um arquivo aparecem como `rwxr-xr--`: nove posições, cada uma ligando ou desligando um direito de ler, escrever ou executar. Na prática, são nove bits, e contar posição por posição é fácil de errar. Por isso o comando `chmod` aceita a mesma informação em octal: `754` diz tudo isso em três algarismos. Errou um algarismo, mudou quem pode fazer o quê com o arquivo.
 
 É o mesmo problema que o computador tem em escala muito maior: números binários são longos, fáceis de errar e difíceis de ler. A solução é saber passar de uma base pra outra, e principalmente saber usar o hexadecimal como abreviação do binário.
 

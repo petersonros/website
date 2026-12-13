@@ -2,13 +2,14 @@
 title: "Primeiras linhas de código: textos, números, erros e variáveis"
 summary: "Um primeiro contato com código em JavaScript: imprimir números e strings, escrever comentários, corrigir erros de sintaxe e guardar valores em variáveis."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "introducao-aos-principios-fundamentais-da-computacao"
 ordem: 3
 tags: ["pensamento-computacional", "javascript", "programacao"]
 ---
 
-Falar de código sem escrever nenhum é como explicar usinagem sem ligar a máquina. Neste artigo, a ideia é escrever algumas linhas, ver o que acontece e errar de propósito. Nada complicado: só o mínimo pra sentir como é dar instruções a um computador.
+Falar de código sem escrever nenhum é como aprender a andar de bicicleta lendo um livro. Neste artigo, a ideia é escrever algumas linhas, ver o que acontece e errar de propósito. Nada complicado: só o mínimo pra sentir como é dar instruções a um computador.
 
 A linguagem usada é o **JavaScript**, uma das mais usadas no mundo e que tem uma vantagem enorme pra quem está começando: ela já vem instalada no seu navegador.
 
@@ -55,7 +56,7 @@ console.log(6, "Teste");
 
 Comentários parecem detalhe, mas são o que permite entender um código escrito por outra pessoa, ou por você mesmo, seis meses depois, quando já não lembra mais o raciocínio.
 
-Em programa CNC, a ideia é a mesma: o que fica entre parênteses, como `(DESBASTE EXTERNO - T0101)`, o comando ignora. Está ali pro operador.
+Quase toda linguagem tem o seu jeito de comentar. No Python e no terminal do Linux, o comentário começa com `#`; no HTML, fica entre `<!--` e `-->`. A ideia é sempre a mesma: o computador ignora, e o texto fica ali pra quem lê.
 
 ## Erros de sintaxe
 
@@ -81,8 +82,6 @@ console.log"F");
 
 Isso acontece com todo mundo, inclusive com programadores com décadas de experiência. Errar sintaxe não significa que você não está entendendo programação; é só parte do processo. Leia a mensagem de erro, que geralmente aponta a linha, confira com calma e corrija.
 
-Na oficina é igual. Um comando CNC que recebe um bloco com formato errado dispara um alarme e para. Ninguém conclui que o programador não sabe usinar: ele acha o caractere errado e segue.
-
 ## Variáveis
 
 O último conceito deste primeiro contato é a **variável**. Pense nela como uma caixa com um nome, onde se guarda um valor pra usar depois. Na prática, é um espaço na memória do computador ao qual você deu um nome.
@@ -104,7 +103,7 @@ A primeira linha cria a caixa `v` e guarda o 7 dentro dela. Daí em diante, toda
 
 A grande vantagem aparece na hora de mudar. Troque o 7 por 1980 na primeira linha e todas as outras passam a mostrar 1980, sem mexer em mais nada.
 
-Quem já programou macro numa CNC conhece essa ideia: `#100 = 25.` guarda 25 na variável 100, e o programa inteiro pode usar `#100` no lugar do valor.
+Quem usa planilha já conhece essa ideia: quando várias fórmulas usam a célula `B2`, basta mudar o valor de B2 e todas as contas se atualizam.
 
 ### O sinal de igual não é igualdade
 

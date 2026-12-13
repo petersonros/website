@@ -2,15 +2,16 @@
 title: "Calculando a complexidade linha por linha"
 summary: "As poucas regras que bastam para tirar o O de um algoritmo olhando o código: sequências, laços, laços aninhados, condições e chamadas de função, aplicadas a exemplos reais."
 date: "2026-12-12"
+updated: "2026-12-13"
 status: "publicado"
 tema: "analise-de-algoritmos"
 ordem: 3
 tags: ["algoritmos", "complexidade", "notação O", "linguagem c"]
 ---
 
-Todo programador de CNC aprende a estimar o tempo de ciclo olhando o programa. Não precisa rodar a máquina: os movimentos em avanço rápido custam pouco, os de corte custam o comprimento dividido pelo avanço, e um bloco que se repete num subprograma chamado dez vezes conta dez vezes. Soma tudo e você tem uma boa ideia de quanto a peça vai levar.
+Dá pra estimar quanto tempo uma receita vai levar só de ler, sem acender o fogão. Picar a cebola leva uns minutos, o forno tem o tempo escrito, e um passo que diz "repita com as outras seis porções" conta seis vezes. Soma tudo e você tem uma boa ideia de quando o jantar fica pronto.
 
-Calcular a complexidade de um algoritmo é exatamente isso. Você lê o código, aplica meia dúzia de regras e chega ao O sem executar nada.
+Calcular a complexidade de um algoritmo segue a mesma lógica. Você lê o código, aplica meia dúzia de regras e chega ao O sem executar nada.
 
 ## Os blocos de construção
 

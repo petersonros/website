@@ -2,6 +2,7 @@
 title: "Ponteiros em C: guardar o endereço em vez do valor"
 summary: "O que é um ponteiro, os operadores & e *, a diferença entre passar um valor e passar um endereço para uma função, e ponteiros para structs e para funções."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "estruturas-de-dados-conceitos-e-representacao"
 ordem: 2
@@ -43,7 +44,7 @@ int main(void) {
 
 As duas linhas de endereço imprimem o mesmo número, algo como `0x7ffd5e8c`. E a última linha mostra 20: `x` mudou sem que o nome dele aparecesse na atribuição.
 
-Quem programou macro numa CNC Fanuc já usou essa ideia. Lá, `#1` é uma variável, e `#[#1]` quer dizer "a variável cujo número está guardado em #1". Se `#1` vale 100, `#[#1]` é a `#100`. É o mesmo endereçamento indireto: um valor que aponta pra outro lugar.
+Quem usa planilha já viu essa ideia na função `INDIRETO`. Se a célula A1 contém o texto `B5`, a fórmula `=INDIRETO(A1)` não devolve "B5": devolve o que está dentro de B5. É o mesmo **endereçamento indireto**: um valor que aponta pra outro lugar.
 
 ## Passando dados para funções
 

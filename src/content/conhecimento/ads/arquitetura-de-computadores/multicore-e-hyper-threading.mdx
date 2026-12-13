@@ -2,6 +2,7 @@
 title: "Por que o processador ganhou núcleos: multicore e hyper-threading"
 summary: "O limite do calor, a regra de Pollack, como os núcleos dividem o cache, o que é multithreading simultâneo e por que o software precisa ser paralelo pra aproveitar tudo isso."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "processamento-em-paralelo"
 ordem: 3
@@ -10,7 +11,7 @@ tags: ["processamento-paralelo", "multicore", "hyper-threading"]
 
 No começo dos anos 2000, a corrida dos processadores era por gigahertz. A cada geração o clock subia, e a promessa era chegar a 10 GHz em poucos anos. Não chegou. Por volta de 2005, os processadores esquentavam tanto que precisavam de coolers enormes, gastavam energia demais e ficavam instáveis. A indústria mudou de rumo: em vez de um núcleo cada vez mais rápido, vários núcleos no mesmo chip.
 
-Na oficina, a decisão seria parecida. Quando uma máquina não dá conta da produção, dá pra procurar uma máquina mais rápida, até o ponto em que ela não existe ou custa uma fortuna. A partir daí, a saída é ter mais máquinas.
+Num supermercado, a decisão seria parecida. Quando a fila cresce, dá pra procurar um atendente de caixa mais rápido, até o ponto em que ninguém consegue passar compras mais depressa. A partir daí, a saída é abrir mais caixas.
 
 ## O limite do calor
 
@@ -65,7 +66,7 @@ Comparando cenários com duas threads:
 
 Um processador lógico não vale um núcleo inteiro. As duas threads disputam as mesmas unidades, e o ganho típico do SMT fica bem abaixo do de dobrar os núcleos. Ainda assim, é desempenho extra com pouco custo de silício.
 
-Na usinagem, é o operador que, enquanto uma máquina faz um ciclo longo, prepara a fixação da próxima peça na outra. Não virou dois operadores, mas aproveitou o tempo de espera.
+É como um atendente de caixa com duas esteiras: enquanto um cliente procura o cartão na bolsa, ele passa as compras do outro. Não virou dois atendentes, mas aproveitou o tempo de espera.
 
 ## O software precisa acompanhar
 

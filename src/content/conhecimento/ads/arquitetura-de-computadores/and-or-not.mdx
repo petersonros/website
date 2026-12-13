@@ -2,13 +2,14 @@
 title: "AND, OR e NOT: as três operações por trás de todo computador"
 summary: "Da álgebra de Boole às portas lógicas: tabela-verdade, as operações AND, OR e NOT, e como elas funcionam em palavras inteiras de bits."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "logica-digital"
 ordem: 1
 tags: ["logica-digital", "portas-logicas", "boole"]
 ---
 
-Em toda máquina CNC moderna existe uma regra que ninguém precisa explicar ao operador: com a porta aberta, o fuso não gira. Apertar o botão de partida não adianta. O fuso só liga se o botão for apertado **e** a porta estiver fechada **e** a pressão de ar estiver certa. Quem já abriu o diagrama ladder do CLP da máquina viu essa regra desenhada como contatos em série.
+Todo micro-ondas segue uma regra que ninguém precisa explicar: com a porta aberta, ele não liga. Apertar o botão de iniciar não adianta. Ele só começa a esquentar se o botão for apertado **e** a porta estiver fechada **e** houver um tempo programado.
 
 Essa frase com "e" é lógica booleana, e é feita com a mesma operação que um processador executa bilhões de vezes por segundo. O computador inteiro é construído com meia dúzia de operações desse tipo.
 
@@ -47,7 +48,7 @@ A saída do OR só é 0 quando **todas** as entradas são 0. Um alarme com três
 
 ## AND (E)
 
-O motor do elevador só liga se o botão for apertado **e** a porta estiver fechada. O fuso da CNC só gira com o botão de partida **e** a porta fechada.
+O motor do elevador só liga se o botão for apertado **e** a porta estiver fechada. O micro-ondas só esquenta com o botão de iniciar **e** a porta fechada.
 
 A expressão é **X = A · B**, e o ponto também não é multiplicação: é lido "A e B".
 
@@ -60,7 +61,7 @@ A expressão é **X = A · B**, e o ponto também não é multiplicação: é li
 
 A saída do AND só é 1 quando **todas** as entradas são 1. É a operação dos intertravamentos de segurança: qualquer condição que falte bloqueia tudo.
 
-> **No ladder:** os diagramas de CLP desenham essas operações como circuito elétrico. Contatos **em série** formam um AND, porque a corrente só passa se todos estiverem fechados. Contatos **em paralelo** formam um OR, porque basta um caminho fechado.
+> **Com interruptores:** dá pra montar essas operações com uma pilha, uma lâmpada e alguns interruptores. Interruptores **em série** formam um AND, porque a corrente só passa se todos estiverem fechados. Interruptores **em paralelo** formam um OR, porque basta um caminho fechado. Foi essa ligação entre circuitos e lógica que Shannon percebeu.
 
 ## NOT (NÃO)
 
@@ -73,7 +74,7 @@ O NOT é diferente dos outros dois: tem uma entrada só. Ele inverte o valor. Se
 
 Nos livros, a negação aparece como uma barra em cima da letra. Como a barra é difícil de escrever fora do papel, também se usa o apóstrofo: **A'** quer dizer "não A". É a notação deste artigo e do próximo.
 
-No desenho de um circuito, a negação é marcada por um **pequeno círculo** na saída da porta. No ladder, aparece como um **contato normalmente fechado**: ele conduz quando o sinal está desligado. O botão de emergência é o exemplo clássico. A máquina só funciona enquanto ele **não** estiver apertado.
+No desenho de um circuito, a negação é marcada por um **pequeno círculo** na saída da porta. Num circuito com interruptores, aparece como um **contato normalmente fechado**: ele conduz enquanto ninguém aperta. O botão de emergência de uma escada rolante é o exemplo clássico: ela só funciona enquanto ele **não** estiver apertado.
 
 ## Operando com palavras inteiras
 
@@ -99,4 +100,4 @@ O exemplo mais comum está na sua rede. O endereço 192.168.1.37 com a máscara 
 
 ## O que fica
 
-Toda a lógica do computador é construída com operações sobre valores que só podem ser 0 ou 1. AND só dá 1 quando todas as entradas são 1; OR só dá 0 quando todas são 0; NOT inverte. A tabela-verdade lista todas as combinações possíveis, e o processador aplica essas operações a palavras inteiras, bit a bit. Se você já leu um ladder, já viu essas três operações trabalhando.
+Toda a lógica do computador é construída com operações sobre valores que só podem ser 0 ou 1. AND só dá 1 quando todas as entradas são 1; OR só dá 0 quando todas são 0; NOT inverte. A tabela-verdade lista todas as combinações possíveis, e o processador aplica essas operações a palavras inteiras, bit a bit. Toda vez que um aparelho só liga com a porta fechada, essas operações estão trabalhando.

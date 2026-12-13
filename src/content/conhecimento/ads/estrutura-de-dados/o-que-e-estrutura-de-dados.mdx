@@ -2,13 +2,14 @@
 title: "O que é uma estrutura de dados"
 summary: "Vetores, listas, pilhas, filas, árvores e grafos: os jeitos de organizar informação na memória, quando usar cada um e como a struct do C junta dados que andam juntos."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "estruturas-de-dados-conceitos-e-representacao"
 ordem: 1
 tags: ["estrutura de dados", "linguagem c", "struct"]
 ---
 
-Num almoxarifado de ferramentas bagunçado, achar uma fresa de 10 mm pode levar meia hora. Num almoxarifado organizado, com gavetas por tipo e diâmetro, leva meio minuto. As ferramentas são as mesmas. O que muda é a organização.
+Numa caixa de sapato cheia de fotos soltas, achar a foto de um aniversário de 2015 pode levar meia hora. Num álbum organizado por ano e por evento, leva meio minuto. As fotos são as mesmas. O que muda é a organização.
 
 Com os dados de um programa é igual. Uma **estrutura de dados** é a forma de organizar informações na memória pra que dê pra guardar, achar e mudar cada uma com eficiência. Escolher a estrutura certa costuma importar mais do que escrever um código esperto.
 
@@ -40,7 +41,7 @@ O Ctrl + Z dos editores funciona assim, desfazendo primeiro a última ação. E 
 
 A **fila** segue a regra **FIFO** (*first in, first out*): o primeiro que entra é o primeiro que sai, como na fila do caixa do mercado.
 
-É o que organiza os documentos esperando a impressora, os atendimentos de um call center e as tarefas esperando a vez num servidor. A fila de peças esperando a próxima operação no chão de fábrica também é uma fila nesse sentido.
+É o que organiza os documentos esperando a impressora, os atendimentos de um call center e as tarefas esperando a vez num servidor.
 
 | | Pilha | Fila |
 | --- | --- | --- |
@@ -74,7 +75,7 @@ struct Aluno {
 };
 ```
 
-Na usinagem, a tabela de ferramentas do comando faz exatamente isso. Cada linha guarda o número da ferramenta, o raio, o comprimento e o desgaste. São informações de tipos diferentes, mas que só fazem sentido juntas. Cada linha da tabela é uma struct.
+Pense na ficha de um aluno na secretaria da escola: nome, idade e média. São informações de tipos diferentes, texto e números, mas que só fazem sentido juntas. Cada ficha é uma struct.
 
 ### Typedef
 

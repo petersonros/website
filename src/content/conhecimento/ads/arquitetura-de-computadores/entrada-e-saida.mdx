@@ -2,6 +2,7 @@
 title: "Entrada e saída: como o computador conversa com o mundo"
 summary: "Dispositivos, controladores e drivers; E/S programada, interrupções e DMA; transmissão serial e paralela; e como um HD organiza os dados."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "componentes-de-hardware"
 ordem: 4
@@ -33,7 +34,7 @@ O controlador resolve a parte elétrica. Falta o software que sabe conversar com
 
 O driver de um disco sabe de setores, trilhas e movimento do braço. O driver do mouse sabe receber "moveu tanto pra cá, apertou o botão esquerdo". O sistema operacional fala com todos do mesmo jeito, e cada driver traduz pro seu dispositivo.
 
-Na usinagem, o pós-processador faz exatamente isso. O CAM gera uma trajetória genérica, e o pós-processador de cada máquina traduz pro dialeto do comando dela, seja Fanuc, Siemens ou Mitsubishi. Com o pós errado, o programa até sai, mas a máquina não entende. Com o driver errado, acontece a mesma coisa com a impressora.
+É o papel de um adaptador de tomada numa viagem: o aparelho é o mesmo, mas cada país tem o seu formato de tomada, e o adaptador faz a ligação. Com o driver errado, o sistema até manda o pedido, mas o dispositivo não entende: a impressora não imprime, ou imprime símbolos sem sentido.
 
 > **Experimente:** no Windows, abra o **Gerenciador de Dispositivos** (clique com o botão direito no menu Iniciar). Cada item é um dispositivo com seu driver, e um triângulo amarelo indica que falta driver ou que o driver deu problema. No Linux, `lspci -k` mostra os dispositivos da placa e o driver em uso por cada um, e `lsusb` lista o que está ligado nas portas USB.
 
@@ -43,13 +44,13 @@ Como o processador fica sabendo que o dispositivo terminou o que tinha pra fazer
 
 ### E/S programada
 
-O processador manda o comando e fica perguntando, sem parar, se já terminou. Funciona, mas desperdiça o processador inteiro esperando. É o operador parado na frente da máquina olhando o ciclo do começo ao fim.
+O processador manda o comando e fica perguntando, sem parar, se já terminou. Funciona, mas desperdiça o processador inteiro esperando. É como ficar parado na frente do micro-ondas olhando o tempo descer, em vez de fazer outra coisa até ele apitar.
 
 ### E/S por interrupção
 
 O processador manda o comando e vai fazer outra coisa. Quando o dispositivo termina, envia um sinal de **interrupção**. O processador pausa o que estava fazendo, atende o dispositivo e depois volta de onde parou.
 
-É o operador que cuida de várias máquinas e só vai até uma quando o sinaleiro dela acende. A tecla que você aperta segue esse caminho: o teclado detecta, confirma, gera o código da tecla e interrompe o processador, que trata o código e entrega o caractere pro programa aberto.
+É o micro-ondas que apita: você vai fazer outra coisa e só volta quando ele chama. A tecla que você aperta segue esse caminho: o teclado detecta, confirma, gera o código da tecla e interrompe o processador, que trata o código e entrega o caractere pro programa aberto.
 
 > **Experimente:** no Linux, rode `cat /proc/interrupts` duas vezes, mexendo o mouse ou digitando entre uma e outra. Os contadores de alguns dispositivos sobem: cada número é uma interrupção atendida.
 
@@ -59,7 +60,7 @@ A interrupção resolve o caso comum, mas fica cara quando o volume é grande. C
 
 A solução é o **DMA** (*Direct Memory Access*, acesso direto à memória). O processador diz: "copie este bloco do disco pra este trecho da RAM e me avise quando acabar". O controlador de DMA faz a transferência sozinho, e o processador só participa no começo e no fim.
 
-É o alimentador de barras de um torno: abastecido uma vez, carrega a máquina sozinho por horas, sem ninguém do lado.
+É como programar o ciclo completo da máquina de lavar: você coloca a roupa e o sabão uma vez, e ela lava, enxágua e centrifuga sozinha, só avisando no fim.
 
 ## Serial e paralela
 

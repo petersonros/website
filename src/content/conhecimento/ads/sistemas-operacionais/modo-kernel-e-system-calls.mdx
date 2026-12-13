@@ -2,6 +2,7 @@
 title: "Modo usuário, modo kernel e as system calls"
 summary: "Por que um programa não pode mexer direto no hardware, como ele pede as coisas ao sistema operacional e o que acontece por baixo de uma simples leitura de arquivo."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "conceitos-basicos-de-sistemas-operacionais"
 ordem: 3
@@ -39,7 +40,7 @@ O próprio processador guarda em que modo está trabalhando:
 | Instruções | só as não privilegiadas | todas |
 | Memória | só a do próprio programa | toda, inclusive a do sistema |
 
-Nas máquinas CNC existe uma separação parecida. O operador carrega programas, ajusta corretores e dá ciclo à vontade. Mas os parâmetros da máquina, como os limites de curso dos eixos, ficam protegidos por uma chave ou senha que só a manutenção usa. Um parâmetro errado ali pode bater a máquina. O operador trabalha em "modo usuário", e a manutenção, em "modo kernel".
+Numa agência bancária existe uma separação parecida. O caixa faz depósitos e saques à vontade, mas o cofre principal só abre com a chave do gerente. Um erro no caixa afeta um cliente; um erro no cofre afeta a agência inteira. O caixa trabalha em "modo usuário", e o gerente, em "modo kernel".
 
 ### E se um programa tentar mesmo assim?
 

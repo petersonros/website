@@ -2,13 +2,14 @@
 title: "CISC: uma instrução pra cada tarefa"
 summary: "Como os processadores foram ganhando instruções cada vez mais complexas, o que são os modos de endereçamento e qual o preço de uma unidade de controle microprogramada."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "arquitetura-cisc-x-risc"
 ordem: 1
 tags: ["cisc", "processador", "conjunto-de-instrucoes"]
 ---
 
-Quem programa CNC à mão conhece o valor de um ciclo fixo. Uma única linha com `G83` faz uma furação profunda inteira: desce um pouco, recua pra quebrar o cavaco, desce mais, recua de novo, até a profundidade final. Sem o ciclo, seriam dezenas de linhas de `G00` e `G01`. O comando sabe expandir aquela linha em todos os movimentos, e o programador escreve menos.
+Quem usa uma cafeteira de cápsula conhece o valor de um botão pronto. Um único toque faz o café inteiro: aquece a água, perfura a cápsula, passa a quantidade certa e para. Sem o botão, seriam vários passos feitos à mão. A máquina sabe expandir aquele toque em todas as etapas, e quem usa faz menos.
 
 Durante décadas, os processadores evoluíram com essa mesma filosofia: pra cada tarefa comum, uma instrução pronta. Essa abordagem só ganhou nome depois que surgiu a concorrente. Hoje ela é chamada de **CISC**.
 
@@ -58,7 +59,7 @@ Só que "uma instrução" não quer dizer "rápida". Segundo o manual do 386, es
 
 Com centenas de instruções, cada uma com vários modos de endereçamento, decodificar uma instrução vira um trabalho complicado. A solução dos processadores CISC é a **microprogramação**: dentro da unidade de controle há uma pequena memória com um "programa" pra cada instrução, chamado **microcódigo**. Cada instrução complexa é executada como uma sequência de micro-operações simples.
 
-É exatamente o que o comando da CNC faz com o `G83`: a linha é uma só, mas por dentro o comando tem a receita de todos os movimentos que ela representa.
+É o que a cafeteira faz com o botão de café: o toque é um só, mas por dentro ela tem a receita de todas as etapas que ele representa.
 
 Essa unidade de controle ocupa muito espaço no chip, e sobra pouco pros **registradores**. Os processadores x86 clássicos tinham só **8 registradores** de uso geral. Com poucos registradores, os dados vivem na memória, e cada ida à memória custa caro.
 

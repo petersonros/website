@@ -2,13 +2,14 @@
 title: "Expressões lógicas e simplificação: a álgebra de Boole na prática"
 summary: "Como ler um circuito como expressão, a ordem de precedência, a equivalência entre funções e as regras da álgebra booleana usadas pra simplificar circuitos."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "logica-digital"
 ordem: 3
 tags: ["logica-digital", "boole", "de-morgan"]
 ---
 
-Um bom programador de CNC olha pra um programa que funciona e ainda assim procura o que dá pra tirar. Um movimento em vazio desnecessário, uma troca de ferramenta a mais, uma aproximação que podia ser mais curta. A peça sai igual, mas o ciclo fica mais curto e a máquina trabalha menos.
+Um bom texto passa por revisão mesmo quando já está certo. Quem revisa procura o que dá pra tirar: uma frase repetida, uma palavra sobrando, um parágrafo que diz duas vezes a mesma coisa. A mensagem continua igual, mas o texto fica mais curto e mais fácil de ler.
 
 Com circuitos lógicos é a mesma coisa. Duas combinações de portas podem fazer exatamente o mesmo trabalho, uma com o dobro de componentes. Menos portas significam um chip menor, mais barato, mais rápido e que gasta menos energia. A ferramenta pra encontrar a versão enxuta é a **álgebra de Boole**.
 
@@ -83,7 +84,7 @@ Algumas parecem estranhas pra quem está acostumado com a álgebra comum. **A + 
 
 O **teorema de De Morgan** merece destaque. Ele diz que, pra negar uma expressão inteira, você nega cada termo e troca AND por OR, ou OR por AND.
 
-Na linguagem do dia a dia faz sentido. "Não é verdade que a porta está fechada **e** o ar está ok" é o mesmo que "a porta está aberta **ou** o ar não está ok". É exatamente a condição que impede o fuso de girar.
+Na linguagem do dia a dia faz sentido. "Não é verdade que a porta está fechada **e** o botão foi apertado" é o mesmo que "a porta está aberta **ou** o botão não foi apertado". É exatamente a condição em que o micro-ondas não liga.
 
 É também o que explica a promessa do artigo anterior, de que uma NAND com as entradas invertidas vira um OR: (A' · B')' = (A')' + (B')' = **A + B**.
 
@@ -126,4 +127,4 @@ Na prática, ninguém mais simplifica um processador na mão: os programas de pr
 
 ## O que fica
 
-Circuito lógico e expressão booleana são duas formas de escrever a mesma coisa. A expressão se avalia na ordem NOT, AND, OR, e duas funções são equivalentes quando têm a mesma tabela-verdade. As regras da álgebra de Boole, com destaque pra absorção e De Morgan, permitem trocar um circuito por outro equivalente com menos portas. É o mesmo raciocínio de enxugar um programa CNC: a peça sai igual, com menos trabalho.
+Circuito lógico e expressão booleana são duas formas de escrever a mesma coisa. A expressão se avalia na ordem NOT, AND, OR, e duas funções são equivalentes quando têm a mesma tabela-verdade. As regras da álgebra de Boole, com destaque pra absorção e De Morgan, permitem trocar um circuito por outro equivalente com menos portas. É o mesmo raciocínio de revisar um texto: a mensagem continua igual, com menos palavras.

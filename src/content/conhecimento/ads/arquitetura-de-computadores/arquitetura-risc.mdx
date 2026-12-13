@@ -2,13 +2,14 @@
 title: "RISC: poucas instruções, todas rápidas"
 summary: "As premissas da arquitetura RISC, o papel do compilador, como ficam o pipeline e o acesso à memória, e por que os processadores atuais são híbridos."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "arquitetura-cisc-x-risc"
 ordem: 2
 tags: ["risc", "processador", "conjunto-de-instrucoes", "arm"]
 ---
 
-Um programa CNC gerado por CAM raramente usa ciclos fixos. Uma superfície complexa sai como milhares de linhas `G01`, cada uma um movimento curto em linha reta. Nenhuma linha é sofisticada, mas o comando executa todas no mesmo ritmo, uma atrás da outra, sem precisar parar pra interpretar nada complicado. O trabalho difícil ficou com o software que gerou o programa.
+Um app de navegação não manda você "ir até o centro". Ele dá dezenas de instruções curtas: siga 200 metros, vire à direita, siga mais 50. Nenhuma é sofisticada, mas cada uma é fácil de cumprir, uma atrás da outra, sem precisar parar pra pensar em nada complicado. O trabalho difícil ficou com o software que calculou a rota.
 
 No começo dos anos 1980, um grupo de pesquisadores propôs construir processadores com essa mesma lógica. A proposta se chamou **RISC**, e hoje ela está dentro do seu celular.
 
@@ -69,7 +70,7 @@ A diferença aparece num programa de verdade. Com 32 registradores, uma variáve
 
 Quem organiza isso é o **compilador**. Cabe a ele traduzir o código de alto nível pro conjunto reduzido de instruções, manter os dados nos registradores e reduzir ao mínimo os acessos à memória. Se fizer bem o trabalho, o pipeline fica perto do ideal: **uma instrução terminada por ciclo**.
 
-É a mesma divisão de tarefas do CAM. O comando só precisa executar movimentos simples muito bem; a inteligência fica no software que gera o programa.
+É a mesma divisão de tarefas do app de navegação. Quem dirige só precisa cumprir instruções simples muito bem; a inteligência fica no software que calcula a rota.
 
 ## Processadores RISC
 

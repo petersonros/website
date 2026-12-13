@@ -2,6 +2,7 @@
 title: "Modularização em C: dividir para conquistar"
 summary: "Como quebrar um programa em funções e arquivos com responsabilidades claras: arquivos .h e .c, abstração de dados e a diferença entre variáveis locais e globais."
 date: "2026-12-11"
+updated: "2026-12-13"
 status: "publicado"
 tema: "estruturas-de-dados-conceitos-e-representacao"
 ordem: 4
@@ -24,7 +25,7 @@ Um programa grande escrito num arquivo só, numa função `main` de mil linhas, 
 
 A unidade básica é a **função**, um bloco de código com nome que faz uma tarefa e pode ser chamado de qualquer ponto do programa.
 
-Na CNC isso tem nome conhecido: **subprograma**. Em vez de repetir o mesmo bloco de furação em cada posição, o programa principal chama `M98 P1000` e o subprograma O1000 executa e volta com `M99`. Se o ciclo de furação mudar, você corrige num lugar só. Uma função em C é exatamente isso.
+Se o programa calcula a média de um aluno em cinco lugares diferentes, sem função esse cálculo aparece escrito cinco vezes. Com uma função `calcularMedia`, ele é escrito uma vez e chamado cinco. E, se a regra da média mudar, você corrige num lugar só.
 
 Uma boa função faz uma coisa só, e o nome diz qual. `calcularMedia`, `exibirAluno` e `lerNotas` são boas. `processar` e `fazTudo` são sinais de que algo deveria ser dividido.
 
