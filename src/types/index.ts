@@ -22,6 +22,10 @@ export type ProjectCardProps = {
   liveDemoUrl?: string;
   link: string;
   slug: string;
+  /** Página Projetos: que problema o projeto resolve, como e com que resultado. */
+  problema: string;
+  solucao: string;
+  resultado: string;
 };
 
 export type Project = ProjectCardProps;
