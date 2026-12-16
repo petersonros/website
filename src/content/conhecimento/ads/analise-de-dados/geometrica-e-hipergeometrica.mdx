@@ -1,0 +1,120 @@
+---
+title: "Geométrica e hipergeométrica: quando a binomial não serve"
+summary: "Uma conta quantas tentativas faltam para o primeiro acerto, a outra lida com sorteios sem reposição. Do item raro de um jogo à mão inicial de um baralho, o que muda em relação à binomial."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-discretas-unidimensionais"
+ordem: 3
+tags: ["estatística", "probabilidade", "distribuição geométrica"]
+---
+
+Num jogo online, um chefe derruba uma espada rara em 2% das vitórias. Alguém faz a conta: 2% é 1 em 50, então com 50 vitórias a espada vem. Cinquenta vitórias depois, nada. No fórum do jogo, a mesma reclamação aparece toda semana, sempre acompanhada da certeza de que a taxa está errada.
+
+Não está. Com 2% de chance, mais de um terço dos jogadores chega a 50 vitórias de mãos vazias.
+
+A **distribuição binomial** conta quantos sucessos aparecem num número fixo de tentativas independentes. Aqui a pergunta é outra: **quantas tentativas** até o primeiro sucesso. Mudou uma condição, muda a distribuição. Este artigo é sobre duas mudanças desse tipo.
+
+## Geométrica: até dar certo
+
+Pra espada cair exatamente na terceira vitória, é preciso falhar, falhar e acertar: 0,98 × 0,98 × 0,02. No caso geral, são k − 1 fracassos e um sucesso no fim:
+
+> P(X = k) = qᵏ⁻¹ × p
+
+Aqui p é a chance de sucesso e q = 1 − p, a de fracasso. Não tem combinação na fórmula, porque só existe uma ordem possível: o sucesso é sempre o último.
+
+### Até a k-ésima tentativa
+
+Geralmente interessa mais a chance de **já ter saído** até certo ponto. Pelo contrário, é rápido: a espada só não saiu se todas as tentativas falharam.
+
+> P(X ≤ k) = 1 − qᵏ
+
+| Vitórias | Chance de já ter a espada |
+| --- | --- |
+| 10 | 18,3% |
+| 35 | 50,7% |
+| 50 | 63,6% |
+| 100 | 86,7% |
+| 150 | 95,2% |
+| 200 | 98,2% |
+
+Metade dos jogadores consegue em até 35 vitórias. Uns 2% ainda não conseguiram depois de 200, e são eles que escrevem no fórum.
+
+### A média engana de novo
+
+A esperança da geométrica é bem simples, **1 ÷ p**. Pra espada, 50 vitórias. Mas metade das pessoas já conseguiu com 35, porque a média é puxada por quem demora muito.
+
+A variância é **q ÷ p²**, e aqui dá um desvio-padrão de 49,5, praticamente igual à própria média. Ou seja: "em média 50" quer dizer pouca coisa sobre o caso de uma pessoa.
+
+E qual é a vitória **mais provável** pra espada cair? A primeira. Cada tentativa seguinte exige que todas as anteriores tenham falhado, então a probabilidade só diminui. A chance de cair na 1ª é 2%; exatamente na 50ª, 0,7%.
+
+### Sem memória
+
+Depois de 100 vitórias sem nada, quanto falta em média? Cinquenta, igual ao começo. A distribuição geométrica **não tem memória**: o jogo não sabe quantas vezes você já tentou, e os fracassos não acumulam crédito.
+
+Alguns jogos, por causa disso, programam uma garantia, do tipo "na tentativa 90 o item vem com certeza". Aí a chance muda conforme as tentativas passam, e a distribuição deixa de ser geométrica. Foi justamente pra isso que a regra foi criada.
+
+> **Curiosidade:** completar um álbum de figurinhas é uma geométrica atrás da outra. A primeira figurinha é sempre nova; a última, num álbum de 600, tem 1 chance em 600 por vez. Somando as esperanças, e supondo que todas são igualmente comuns e que você não troca com ninguém, são necessárias em média umas **4.185 figurinhas**. Só a última custa 600 delas. É por isso que trocar repetidas vale tanto a pena.
+
+## Hipergeométrica: sem devolver
+
+Num jogo de cartas, o baralho tem 60 cartas, 4 delas cópias da mais importante. Você compra 7 pra começar. Qual a chance de vir pelo menos uma das quatro?
+
+Número fixo de retiradas, dois resultados possíveis. Parece binomial, mas a carta comprada **não volta** pro baralho. A chance de a primeira ser uma das boas é 4 em 60. Se ela veio, a da segunda é 3 em 59. A probabilidade muda a cada carta, e as retiradas não são independentes.
+
+A solução é voltar à definição clássica, casos favoráveis sobre possíveis, contando com combinações:
+
+> P(X = k) = C(K, k) × C(N − K, n − k) ÷ C(N, n)
+
+| Letra | O que é | No baralho |
+| --- | --- | --- |
+| N | Tamanho da população | 60 cartas |
+| K | Quantos "sucessos" existem nela | 4 cópias |
+| n | Tamanho da amostra | 7 cartas na mão |
+| k | Quantos sucessos na amostra | o que se quer calcular |
+
+Em palavras: de quantas formas dá pra pegar k das boas, vezes de quantas formas dá pra completar a mão com as outras, dividido por todas as mãos possíveis.
+
+| Cópias na mão | Probabilidade |
+| --- | --- |
+| 0 | 60,1% |
+| 1 | 33,6% |
+| 2 | 5,9% |
+| 3 | 0,4% |
+| 4 | 0,01% |
+
+A chance de pelo menos uma é 100% − 60,1% ≈ **39,9%**. Contar com aquela carta na mão inicial é uma aposta que se perde em três de cada cinco partidas.
+
+### Média e variância
+
+A média é a mesma que a binomial daria, **n × K ÷ N**: 7 × 4 ÷ 60 ≈ 0,47 cópia. Não devolver não muda a média, só a dispersão. A variância é a da binomial, com p = K ÷ N, multiplicada por um fator de correção:
+
+> (N − n) ÷ (N − 1)
+
+Esse fator é menor que 1 sempre que se tira mais de um elemento. Faz sentido: cada retirada sem reposição conta algo sobre o que sobrou, e a incerteza diminui. No extremo, quem tira a população inteira não tem incerteza nenhuma, e o fator dá zero.
+
+## Quando a diferença desaparece
+
+Tire 10 pessoas de um grupo em que 20% são canhotas. Qual a chance de vir exatamente 2 canhotas?
+
+| Tamanho do grupo | Probabilidade exata |
+| --- | --- |
+| 50 | 33,7% |
+| 500 | 30,5% |
+| 5.000 | 30,2% |
+| Binomial (com reposição) | 30,2% |
+
+Num grupo grande, tirar dez pessoas quase não altera o que sobrou, e devolver ou não devolver dá no mesmo. Uma regra prática: se a amostra for até uns **5% da população**, a binomial serve. É por isso que uma pesquisa com duas mil pessoas num país inteiro pode usar contas mais simples, mesmo sem entrevistar ninguém duas vezes.
+
+## Qual usar
+
+| A pergunta | Distribuição |
+| --- | --- |
+| Quantos sucessos em n tentativas independentes? | Binomial |
+| Em qual tentativa vem o primeiro sucesso? | Geométrica |
+| Quantos sucessos numa amostra sem reposição? | Hipergeométrica |
+
+> **Experimente:** no Excel, `=DIST.HIPERGEOM.N(0;7;4;60;FALSO)` dá a chance de nenhuma cópia na mão inicial. Os argumentos são k, n, K e N, nessa ordem. Pra geométrica não existe função própria, mas nem precisa: `=1-0,98^50` já responde sobre a espada.
+
+## O que fica
+
+A geométrica conta a espera: a média é 1 ÷ p, a maioria consegue antes dela e uma minoria demora muito mais, sem que o azar acumulado sirva de crédito. A hipergeométrica conta sucessos quando nada é devolvido, e se confunde com a binomial quando a população é grande. Antes de escolher a fórmula, vale perguntar o que está fixo, o que está sendo contado e se cada tentativa muda a próxima.

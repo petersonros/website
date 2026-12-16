@@ -1,0 +1,101 @@
+---
+title: "Contar sem listar: a análise combinatória em duas perguntas"
+summary: "Arranjo, permutação e combinação deixam de ser fórmulas soltas quando se pergunta se a ordem importa e se pode repetir. Com isso dá para calcular a chance de ganhar na loteria."
+date: "2026-12-15"
+status: "publicado"
+tema: "probabilidade"
+ordem: 2
+tags: ["estatística", "probabilidade", "análise combinatória"]
+---
+
+O cadeado de combinação tem o nome errado. Se o segredo é 1-2-3, girar os discos até 3-2-1 não abre nada. A ordem importa, e em matemática "combinação" é justamente o caso em que a ordem **não** importa. O nome certo seria cadeado de arranjo com repetição, mas aí ninguém comprava.
+
+Essa diferença parece detalhe e muda tudo na hora de contar. E contar é metade do trabalho em probabilidade: quando todos os resultados têm a mesma chance, basta dividir os favoráveis pelos possíveis. O problema é que os possíveis costumam ser milhares, ou milhões, e não dá pra listar. A **análise combinatória** é o conjunto de técnicas pra contar sem listar.
+
+## Duas regras que sustentam o resto
+
+**Princípio da adição:** se é uma coisa **ou** outra, soma. Uma lanchonete tem 4 sucos e 3 refrigerantes. Pra escolher uma bebida, são 4 + 3 = **7 opções**.
+
+**Princípio da multiplicação:** se é uma coisa **e depois** outra, multiplica. A mesma lanchonete tem 5 lanches. Um lanche e uma bebida dão 5 × 7 = **35 pedidos** diferentes.
+
+O cadeado é o segundo caso. São três discos com dez algarismos cada: 10 × 10 × 10 = **1.000 segredos**. Com um quarto disco, 10.000. Cada posição nova multiplica o total, e não soma. É por isso que aumentar o tamanho de uma senha ajuda tanto: com 8 letras minúsculas são uns 209 bilhões de possibilidades, e com 9, mais de 5 trilhões.
+
+## As duas perguntas
+
+Quase todo problema de contagem se resolve perguntando:
+
+1. **A ordem importa?** Trocar dois elementos de lugar cria um resultado diferente?
+2. **Pode repetir?** O mesmo elemento pode aparecer mais de uma vez?
+
+Com n elementos disponíveis e k escolhidos:
+
+| | Sem repetição | Com repetição |
+| --- | --- | --- |
+| **Ordem importa** (arranjo) | n! ÷ (n − k)! | nᵏ |
+| **Ordem não importa** (combinação) | n! ÷ (k! × (n − k)!) | (n + k − 1)! ÷ (k! × (n − 1)!) |
+
+O ponto de exclamação é o **fatorial**: multiplicar o número por todos os menores até chegar em 1. Assim, 4! = 4 × 3 × 2 × 1 = 24. Por convenção, 0! = 1.
+
+## Arranjo: a ordem importa
+
+Oito corredores disputam uma final. De quantas formas o pódio pode ficar?
+
+Pro ouro há 8 candidatos. Entregue o ouro, sobram 7 pra prata, e depois 6 pro bronze: 8 × 7 × 6 = **336 pódios**. Ganhar ouro não é o mesmo que ganhar bronze, então a ordem conta. E ninguém sobe em dois degraus, então não repete.
+
+A fórmula faz essa mesma conta de um jeito mais compacto: 8! ÷ 5! cancela tudo do 5 pra baixo e deixa 8 × 7 × 6.
+
+## Permutação: todo mundo entra
+
+Quando se usam **todos** os elementos e só a ordem muda, o arranjo ganha nome próprio, **permutação**, e a conta vira n!. Cinco livros numa prateleira podem ser arrumados de 5! = **120 formas**.
+
+### Com elementos iguais
+
+Quantos anagramas tem a palavra BANANA? São seis letras, e 6! dá 720. Só que trocar um A por outro A não muda nada, e essas trocas invisíveis foram contadas. Pra descontar, divide pelo fatorial de cada repetição: três As e dois Ns.
+
+> 720 ÷ (3! × 2!) = 720 ÷ 12 = 60 anagramas
+
+### Em círculo
+
+Cinco amigos sentam numa mesa redonda. Se todos pularem uma cadeira pro lado, os vizinhos continuam os mesmos, e a arrumação é considerada igual. Então fixa uma pessoa como referência e permuta as outras: (5 − 1)! = **24 formas**.
+
+> **Curiosidade:** um baralho tem 52 cartas, e 52! é um número de 68 dígitos. É tanta possibilidade que, quando alguém embaralha bem um maço, a ordem que sai quase certamente nunca apareceu antes em nenhum baralho da história.
+
+## Combinação: a ordem não importa
+
+Uma pizzaria tem 8 ingredientes e você escolhe 3. Queijo, milho e cebola dão a mesma pizza que cebola, queijo e milho.
+
+Se a ordem importasse, seriam 336, igual ao pódio. Mas cada trio foi contado uma vez pra cada ordem possível, e três coisas podem ser ordenadas de 3! = 6 formas. Então 336 ÷ 6 = **56 pizzas**.
+
+É só isso que existe por trás da fórmula: a **combinação** é o arranjo dividido pelas ordens repetidas. Costuma ser escrita como C(8, 3), lido "8 escolhe 3".
+
+### Com repetição
+
+Numa sorveteria com 5 sabores, um pote leva 3 bolas, e pode repetir sabor. A ordem das bolas no pote não interessa. Pela tabela, 7! ÷ (3! × 4!) = **35 potes**. É o caso menos comum dos quatro, mas aparece sempre que se distribuem coisas iguais entre categorias.
+
+## De volta à probabilidade
+
+Com a contagem resolvida, a probabilidade volta a ser uma divisão.
+
+### A loteria
+
+Na Lotofácil, a aposta simples marca 15 números entre 25, e são sorteados 15. A ordem do sorteio não importa e nenhum número repete: é combinação.
+
+> C(25, 15) = 3.268.760
+
+Uma aposta, uma chance em mais de 3,2 milhões. E isso na loteria que tem "fácil" no nome.
+
+### A playlist
+
+Uma playlist tem 10 músicas, 4 delas da sua banda favorita. O modo aleatório vai tocar 3, sem repetir. Qual a chance de exatamente 2 serem da banda?
+
+1. **Possíveis:** 3 músicas quaisquer entre 10, C(10, 3) = 120.
+2. **Favoráveis:** 2 da banda **e** 1 das outras seis, C(4, 2) × C(6, 1) = 6 × 6 = 36.
+3. **Probabilidade:** 36 ÷ 120 = **30%**.
+
+O passo 2 junta as duas ideias do artigo: combinação pra escolher dentro de cada grupo, e o princípio da multiplicação pra unir os grupos. Um bom teste é ver se as partes fecham: 2 da banda mais 1 de fora dão as 3 que tocam, e 4 mais 6 dão as 10 da playlist.
+
+> **Experimente:** o Excel tem as funções `FATORIAL`, `PERMUT` (arranjo, apesar do nome) e `COMBIN`. Digite `=COMBIN(25;15)` pra conferir a Lotofácil. Em Python, o módulo `math` tem `factorial`, `perm` e `comb`. Pra ver os resultados um a um, e não só a quantidade, o módulo `itertools` gera a lista completa.
+
+## O que fica
+
+Antes de procurar a fórmula, faça as duas perguntas: a ordem importa? Pode repetir? Se a ordem importa, é arranjo, e se todos entram, é permutação. Se não importa, é combinação, que é o arranjo sem as ordens repetidas. O resto é multiplicar etapas, somar alternativas e, no fim, dividir os casos favoráveis pelos possíveis.

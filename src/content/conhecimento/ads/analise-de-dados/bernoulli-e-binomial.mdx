@@ -1,0 +1,108 @@
+---
+title: "Distribuição binomial: quantas vezes dá certo em n tentativas"
+summary: "Da tentativa única de Bernoulli à binomial, montando a fórmula peça por peça, para entender por que uma companhia aérea vende mais passagens do que assentos."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-discretas-unidimensionais"
+ordem: 2
+tags: ["estatística", "probabilidade", "distribuição binomial"]
+---
+
+Um avião tem 100 assentos, e a companhia vendeu 105 passagens. Parece erro de sistema, mas é de propósito: sempre tem alguém que não aparece. Se cada passageiro tem 95% de chance de embarcar, quantas passagens dá pra vender sem deixar gente no portão?
+
+A pergunta tem um formato que se repete em todo canto. Uma quantidade fixa de tentativas, cada uma dá certo ou não dá, e interessa saber **quantas** deram certo. Quantos e-mails de uma campanha são abertos, quantas respostas chutadas numa prova estão corretas, quantas peças de um lote passam. Pra esse formato existe uma distribuição pronta.
+
+## Bernoulli: uma tentativa só
+
+O tijolo é a **distribuição de Bernoulli**, com dois resultados:
+
+- **sucesso**, que vale 1 e tem probabilidade p;
+- **fracasso**, que vale 0 e tem probabilidade 1 − p, chamada de q.
+
+"Sucesso" é só o nome do que está sendo contado. Se o estudo é sobre falhas de servidor, o sucesso é o servidor cair.
+
+A esperança é **p**, e a variância, **p × q**. A variância diz uma coisa intuitiva: ela é zero quando p é 0% ou 100%, porque não há dúvida nenhuma, e é máxima em 50%, quando a incerteza é a maior possível.
+
+## Montando a binomial
+
+Uma jogadora de basquete acerta 80% dos lances livres e vai cobrar 5. Qual a chance de acertar exatamente 4?
+
+**Uma sequência específica.** Acertar os quatro primeiros e errar o último tem probabilidade 0,8 × 0,8 × 0,8 × 0,8 × 0,2 = 0,08192, uns 8,2%. Dá pra multiplicar porque os lances são independentes.
+
+**Todas as sequências.** O erro não precisa ser no último: pode ser em qualquer um dos cinco. São 5 sequências, todas com a mesma probabilidade, já que só muda a ordem da multiplicação. No caso geral, o número de sequências é a combinação C(n, k): de quantas formas dá pra escolher em quais tentativas vieram os k acertos.
+
+**Juntando:** 5 × 0,08192 = 0,4096, ou **41%**.
+
+É essa a **distribuição binomial**:
+
+> P(X = k) = C(n, k) × pᵏ × qⁿ⁻ᵏ
+
+De trás pra frente, a fórmula fala: os fracassos, os sucessos, e de quantas formas eles podem se misturar. Fazendo a conta pra todos os valores:
+
+| Acertos | Probabilidade | |
+| --- | --- | --- |
+| 0 | 0,03% | |
+| 1 | 0,6% | |
+| 2 | 5,1% | `██` |
+| 3 | 20,5% | `██████████` |
+| 4 | 41,0% | `████████████████████` |
+| 5 | 32,8% | `████████████████` |
+
+Repare que acertar 4 é mais provável do que acertar todos, mesmo com 80% de aproveitamento.
+
+### Média e variância
+
+Uma binomial é a soma de n Bernoullis independentes, então basta somar as esperanças e as variâncias de cada uma:
+
+> E(X) = n × p  Var(X) = n × p × q
+
+Nos lances livres: média de 5 × 0,8 = **4 acertos** e variância de 5 × 0,8 × 0,2 = 0,8, o que dá um desvio-padrão de uns 0,9.
+
+## Exatamente, no máximo, pelo menos
+
+A fórmula dá a chance de um valor **exato**. As perguntas do dia a dia costumam pedir uma faixa, e aí é preciso somar:
+
+| Pergunta | O que somar | Nos lances livres |
+| --- | --- | --- |
+| Exatamente 4 | Só k = 4 | 41,0% |
+| No máximo 3 | k de 0 a 3 | 26,3% |
+| Pelo menos 4 | k = 4 e k = 5 | 73,7% |
+| Pelo menos 1 | 100% menos k = 0 | 99,97% |
+
+Vale ler o enunciado com calma. "Mais de 3" e "pelo menos 3" diferem por um caso, e esse caso aqui vale 20 pontos percentuais.
+
+## O avião
+
+Com 105 passagens e 95% de comparecimento, a média é 105 × 0,95 = 99,75 passageiros. Cabe em 100 lugares, mas a média não conta a história toda. O que interessa é a chance de aparecerem 101 ou mais:
+
+| Passagens vendidas | Chance de faltar assento |
+| --- | --- |
+| 100 | 0% |
+| 102 | 3,4% |
+| 103 | 10,6% |
+| 104 | 23,1% |
+| 105 | 39,2% |
+| 106 | 56,2% |
+
+Vender 105 deixa gente de fora em quase quatro de cada dez voos. Vender 102 já é bem mais seguro. A partir daí a decisão deixa de ser estatística: depende de quanto custa um assento vazio e de quanto custa, em dinheiro e em irritação, um passageiro sem lugar.
+
+## Quando não é binomial
+
+A distribuição só vale se quatro condições forem respeitadas:
+
+1. o número de tentativas é **fixo**, definido antes;
+2. cada tentativa tem só **dois resultados**;
+3. a probabilidade p é **a mesma** em todas;
+4. as tentativas são **independentes**.
+
+A quarta é a que mais falha sem avisar. No avião, famílias viajam juntas: se a mãe perde o voo, os filhos também perdem. Isso quebra a independência e deixa os extremos mais prováveis do que a tabela diz. O cálculo continua útil como primeira aproximação, desde que se saiba o que ele está ignorando.
+
+A terceira falha quando se sorteia **sem reposição** de um grupo pequeno, porque cada retirada muda a composição do que sobrou. E se a pergunta for "quantas tentativas até o primeiro acerto?", a primeira condição cai, porque n deixou de ser fixo. Pra esses dois casos existem outras distribuições.
+
+> **Curiosidade:** a tábua de Galton é uma binomial que dá pra ver. Bolinhas caem por fileiras de pinos, e em cada pino vão pra esquerda ou pra direita. A canaleta em que cada uma para depende só de quantas vezes ela foi pra direita. Com muitas bolinhas, forma-se uma pilha em formato de sino, sempre parecida, mesmo que ninguém consiga prever o caminho de uma única bolinha.
+
+> **Experimente:** no Excel, `=DISTR.BINOM(4;5;0,8;FALSO)` dá a chance de exatamente 4 acertos em 5. Trocando `FALSO` por `VERDADEIRO`, ele soma de 0 até 4. Pra refazer o avião, use `=1-DISTR.BINOM(100;105;0,95;VERDADEIRO)` e teste outras taxas de comparecimento. Com 90%, quantas passagens dá pra vender?
+
+## O que fica
+
+Bernoulli é uma tentativa; a binomial conta os sucessos de várias. A fórmula junta a probabilidade de uma sequência com a quantidade de sequências possíveis, e a média é simplesmente n vezes p. Antes de usar, confira as quatro condições, com atenção especial à independência. E quando a decisão depender do limite, olhe a chance de passar dele, não a média.

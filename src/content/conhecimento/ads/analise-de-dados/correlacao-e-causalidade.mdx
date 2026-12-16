@@ -1,0 +1,90 @@
+---
+title: "Correlação não é causa: o que os dados sozinhos não contam"
+summary: "Um modo escuro que parece segurar clientes mostra como duas coisas andam juntas sem que uma provoque a outra, por que o sorteio resolve e o que fazer quando não dá para sortear."
+date: "2026-12-15"
+status: "publicado"
+tema: "modelo-basico-de-regressao-linear"
+ordem: 1
+tags: ["estatística", "análise de dados", "correlação", "causalidade"]
+---
+
+A equipe de um aplicativo descobre uma coisa animadora nos dados: entre quem usa o modo escuro, 8% cancelam a assinatura. Entre quem não usa, 17%. Menos da metade. Alguém sugere o óbvio: ligar o modo escuro pra todo mundo e ver os cancelamentos despencarem.
+
+A mudança vai ao ar, e nada acontece.
+
+Os números estavam certos. Errada era a leitura. Os dados diziam que modo escuro e fidelidade **andam juntos**, e a equipe entendeu que um **provoca** o outro.
+
+## Correlação: andar junto
+
+Duas variáveis são correlacionadas quando saber de uma ajuda a prever a outra. A medida mais usada é o **coeficiente de correlação** de Pearson, r, que vai de −1 a 1:
+
+- **perto de 1:** quando uma está acima da média, a outra também costuma estar;
+- **perto de −1:** quando uma sobe, a outra desce;
+- **perto de 0:** não há relação **em linha reta**.
+
+O final da última frase importa. Uma relação em formato de U, como a do conforto com a temperatura, pode ter correlação zero mesmo sendo muito forte.
+
+Correlação já tem utilidade sozinha. Pra **prever** quem vai cancelar, saber se a pessoa usa modo escuro ajuda, sem precisar entender o motivo. O problema começa quando se quer **intervir**: mexer numa coisa esperando que a outra mude.
+
+## O que havia por trás
+
+Separando os 2.000 usuários pela frequência de uso, a história muda:
+
+| | Modo escuro | Cancelaram | Taxa |
+| --- | --- | --- | --- |
+| **Usam todo dia** | sim (800) | 40 | 5% |
+| **Usam todo dia** | não (200) | 10 | 5% |
+| **Usam de vez em quando** | sim (200) | 40 | 20% |
+| **Usam de vez em quando** | não (800) | 160 | 20% |
+
+Dentro de cada grupo, o modo escuro não faz diferença **nenhuma**. O que existe é que quem usa o aplicativo todo dia explora as configurações, acha o modo escuro e também cancela menos. A frequência de uso puxa as duas coisas, e elas parecem ligadas entre si.
+
+Uma variável assim, que influencia a suposta causa e o suposto efeito, é uma **variável de confusão**. Ela é perigosa porque não aparece: ninguém avisa que faltou uma coluna na tabela.
+
+## Cinco explicações pra mesma correlação
+
+Quando A e B andam juntos, pode ser que:
+
+1. **A cause B.** É a leitura que todo mundo faz primeiro.
+2. **B cause A.** Lugares com mais policiais têm mais crimes? Talvez tenham mandado policiais pra onde já havia crime.
+3. **C cause os dois.** É o caso do modo escuro.
+4. **A amostra tenha sido filtrada.** Se uma empresa só contrata quem tem experiência **ou** um diploma excelente, entre os contratados as duas coisas vão parecer opostas, mesmo que fora dali não tenham relação.
+5. **Seja acaso.** Comparando milhares de séries de dados, algumas vão coincidir muito bem por pura sorte.
+
+Antes de aceitar a primeira, vale tentar derrubá-la com as outras quatro.
+
+## O que a gente gostaria de ver
+
+O efeito do modo escuro sobre a Marina seria a diferença entre dois mundos: aquele em que ela usa e aquele em que não usa, com todo o resto idêntico. São os **resultados potenciais** dela. Só que a Marina vive num mundo só. O outro nunca é observado.
+
+Esse é o **problema fundamental da inferência causal**, e nenhuma quantidade de dados resolve. Só dá pra comparar a Marina com **outras pessoas**, e a questão toda passa a ser: elas são comparáveis?
+
+### O sorteio
+
+Sorteie metade dos usuários pra receber o modo escuro. Os que usam todo dia vão se dividir mais ou menos igual entre os dois grupos. Os ocasionais também. E a idade, a paciência, a qualidade da internet de cada um, inclusive tudo aquilo que ninguém pensou em medir.
+
+Se os grupos são parecidos em tudo, menos no modo escuro, uma diferença no resultado só pode vir dele ou do acaso. E pro acaso existem os testes de hipótese. É por isso que o **experimento aleatorizado** é a forma mais confiável de descobrir causas. O teste A/B dos sites e o ensaio clínico dos remédios são a mesma ideia.
+
+Em remédios existe um cuidado a mais: o **placebo**. Quem sabe que foi tratado pode mudar de comportamento, e essa mudança se mistura com o efeito do remédio. Escondendo quem recebeu o quê, os dois grupos continuam comparáveis até o fim.
+
+## Quando não dá pra sortear
+
+Ninguém vai sortear crianças pra ficar fora da escola e medir o salário delas trinta anos depois. Boa parte das perguntas importantes só pode contar com **dados observacionais**, que registram o que as pessoas fizeram por conta própria.
+
+Pegue essa mesma: estudar mais aumenta o salário? Quem tem mais anos de estudo ganha mais, em média. Mas famílias com mais dinheiro mantêm os filhos na escola por mais tempo **e** conseguem empregos melhores pra eles. Comparar direto mistura o efeito do estudo com o da família.
+
+As saídas mais comuns:
+
+- **Controlar:** comparar só pessoas parecidas, como foi feito ao separar os usuários por frequência. A **regressão** faz isso com várias variáveis ao mesmo tempo. O limite é claro: só dá pra controlar o que foi medido.
+- **Experimento natural:** aproveitar um sorteio que o mundo fez sozinho. Uma regra que valeu numa cidade e não na vizinha, ou uma bolsa com nota de corte, em que quem ficou um ponto acima é quase igual a quem ficou um ponto abaixo.
+- **Juntar evidências:** muitos estudos diferentes, com falhas diferentes, apontando pro mesmo lado.
+
+Controlar tudo que aparece pela frente também não é a resposta. Se o estudo aumenta o salário **porque** leva a profissões melhores, comparar só pessoas da mesma profissão apaga justamente o efeito que se queria medir.
+
+> **Curiosidade:** o próprio Ronald Fisher, pai do experimento aleatorizado, passou os últimos anos dizendo que a ligação entre cigarro e câncer de pulmão podia ser só correlação. Talvez, sugeria ele, um gene levasse tanto a fumar quanto à doença. A crítica era logicamente correta, e ele estava errado. Ninguém podia sortear pessoas pra fumar, mas a quantidade de estudos observacionais concordando, e o risco subindo com o número de cigarros, fechou a questão. Fisher, aliás, fumava e prestava consultoria pra indústria do tabaco.
+
+> **Experimente:** procure uma notícia do tipo "quem faz X tem menos chance de Y". Antes de ler o resto, escreva três coisas que poderiam levar uma pessoa a fazer X e também a ter menos Y. Depois veja se o texto menciona alguma, e se o estudo foi um experimento ou uma observação.
+
+## O que fica
+
+Correlação serve pra prever, e causa é o que se precisa pra mudar alguma coisa. Entre as duas costuma estar uma variável que ninguém olhou. O sorteio resolve porque equilibra até o que não foi medido. Sem ele, controlar ajuda, mas só vai até onde os dados vão. A pergunta que vale fazer é sempre a mesma: o que mais era diferente entre esses grupos?

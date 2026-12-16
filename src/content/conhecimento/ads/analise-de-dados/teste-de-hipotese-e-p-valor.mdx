@@ -1,0 +1,100 @@
+---
+title: "Teste de hipótese: isso foi acaso ou tem alguma coisa aí?"
+summary: "A lógica de supor que nada está acontecendo e ver se os dados combinam com isso. Hipótese nula, p-valor, os dois tipos de erro e os mal-entendidos que até pesquisador comete."
+date: "2026-12-15"
+status: "publicado"
+tema: "testes-de-hipotese"
+ordem: 2
+tags: ["estatística", "inferência", "teste de hipótese", "p-valor"]
+---
+
+Um amigo jura que distingue café coado em filtro de papel do coado em filtro de pano. Você duvida e propõe um teste: dez xícaras, cada uma sorteada na moeda, e ele prova sem ver. Acerta **8 de 10**.
+
+Impressionante? Parece. Mas quem chuta também acerta, às vezes bastante. A pergunta certa não é "ele acertou muito?", e sim: **se ele estivesse só chutando, seria estranho acertar tanto?**
+
+Essa inversão é a ideia inteira de um **teste de hipótese**.
+
+## Duas hipóteses
+
+Todo teste opõe duas afirmações sobre a realidade:
+
+- **Hipótese nula (H₀):** não tem nada acontecendo. Ele chuta, e a chance de acerto é 50%.
+- **Hipótese alternativa (H₁):** tem alguma coisa. A chance de acerto é maior que 50%.
+
+As hipóteses falam da **população**, no caso a capacidade real dele, e não da amostra. Que ele acertou 8 de 10 não é hipótese, é fato.
+
+O teste parte da nula. Ela fica de pé até que os dados a tornem difícil de sustentar, e o ônus da prova é de quem afirma que existe um efeito.
+
+## O p-valor
+
+Supondo que ele chuta, os acertos seguem uma distribuição binomial com 10 tentativas e 50% de chance:
+
+| Acertos | Chance de conseguir isso ou mais, chutando |
+| --- | --- |
+| 6 | 37,7% |
+| 7 | 17,2% |
+| 8 | 5,5% |
+| 9 | 1,1% |
+| 10 | 0,1% |
+
+Oito ou mais acertos acontecem em 5,5% das vezes, por pura sorte. Esse é o **p-valor**: a probabilidade de um resultado pelo menos tão extremo quanto o observado, **supondo que a hipótese nula é verdadeira**.
+
+O "ou mais" é importante. Qualquer resultado específico, olhado de perto, é improvável. O que interessa é o quanto ele e os mais extremos que ele são raros juntos.
+
+p-valor pequeno quer dizer que os dados combinam mal com a nula. p-valor grande, que eles são compatíveis com ela.
+
+## Onde cortar
+
+"Pequeno" precisa de um limite, e ele se chama **nível de significância**, α (alfa). O costume é 5%:
+
+- p-valor até α: **rejeita-se** a nula, e o resultado é dito estatisticamente significativo;
+- p-valor acima de α: **não se rejeita** a nula.
+
+Com 5,5%, o seu amigo não passou. Precisaria de 9.
+
+O alfa é escolhido **antes** de ver os dados. Depois, com 5,5% na mão, é fácil demais achar que 6% seria um limite razoável. E não existe nada de mágico em 5%. É uma convenção, e 4,9% e 5,1% são praticamente a mesma evidência. Por isso é melhor publicar o p-valor do que só a palavra "significativo".
+
+### Não rejeitar não é aceitar
+
+O teste não provou que ele chuta. Só não juntou evidência suficiente contra isso. Quem procura as chaves na sala por um minuto e não acha não provou que elas não estão lá. A conclusão depende do quanto se procurou.
+
+## Dois jeitos de errar
+
+| | Ele está chutando | Ele sabe mesmo |
+| --- | --- | --- |
+| **Rejeitar a nula** | Erro tipo I | Acerto |
+| **Não rejeitar** | Acerto | Erro tipo II |
+
+- **Erro tipo I:** ver efeito onde não há. É o alarme de incêndio que toca com a fumaça da torrada. A chance dele é no máximo α, e é você quem escolhe.
+- **Erro tipo II:** deixar passar um efeito real. É o alarme que fica quieto no incêndio. A chance dele é chamada de β (beta).
+
+Com a mesma quantidade de dados, diminuir um aumenta o outro. Um alarme menos sensível toca menos à toa e falha mais quando precisa. Qual é pior depende do caso: num exame de triagem, deixar passar uma doença costuma ser mais grave. Num e-mail importante que vai parar no spam, o problema é o alarme falso.
+
+### O poder do teste
+
+Suponha que o amigo saiba **um pouco**: acerta 70% das vezes. Qual a chance de o teste perceber? Essa probabilidade, 1 − β, é o **poder** do teste:
+
+| Xícaras | Acertos exigidos (α de 5%) | Poder, se ele acerta 70% |
+| --- | --- | --- |
+| 10 | 9 | 15% |
+| 20 | 15 | 42% |
+| 50 | 32 | 86% |
+| 100 | 59 | 99% |
+
+Com dez xícaras, o teste deixaria passar a habilidade em 85% das vezes. Ele estava condenado antes do primeiro gole. A saída pra reduzir os dois erros juntos é a de sempre: mais dados. E o momento de pensar nisso é antes de começar.
+
+## O que o p-valor não é
+
+**Não é a chance de a hipótese nula ser verdadeira.** O 5,5% é a chance dos dados supondo a nula, e não da nula supondo os dados. São condicionais trocadas, e a distância entre as duas pode ser enorme. Se alguém acertar 9 de 10 resultados de moeda dizendo que prevê o futuro, o p-valor é 1,1%, e ninguém vai concluir que existem 98,9% de chance de vidência.
+
+**Não é o tamanho do efeito.** Com amostra grande o bastante, qualquer diferença ridícula fica significativa. Uma conexão de 299,5 Mbps em vez de 300, medida 40 mil vezes com desvio de 30, dá um p-valor abaixo de 0,1%. A diferença é real e não faz diferença nenhuma. **Significativo** em estatística quer dizer "difícil de atribuir ao acaso", e não "importante".
+
+**Não resiste a tentativa repetida.** Com α de 5%, um em cada vinte testes de coisas inexistentes dá positivo. Faça 20 testes independentes, e a chance de pelo menos um alarme falso é de 64%. Quem testa vinte hipóteses e conta só a que funcionou está publicando sorte. Se forem muitas, o limite precisa ser mais rigoroso. A correção mais simples, a de **Bonferroni**, divide o α pelo número de testes.
+
+> **Curiosidade:** o teste do café tem um ancestral ilustre. Nos anos 1920, a pesquisadora Muriel Bristol disse ao estatístico Ronald Fisher que sabia, pelo gosto, se o leite tinha ido na xícara antes ou depois do chá. Fisher propôs oito xícaras, quatro de cada tipo, em ordem sorteada. A chance de acertar todas no chute é de 1 em 70. Ele usou a história pra explicar a hipótese nula num livro de 1935, e consta que ela acertou as oito.
+
+> **Experimente:** faça o teste com alguém que jura distinguir duas marcas de refrigerante. Sorteie cada copo na moeda, não deixe a pessoa ver e use 20 copos. No Excel, `=1-DISTR.BINOM(14;20;0,5;VERDADEIRO)` dá a chance de 15 acertos ou mais no chute: 2,1%. Combine o limite antes de servir.
+
+## O que fica
+
+Um teste supõe que nada está acontecendo e pergunta o quanto os dados seriam estranhos nesse mundo. O p-valor mede essa estranheza, e o alfa, escolhido antes, diz quanto alarme falso se tolera. Não rejeitar não prova a nula, significativo não quer dizer importante, e um teste com poucos dados pode não ter chance de achar nada. Antes de comemorar um p-valor, vale perguntar o tamanho do efeito e quantas vezes tentaram.

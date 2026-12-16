@@ -1,0 +1,101 @@
+---
+title: "Valor esperado: quanto vale uma aposta antes do resultado"
+summary: "O que é uma variável aleatória discreta, como montar a distribuição de probabilidade dela e o que a esperança e a variância dizem sobre uma rifa, uma roleta ou o próximo pedido."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-discretas-unidimensionais"
+ordem: 1
+tags: ["estatística", "probabilidade", "variável aleatória", "valor esperado"]
+---
+
+Uma rifa custa R$ 10, tem 200 números e sorteia um prêmio de R$ 1.000. Vale a pena?
+
+Se você ganhar, sai com R$ 990 a mais. Se perder, com R$ 10 a menos. Nenhum desses dois números responde sozinho. Imagine então comprar **todos** os bilhetes: você gastaria R$ 2.000 pra receber R$ 1.000, um prejuízo de R$ 1.000 em 200 bilhetes. Cada um custa, em média, **R$ 5 a mais do que vale**.
+
+Ninguém perde exatamente R$ 5 nessa rifa. Mesmo assim, esse é o melhor resumo dela num número só, e ele tem nome: **valor esperado**. Pra chegar nele com qualquer problema, primeiro é preciso transformar o acaso em números.
+
+## Variável aleatória
+
+O resultado de um sorteio é "saiu o bilhete 87". O que interessa é quanto isso rende. Uma **variável aleatória** é a regra que liga cada resultado possível a um número. Na rifa, ela vale 990 se o bilhete é o seu e −10 se é qualquer outro.
+
+A mesma situação pode ter várias. Ao lançar dois dados, dá pra olhar a soma, o maior valor ou quantos seis saíram. São três variáveis diferentes em cima do mesmo lançamento.
+
+Ela é **discreta** quando os valores possíveis podem ser listados um a um: quantidade de filhos, de erros numa página, de tentativas até acertar a senha. A lista pode até não ter fim, desde que dê pra contar: 1, 2, 3 e assim por diante. Quando a variável pode assumir qualquer valor num intervalo, como tempo ou peso, ela é **contínua**, e as contas são outras.
+
+## A distribuição de probabilidade
+
+Uma lanchonete analisou os pedidos e montou esta tabela, em que X é o número de itens por pedido:
+
+| Itens (x) | Probabilidade | Acumulada |
+| --- | --- | --- |
+| 1 | 40% | 40% |
+| 2 | 30% | 70% |
+| 3 | 20% | 90% |
+| 4 | 10% | 100% |
+
+A coluna do meio é a **função de probabilidade**: diz a chance de cada valor, `P(X = x)`. Pra ser válida, só precisa respeitar duas condições: nenhuma probabilidade é negativa, e todas somam 100%.
+
+A última coluna é a **função de distribuição acumulada**, `P(X ≤ x)`: a chance de o valor ser aquele ou menor. Ela responde direto perguntas como "qual a chance de um pedido ter até 3 itens?", que é 90%. Pelo contrário, também se tira o outro lado: mais de 2 itens é 100% − 70% = 30%.
+
+## Esperança: a média do que ainda não aconteceu
+
+O **valor esperado**, ou **esperança**, multiplica cada valor pela probabilidade dele e soma tudo:
+
+> E(X) = 1 × 0,4 + 2 × 0,3 + 3 × 0,2 + 4 × 0,1 = 2 itens
+
+É uma média em que cada valor pesa conforme a chance de aparecer. A diferença pra média comum é o momento: uma resume dados que já existem, a outra diz pra onde a média vai se o processo se repetir muitas vezes.
+
+Apesar do nome, o valor esperado não é o que se deve esperar da próxima vez. Aqui, o resultado mais comum é 1 item, e não 2. Num dado, a esperança é 3,5, um número que nem existe nas faces.
+
+### A roleta
+
+Na roleta europeia, com 37 casas, apostar R$ 1 num número paga R$ 35 de lucro se acertar.
+
+> 35 × (1/37) − 1 × (36/37) = −1/37, uns −2,7 centavos
+
+Quase três centavos por real apostado. Parece pouco, e é o que sustenta o cassino. O jogador faz algumas apostas e pode sair ganhando. A casa recebe milhões delas, e com tanta repetição a média fica colada no valor esperado.
+
+## Variância: o tamanho do susto
+
+Duas propostas:
+
+- **A:** você recebe R$ 50.
+- **B:** joga uma moeda e recebe R$ 100 ou nada.
+
+O valor esperado das duas é R$ 50, e quase ninguém diria que são a mesma coisa. O que muda é o **risco**, e ele é medido pela **variância**: a média do quadrado da distância até a esperança. Na prática, usa-se um atalho equivalente:
+
+> Var(X) = E(X²) − [E(X)]²
+
+"A média dos quadrados menos o quadrado da média." Com os itens por pedido:
+
+1. Média dos quadrados: 1 × 0,4 + 4 × 0,3 + 9 × 0,2 + 16 × 0,1 = 5.
+2. Quadrado da média: 2² = 4.
+3. Variância: 5 − 4 = **1**.
+
+A raiz quadrada dela é o **desvio-padrão**, que volta pra unidade original. Aqui também dá 1: os pedidos costumam ficar a cerca de um item da média. Na proposta A, o desvio é zero. Na B, R$ 50.
+
+## Atalhos que poupam conta
+
+A lanchonete leva 5 minutos pra começar um pedido e mais 3 por item. O tempo de preparo é 5 + 3X. Não precisa montar outra tabela:
+
+| Propriedade | No exemplo |
+| --- | --- |
+| E(a + bX) = a + b × E(X) | 5 + 3 × 2 = 11 minutos |
+| Var(a + bX) = b² × Var(X) | 3² × 1 = 9, desvio de 3 minutos |
+
+O 5 fixo some da variância. Faz sentido: somar o mesmo valor em todos os pedidos atrasa todo mundo igual, e não espalha nada. Já o 3 sai ao quadrado, porque a variância trabalha com quadrados.
+
+Pra duas variáveis somadas, existe uma diferença importante:
+
+- **Esperança:** E(X + Y) = E(X) + E(Y), **sempre**.
+- **Variância:** Var(X + Y) = Var(X) + Var(Y), só se forem **independentes**.
+
+O consumo de água e o de energia de uma casa, por exemplo, sobem juntos quando chega visita. A média do total é a soma das médias, mas a variação do total é maior que a soma das variações.
+
+> **Curiosidade:** um jogo lança uma moeda até sair cara. Se sair na primeira, paga R$ 2; na segunda, R$ 4; na terceira, R$ 8, sempre dobrando. Cada possibilidade contribui com R$ 1 pra esperança (metade de 2, um quarto de 4, um oitavo de 8...), e como elas não acabam, o valor esperado é **infinito**. Mesmo assim, quase ninguém pagaria R$ 50 pra jogar. É o paradoxo de São Petersburgo, discutido desde o século 18, e um bom lembrete de que esperança sozinha não decide tudo.
+
+> **Experimente:** no Excel, coloque os valores em A1:A4 e as probabilidades em B1:B4. `=SOMARPRODUTO(A1:A4;B1:B4)` dá a esperança, e `=SOMARPRODUTO(A1:A4^2;B1:B4)` dá a média dos quadrados. Troque as probabilidades, mantendo a soma em 1, e veja como as duas reagem.
+
+## O que fica
+
+A variável aleatória transforma resultados em números, e a distribuição diz a chance de cada um. A esperança resume isso no longo prazo, e a variância diz o quanto cada vez pode fugir dela. Numa decisão que se repete mil vezes, a esperança manda. Numa que acontece uma vez só, o risco merece pelo menos a mesma atenção.

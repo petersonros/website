@@ -1,0 +1,107 @@
+---
+title: "Distribuição exponencial: quanto falta para o próximo evento"
+summary: "O outro lado da Poisson: em vez de contar eventos, medir o tempo entre eles. Por que metade das esperas é bem menor que a média e o que significa uma distribuição sem memória."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-continuas-unidimensionais"
+ordem: 2
+tags: ["estatística", "probabilidade", "distribuição exponencial"]
+---
+
+A caixa de um disco rígido informa um MTBF de 1 milhão de horas. MTBF é o tempo médio entre falhas, e um milhão de horas são 114 anos. Ninguém testou um disco por 114 anos, e nenhum vai durar isso. O número está errado?
+
+Não, mas ele não responde "quanto tempo este disco vai durar". Ele sai de uma distribuição específica, a **exponencial**, e só faz sentido dentro dela. Entendendo a distribuição, dá pra transformar esse milhão em algo útil.
+
+## Contar eventos ou medir a espera
+
+Um suporte técnico recebe em média 4 chamados por hora, ao acaso. Existem dois jeitos de olhar pra isso:
+
+- **Quantos** chamados chegam numa hora? É uma contagem, e quem responde é a distribuição de **Poisson**.
+- **Quanto tempo** até o próximo chamado? É uma medida, contínua, e quem responde é a **exponencial**.
+
+É o mesmo processo e a mesma taxa, λ (lambda) = 4 por hora. Uma olha os eventos; a outra, os espaços entre eles.
+
+E uma sai da outra. Esperar mais de t pelo próximo chamado é o mesmo que ter **zero** chamados durante t. A Poisson dá essa chance direto:
+
+> P(T maior que t) = e^(−λt)
+
+O resto vem pelo contrário:
+
+> P(T até t) = 1 − e^(−λt)
+
+Com essas duas linhas se resolve quase tudo. A densidade, pra quem precisar, é λe^(−λt).
+
+## Os números do suporte
+
+A espera média é **1 ÷ λ**: se chegam 4 por hora, há em média 1/4 de hora entre um e outro, ou 15 minutos.
+
+| Até quando | Chance de já ter chegado um chamado |
+| --- | --- |
+| 5 min | 28,3% |
+| 10 min | 48,7% |
+| 15 min | 63,2% |
+| 30 min | 86,5% |
+| 45 min | 95,0% |
+| 60 min | 98,2% |
+
+A média é 15 minutos, mas 63% das esperas são **menores** que isso. A mediana é só 10,4 minutos. Algumas esperas muito longas puxam a média pra cima, e a maioria fica abaixo dela.
+
+### O cuidado com a unidade
+
+A taxa e o tempo precisam falar a mesma língua. Pra 30 minutos, ou se usa λ = 4 por hora com t = 0,5 hora, ou λ = 1/15 por minuto com t = 30. Nos dois casos, λt = 2, e a chance de passar disso é e^(−2) = **13,5%**. Multiplicar 4 por 30 dá 120, e uma probabilidade absurda de tão pequena. Quando o resultado sair quase zero ou quase um, desconfie da unidade primeiro.
+
+## A forma da curva
+
+```text
+ 0 a 10 min  ████████████████████████  48,7%
+10 a 20 min  ████████████              25,0%
+20 a 30 min  ██████                    12,8%
+30 a 40 min  ███                        6,6%
+40 a 50 min  ██                         3,4%
+```
+
+A densidade começa no ponto mais alto e só desce. Cada faixa tem cerca de metade da anterior. Isso quer dizer que esperas curtas são as mais comuns, e o efeito na prática engana muita gente: chamados que chegam ao acaso parecem vir **em grupos**, com longos vazios no meio. Não precisa ter causa nenhuma. É o formato da distribuição.
+
+O desvio-padrão também é **1 ÷ λ**, igual à média. São 15 minutos de média com 15 de desvio, uma variação enorme. A média sozinha prevê muito mal a próxima espera.
+
+## Sem memória
+
+Faz 15 minutos que não chega chamado. Agora deve estar perto, certo?
+
+Não. A chance de passar mais 10 minutos em silêncio é a mesma que seria se o último tivesse acabado de chegar. Em símbolos:
+
+> P(passar de s + t, dado que já passou de s) = P(passar de t)
+
+É a propriedade da **falta de memória**. Entre todas as distribuições contínuas, só a exponencial tem. Na lista das discretas, a dona é a geométrica, que conta tentativas até o primeiro sucesso. A exponencial é a versão contínua dela.
+
+Pra chamados independentes isso é razoável: quem vai ligar daqui a pouco não sabe há quanto tempo o telefone está quieto.
+
+### Onde isso deixa de valer
+
+Livros costumam usar a exponencial pra vida útil de equipamentos, e aí cabe um cuidado. Sem memória significa que um aparelho com cinco anos de uso tem a mesma chance de durar mais um ano que um novo. Pra coisas que **se desgastam**, como pneu, bateria ou rolamento, isso é falso.
+
+A exponencial serve quando a falha vem de fora ou de um defeito ao acaso, com taxa constante. Muitos equipamentos passam por três fases:
+
+1. **Início:** taxa de falha alta, por defeitos de fabricação.
+2. **Vida normal:** taxa baixa e mais ou menos constante. Aqui a exponencial funciona.
+3. **Desgaste:** a taxa sobe de novo com a idade.
+
+O desenho dessa taxa é conhecido como **curva da banheira**. Pras fases 1 e 3 existem outras distribuições, como a de Weibull.
+
+## De volta ao disco
+
+O MTBF de 1 milhão de horas descreve só a fase do meio, e diz respeito a muitos discos, não a um. Um ano tem 8.760 horas, então a chance de um disco falhar no ano é:
+
+> 1 − e^(−8.760 ÷ 1.000.000) ≈ 0,87%
+
+Agora o número serve pra alguma coisa. Quem tem um disco em casa tem uma chance pequena de perdê-lo por ano. Quem cuida de mil discos deve esperar uns **9 por ano**, e precisa ter peças de reposição.
+
+E tem uma propriedade que explica por que sistemas grandes vivem com alguma coisa quebrada: com várias exponenciais independentes correndo ao mesmo tempo, as taxas **se somam**. Se um servidor falha em média a cada 1.000 dias, num conjunto de 100 a primeira falha vem em média em 10 dias. Nada piorou. Só tem mais gente na fila do azar.
+
+> **Curiosidade:** o decaimento radioativo é talvez a exponencial mais perfeita que existe. Um átomo de carbono-14 não envelhece: um que já existe há 50 mil anos tem a mesma chance de decair amanhã que um formado hoje. A famosa **meia-vida**, de uns 5.730 anos, é simplesmente a mediana da distribuição. A vida média é maior, de uns 8.270 anos, pelo mesmo motivo que 15 é maior que 10,4 no suporte.
+
+> **Experimente:** dá pra fabricar esperas exponenciais a partir de um sorteio uniforme. No Excel, `=-15*LN(ALEATÓRIO())` gera uma espera com média de 15 minutos. Preencha mil linhas e compare `MÉDIA` e `MED`: a primeira fica perto de 15, a segunda, perto de 10,4. Pra conferir uma linha da tabela, `=1-EXP(-30/15)`.
+
+## O que fica
+
+Onde a Poisson conta eventos, a exponencial mede o tempo entre eles, com a mesma taxa. A média é 1 ÷ λ, a maioria das esperas é menor do que ela, e o tempo já esperado não adianta nada. Essa falta de memória é o que torna as contas simples e também o principal limite: se a coisa se desgasta, ela lembra, e a distribuição é outra.

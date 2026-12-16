@@ -1,0 +1,114 @@
+---
+title: "Quartis, percentis e boxplot: onde cada valor está na fila"
+summary: "Como dividir os dados em partes iguais, o que significa estar no percentil 90 e como o boxplot usa os quartis para apontar valores fora do comum."
+date: "2026-12-15"
+status: "publicado"
+tema: "analise-de-dados-quantitativos"
+ordem: 3
+tags: ["estatística", "análise de dados", "quartis", "boxplot"]
+---
+
+Na consulta de rotina, o pediatra mede o bebê, olha uma curva e diz: "está no percentil 75 de altura". Não é nota, nem quer dizer que ele tem 75% da altura ideal. Quer dizer que, de cada 100 bebês da mesma idade e sexo, uns 75 são menores do que ele e uns 25 são maiores.
+
+A altura em centímetros, sozinha, diz pouco pra quem não é da área. A **posição na fila** diz muito.
+
+## Dividir em partes iguais
+
+A mediana corta os dados ordenados em duas metades. Nada impede de cortar em mais pedaços. Os pontos de corte se chamam **separatrizes**, e mudam de nome conforme a quantidade de partes:
+
+| Separatriz | Divide em | Exemplo |
+| --- | --- | --- |
+| Mediana | 2 partes | 50% abaixo |
+| Quartis | 4 partes | Q1: 25% abaixo; Q3: 75% abaixo |
+| Decis | 10 partes | D1: 10% abaixo |
+| Percentis | 100 partes | P90: 90% abaixo |
+
+É tudo a mesma ideia com réguas diferentes. A mediana é o segundo quartil, o quinto decil e o percentil 50: quatro nomes pro mesmo ponto.
+
+## Calculando numa lista
+
+Onze pessoas anotaram quantos minutos esperaram na fila de um posto de atendimento. Em ordem:
+
+```text
+4  6  7  8  9  10  11  12  13  14  32
+```
+
+A mediana é o sexto valor, **10**. O primeiro quartil é, na prática, o meio da metade de baixo, e o terceiro, o meio da metade de cima. Incluindo a mediana nas duas metades, cada uma fica com seis valores:
+
+- metade de baixo: 4, 6, 7, 8, 9, 10. O meio está entre 7 e 8: **Q1 = 7,5**
+- metade de cima: 10, 11, 12, 13, 14, 32. O meio está entre 12 e 13: **Q3 = 12,5**
+
+Então um quarto das pessoas esperou menos de 7,5 minutos, e três quartos esperaram menos de 12,5.
+
+> **Por que dois programas dão quartis diferentes?** Porque existe mais de uma convenção. Se a mediana ficar de fora das duas metades, os quartis desses mesmos dados viram 7 e 13. O Excel oferece as duas versões, `QUARTIL.INC` e `QUARTIL.EXC`. Nenhuma está errada, e com muitos dados a diferença quase some. O importante é usar sempre a mesma.
+
+## Calculando numa tabela
+
+Quando os dados já estão agrupados em classes, o caminho é o mesmo da mediana: achar a posição, achar a classe e andar a fração que falta dentro dela. Estes são os tempos de 30 entregas de uma pizzaria:
+
+| Tempo (min) | Frequência | Acumulada |
+| --- | --- | --- |
+| 18 a 25 | 4 | 4 |
+| 25 a 32 | 8 | 12 |
+| 32 a 39 | 9 | 21 |
+| 39 a 46 | 4 | 25 |
+| 46 a 53 | 4 | 29 |
+| 53 a 60 | 1 | 30 |
+
+A pizzaria quer prometer um prazo que consiga cumprir em 90% das entregas. Isso é pedir o **percentil 90**:
+
+1. **Posição:** 90% de 30 = 27.
+2. **Classe:** até 46 minutos são 25 entregas; até 53, são 29. A 27ª está na classe de 46 a 53.
+3. **Fração:** passaram 25, faltam 2, e a classe tem 4. A largura é 7.
+
+> 46 + (2 ÷ 4) × 7 = 49,5 minutos
+
+Prometer "até 50 minutos" deve funcionar em cerca de nove a cada dez entregas. Prometer pela média, que é de uns 35 minutos, deixaria mais de um terço dos clientes esperando além do combinado.
+
+É por isso que quem cuida de sites e servidores acompanha o tempo de resposta em percentis, e não só em média. A média pode estar ótima enquanto 5% dos usuários esperam dez segundos. O P95 mostra essas pessoas; a média esconde.
+
+## Boxplot: cinco números num desenho
+
+O **boxplot**, ou diagrama de caixa, desenha a distribuição usando os quartis. Com os tempos de espera do posto:
+
+```text
+      ┌─────┬─────┐
+  ├───┤     │     ├──┤                    ●
+      └─────┴─────┘
+  4  7,5   10   12,5 14                   32
+```
+
+- **A caixa** vai do Q1 ao Q3. Dentro dela está a metade central dos dados.
+- **A linha no meio** é a mediana.
+- **Os bigodes** vão até o menor e o maior valor considerados normais.
+- **Os pontos soltos** são os valores atípicos, os **outliers**.
+
+Dá pra ler bastante coisa de uma vez. Caixa larga é dado espalhado; caixa estreita, concentrado. Mediana no centro da caixa sugere simetria; encostada num dos lados, assimetria. E vários boxplots lado a lado comparam grupos com uma facilidade que o histograma não tem.
+
+## Quando um valor é "fora do comum"?
+
+Dizer que 32 minutos é muito, no olho, é fácil. O boxplot usa uma regra, pra que a decisão não dependa de quem olha.
+
+1. Calcula o **intervalo interquartil** (IQR), a largura da caixa: 12,5 − 7,5 = **5**.
+2. Multiplica por 1,5: **7,5**.
+3. Desconta isso do Q1 e soma ao Q3. São as cercas: 7,5 − 7,5 = **0** e 12,5 + 7,5 = **20**.
+
+O que cair fora do intervalo de 0 a 20 é marcado como outlier. O 32 cai. O bigode de cima para no 14, que é o maior valor dentro das cercas, e não na cerca em si.
+
+A regra vale pros dois lados. Um valor baixo demais também pode ser outlier, embora com tempos de espera isso seja raro.
+
+### Outlier não é sinônimo de erro
+
+A regra aponta, mas não explica. O 32 pode ser:
+
+- **erro de digitação**, e o certo era 3,2 ou 12;
+- **um caso real e raro**, como o sistema que caiu bem na vez daquela pessoa;
+- **justamente o que interessa**: em fraude de cartão, o valor estranho é o que se procura.
+
+Apagar outlier sem investigar é um jeito rápido de deixar os dados bonitos e errados. Primeiro descobre de onde ele veio, depois decide.
+
+> **Experimente:** o Excel, a partir da versão 2016, tem o gráfico **Caixa Estreita** na aba Inserir, entre os gráficos estatísticos. Cole os onze tempos e crie o gráfico. Depois troque o 32 por 19 e veja o ponto solto sumir e o bigode esticar.
+
+## O que fica
+
+Separatrizes dizem a posição de um valor em relação aos outros: quartis em quatro partes, decis em dez, percentis em cem. Elas respondem a perguntas que a média não responde, como qual prazo dá pra cumprir em 90% dos casos. O boxplot junta os quartis num desenho e marca o que está longe demais da caixa. Decidir o que fazer com esse ponto continua sendo trabalho de gente.

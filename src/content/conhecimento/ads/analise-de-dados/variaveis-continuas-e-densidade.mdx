@@ -1,0 +1,98 @@
+---
+title: "Variáveis contínuas: por que a chance de um valor exato é zero"
+summary: "Quando os resultados formam um contínuo, a probabilidade deixa de ser altura e vira área. Função densidade, distribuição acumulada e a distribuição uniforme, com um ponto de ônibus e sem integral."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-continuas-unidimensionais"
+ordem: 1
+tags: ["estatística", "probabilidade", "variável contínua", "distribuição uniforme"]
+---
+
+Um ônibus passa a cada 20 minutos, sem falhar. Você chega ao ponto numa hora qualquer, sem olhar o horário. Qual a chance de esperar **exatamente** 5 minutos?
+
+Zero. Não é quase zero, é zero mesmo. Exatamente 5 minutos quer dizer 5,000000... com infinitas casas, nem um bilionésimo de segundo a mais. Entre 0 e 20 existem infinitos tempos possíveis, e nenhum deles, sozinho, tem probabilidade.
+
+Só que você vai esperar **algum** tempo. Um valor de probabilidade zero vai acontecer, com certeza. Pra sair desse nó, é preciso trocar a pergunta: em vez da chance de um ponto, a chance de uma **faixa**. Esperar entre 5 e 8 minutos tem probabilidade, e dá pra calcular.
+
+## Contar ou medir
+
+Uma variável aleatória **discreta** se conta: número de chamados, de filhos, de acertos. Dá pra listar os valores e dar uma probabilidade pra cada um.
+
+Uma **contínua** se mede: tempo, peso, temperatura, distância. Entre dois valores sempre cabe outro, e a lista não existe. Na prática, todo instrumento arredonda. Quando o relógio marca "5 minutos", ele está dizendo "algo entre 4,5 e 5,5". Ou seja, mesmo no dia a dia a gente já trabalha com faixas.
+
+## Densidade: a probabilidade vira área
+
+No caso discreto, o gráfico tem barras, e a altura de cada uma é a probabilidade. No contínuo, o que existe é uma curva, a **função densidade de probabilidade**, escrita f(x). A altura dela não é probabilidade. Probabilidade é a **área embaixo da curva**, entre dois pontos.
+
+Duas regras definem uma densidade válida:
+
+1. a curva nunca fica abaixo de zero;
+2. a área total embaixo dela é 1, porque algum valor vai acontecer.
+
+A chance de um valor exato é zero porque uma linha não tem área. E isso traz um alívio: "menos de 5" e "até 5" têm a mesma probabilidade. Nas variáveis discretas, confundir os dois dá erro. Aqui, tanto faz.
+
+### A altura pode passar de 1
+
+Parece absurdo, mas não é. Meça a espera em horas em vez de minutos. Os 20 minutos viram 1/3 de hora, e pra área dar 1 a altura tem que ser 3. Não existe probabilidade de 300%: existe **densidade** 3, que só significa probabilidade depois de multiplicada por uma largura.
+
+É a mesma diferença entre a densidade de um material e o peso de uma peça dele. Uma depende só do material; a outra, também do tamanho do pedaço.
+
+## A distribuição uniforme
+
+No ponto de ônibus, nenhum momento é mais provável que outro. O gráfico é um retângulo que vai de 0 a 20, e essa é a **distribuição uniforme**. Se a base mede 20 e a área precisa dar 1, a altura é 1 ÷ 20 = 0,05:
+
+```text
+0,05 ┌────────────────────────┐
+     │                        │
+     │     ███                │
+     │     ███                │
+     └─────┴──┴───────────────┘
+     0     5  8              20  min
+```
+
+Esperar entre 5 e 8 minutos é a parte pintada: 3 de base por 0,05 de altura, **15%**. Nem precisa da altura: são 3 minutos em 20. Na uniforme, probabilidade é só proporção.
+
+| Medida | Fórmula | No ônibus |
+| --- | --- | --- |
+| Altura | 1 ÷ (b − a) | 0,05 |
+| Média | (a + b) ÷ 2 | 10 min |
+| Variância | (b − a)² ÷ 12 | 33,3 |
+| Desvio-padrão | raiz da variância | 5,8 min |
+
+Aqui, a e b são os limites do intervalo, 0 e 20. A média no meio é intuitiva. O 12 sai do cálculo da variância e não tem interpretação simples: é dos poucos números que vale só aceitar.
+
+## Quando a curva não é plana
+
+Seu trajeto tem **dois** ônibus, cada um com espera uniforme de 0 a 20 minutos, independentes. A espera total vai de 0 a 40. Ela também é uniforme?
+
+Não. Pra esperar perto de 0, os dois precisam chegar logo. Pra esperar perto de 40, os dois precisam demorar. Já 20 minutos sai de muitas combinações: 5 com 15, 10 com 10, 18 com 2. A densidade é um **triângulo**, com o pico no 20 e altura de 0,05.
+
+Qual a chance de esperar menos de 10 minutos no total? É o triângulo pequeno do canto esquerdo. No 10, a curva está na metade da subida, com altura 0,025:
+
+> 10 × 0,025 ÷ 2 = 0,125, ou 12,5%
+
+Com um ônibus só, seria 50%. Retângulos e triângulos se resolvem com geometria de escola. Pra curvas mais complicadas, a ferramenta é a **integral**, que faz a mesma coisa: calcula área. Quem escreve `∫ f(x) dx` está pedindo a área embaixo de f.
+
+## A acumulada
+
+A **função de distribuição acumulada**, F(x), é a área desde o começo até x: a chance de o valor ser x ou menos. No ônibus, F(x) = x ÷ 20. Até 5 minutos, 25%; até 15, 75%.
+
+Ela é a forma mais prática de trabalhar, porque qualquer faixa vira uma subtração:
+
+> P(entre 5 e 8) = F(8) − F(5) = 0,40 − 0,25 = 0,15
+
+E funciona ao contrário. Se você quer um tempo que cubra 90% dos casos, procura o x em que F(x) = 0,9: são **18 minutos**. É a mesma ideia do percentil.
+
+As duas funções são o mesmo objeto visto de dois jeitos. F soma a área de f, e f é a velocidade com que F cresce. Em termos de cálculo, uma é a integral, a outra, a derivada.
+
+### Média e variância sem lista
+
+No caso discreto, a esperança soma cada valor vezes a probabilidade. No contínuo, a soma vira integral, e a densidade faz o papel do peso. A interpretação não muda: se a figura da densidade fosse recortada em papelão, a **média** seria o ponto em que ela se equilibra na ponta do dedo. No retângulo e no triângulo, é o centro.
+
+> **Curiosidade:** a média de 10 minutos supõe que o ônibus é pontual. Imagine que ele alterne intervalos de 10 e de 30 minutos. O intervalo médio continua 20, mas a espera média sobe pra **12,5 minutos**. O motivo é que você tem mais chance de chegar durante um intervalo longo, justamente porque ele é longo. Esse é o paradoxo da inspeção, e ele explica por que o ônibus parece sempre demorar mais do que a empresa diz.
+
+> **Experimente:** a função `=ALEATÓRIO()` do Excel sorteia uma uniforme entre 0 e 1. Em A1:A1000, coloque `=20*ALEATÓRIO()` pra simular esperas, e em B1:B1000 a soma de duas delas: `=20*ALEATÓRIO()+20*ALEATÓRIO()`. Faça um histograma de cada coluna. O primeiro sai plano, o segundo, um triângulo.
+
+## O que fica
+
+Em variáveis contínuas, um ponto não tem probabilidade, uma faixa tem. A densidade é uma curva de área total 1, e a probabilidade é o pedaço de área entre dois limites. A uniforme é o caso em que tudo é igualmente provável e basta comparar larguras. Nas outras distribuições só muda o formato da curva: a pergunta continua sendo "quanta área tem aqui?".

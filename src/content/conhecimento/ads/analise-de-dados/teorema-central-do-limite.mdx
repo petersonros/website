@@ -1,0 +1,117 @@
+---
+title: "Teorema central do limite: por que médias se comportam tão bem"
+summary: "Somando coisas irregulares, o resultado tende à curva normal. Como variâncias se somam, de onde vem o erro-padrão da média e por que um funcionário da Guinness precisou inventar a distribuição t."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-continuas-unidimensionais"
+ordem: 4
+tags: ["estatística", "probabilidade", "teorema central do limite", "t de student"]
+---
+
+Um dado não tem nada de curva em sino. As seis faces têm a mesma chance, e o gráfico é plano. Agora jogue dois e some:
+
+```text
+ 2  █
+ 3  ██
+ 4  ███
+ 5  ████
+ 6  █████
+ 7  ██████
+ 8  █████
+ 9  ████
+10  ███
+11  ██
+12  █
+```
+
+Já apareceu um pico. O 7 sai de seis combinações, e o 2, só de uma. Com dez dados, o desenho é praticamente o sino da distribuição normal. Ninguém colocou um sino ali: ele surgiu de somar coisas que não têm essa forma.
+
+Isso não é uma particularidade dos dados. É o **teorema central do limite**, e boa parte da estatística se apoia nele.
+
+## Primeiro: como as variações se somam
+
+Você vai ao trabalho em 40 minutos, com desvio-padrão de 6, e volta em 45, com desvio de 8. Os tempos são independentes. O que dá pra dizer do total do dia?
+
+A média é a soma: 85 minutos. O desvio-padrão **não** é 14. Num dia em que a ida atrasa, a volta pode ser tranquila, e parte da variação se cancela. O que se soma são as **variâncias**:
+
+> 6² + 8² = 36 + 64 = 100, e √100 = 10 minutos
+
+Se os dois tempos são normais, o total também é, com média 85 e desvio 10. Passar de 100 minutos no trânsito fica a 1,5 desvio da média e acontece em 6,7% dos dias.
+
+Na **diferença** entre os dois tempos, o desvio também é 10. As variâncias se somam do mesmo jeito, porque subtrair algo incerto não tira incerteza, só acrescenta.
+
+### Dez vezes um não é um dez vezes
+
+Esse é um erro clássico. Um biscoito pesa em média 15 g, com desvio de 1 g. Qual o desvio do peso de um pacote com 10?
+
+| Conta | Desvio | O que representa |
+| --- | --- | --- |
+| 10 × 1 | 10 g | Um único biscoito pesado e multiplicado por 10 |
+| √10 × 1 | 3,2 g | Dez biscoitos diferentes somados |
+
+O pacote tem dez biscoitos diferentes. Uns vêm mais pesados, outros mais leves, e as diferenças se compensam em parte. A resposta certa é 3,2 g, um terço da outra.
+
+## O teorema
+
+Pegue muitas variáveis independentes, com a mesma distribuição, e tire a **média** delas. Conforme a quantidade n cresce, a distribuição dessa média se aproxima de uma normal, com:
+
+- **centro** na média original, μ;
+- **desvio-padrão** igual a σ ÷ √n.
+
+Não importa o formato de partida: plano, torto, com dois picos. Basta que a variância exista e seja finita. O desvio da média tem um nome próprio, **erro-padrão**.
+
+Veja o que acontece com a média de n lançamentos de um dado, cujo valor central é 3,5:
+
+| Dados | Erro-padrão | Média entre 3 e 4 | Média abaixo de 2 ou acima de 5 |
+| --- | --- | --- | --- |
+| 1 | 1,71 | 33% | 33% |
+| 2 | 1,21 | 44% | 17% |
+| 10 | 0,54 | 69% | 0,3% |
+| 30 | 0,31 | 90% | quase nunca |
+
+Um dado sozinho é imprevisível. A média de trinta quase sempre fica entre 3 e 4.
+
+### Testando com uma distribuição torta
+
+Os intervalos entre chamados num suporte seguem uma **exponencial**: média de 15 minutos, desvio de 15, a maioria curta e alguns enormes. É uma das formas menos parecidas com um sino. Anotando 36 intervalos e tirando a média, o teorema prevê uma normal de centro 15 e erro-padrão 15 ÷ 6 = 2,5.
+
+A chance de essa média cair entre 10 e 20 minutos, a dois erros-padrão de distância, seria 95,4% pela normal. O valor exato, calculado sem a aproximação, é 95,6%.
+
+Nas pontas ela é menos precisa. A chance de a média passar de 20 é 3,1%, e a normal diz 2,3%. O teorema fala de uma aproximação que melhora com n, e ela chega primeiro no meio da curva. A famosa regra do "n maior que 30" é só um costume: pra dados simétricos, dez já bastam, e pra dados muito tortos, trinta pode ser pouco.
+
+## O que o teorema não diz
+
+- **Não diz que os dados viram normais.** Coletar um milhão de salários não deixa os salários em forma de sino. Quem fica em forma de sino é a **média** de cada amostra.
+- **Não corrige amostra ruim.** Uma pesquisa feita só com quem tem telefone fixo vai ter uma média muito estável em torno do valor errado.
+- **Não funciona com dados dependentes** sem ajustes. Trinta medições seguidas da mesma coisa, no mesmo minuto, valem bem menos que trinta.
+
+### O preço da precisão
+
+Como o n está dentro da raiz, pra cortar o erro pela **metade** é preciso **quatro vezes** mais dados. Pra cortar pra um décimo, cem vezes. É por isso que pesquisas eleitorais costumam parar em dois mil e poucos entrevistados: dobrar a amostra custaria o dobro e melhoraria pouco.
+
+## Quando não se conhece o desvio: a t de Student
+
+Falta um detalhe incômodo. O erro-padrão usa σ, o desvio da **população**, e na vida real quase nunca se sabe esse valor. O que se tem é o desvio calculado na própria amostra, chamado de s.
+
+Com muitos dados, s é praticamente igual a σ, e trocar um pelo outro não muda nada. Com cinco, s pode estar bem longe, e se ele vier pequeno demais, a média vai parecer muito mais confiável do que é. Essa incerteza extra precisa entrar na conta.
+
+A **distribuição t de Student** faz isso, supondo que os dados originais sejam aproximadamente normais. Ela parece a normal padrão, centrada em zero e simétrica, mas com as **caudas mais pesadas**: admite que valores distantes são mais prováveis. O quanto depende dos **graus de liberdade**, que aqui são n − 1.
+
+Pra cobrir 95% dos casos, é preciso se afastar da média este tanto de erros-padrão:
+
+| Tamanho da amostra | Graus de liberdade | Limite |
+| --- | --- | --- |
+| 5 | 4 | 2,78 |
+| 10 | 9 | 2,26 |
+| 30 | 29 | 2,05 |
+| Normal (σ conhecido) | — | 1,96 |
+
+Com cinco dados, a margem é 42% maior que a da normal. Com trinta, só 4%. Quanto maior a amostra, mais as duas se confundem. Essa tabela é a base dos **intervalos de confiança** e de muitos **testes de hipótese**.
+
+> **Curiosidade:** "Student" não era estudante. Era William Gosset, químico da cervejaria Guinness, em Dublin, que precisava tirar conclusões de experimentos com pouquíssimas amostras de cevada. A empresa não deixava funcionários publicarem com o próprio nome, e o artigo saiu em 1908 assinado "Student". Uma das ferramentas mais usadas da ciência nasceu de um problema de cerveja.
+
+> **Experimente:** no Excel, preencha A1:J1 com `=ALEATÓRIOENTRE(1;6)` e coloque em K1 `=MÉDIA(A1:J1)`. Copie a linha mil vezes e faça dois histogramas, um da coluna A e outro da coluna K. O primeiro é plano. O segundo é um sino, feito do mesmo material.
+
+## O que fica
+
+Quando coisas independentes se somam, as variâncias se somam junto, e as irregularidades se cancelam em parte. Por isso a média de uma amostra varia bem menos que os dados, σ ÷ √n, e tende à forma normal mesmo que eles não tenham essa forma. Com poucos dados e desvio desconhecido, a t de Student cobra uma margem maior. É essa regularidade das médias que permite olhar uma parte e dizer algo sobre o todo.

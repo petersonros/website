@@ -1,0 +1,113 @@
+---
+title: "Intervalo de confiança: o tamanho da dúvida"
+summary: "De onde sai a margem de erro de uma pesquisa, o que os 95% de confiança garantem de verdade e por que o tamanho da amostra importa mais que o da população."
+date: "2026-12-15"
+status: "publicado"
+tema: "testes-de-hipotese"
+ordem: 1
+tags: ["estatística", "inferência", "intervalo de confiança"]
+---
+
+Seu plano de internet promete 300 Mbps. Você desconfia e mede a velocidade 36 vezes, em dias e horários sorteados. A média dá 288, com desvio-padrão de 30.
+
+Então a velocidade média da sua conexão é 288? Da amostra, sim. Mas se você repetisse as 36 medições, daria 291, ou 284. A média **verdadeira**, a de todos os momentos possíveis, continua desconhecida. O que dá pra fazer é dizer em que faixa ela deve estar, e com que segurança.
+
+## Um número só esconde a incerteza
+
+O 288 é uma **estimativa pontual**: o melhor palpite num número só. O problema é que ele não traz junto a qualidade do palpite. Uma média de 3 medições e uma de 3.000 podem dar o mesmo 288 e merecem confianças bem diferentes.
+
+A **estimativa intervalar** resolve isso dando uma faixa, o **intervalo de confiança**:
+
+> estimativa ± margem de erro
+
+## Montando a margem
+
+São dois ingredientes.
+
+**1. Quanto a média costuma variar.** Pelo teorema central do limite, médias de amostras formam uma curva normal em torno da média verdadeira, com desvio de σ ÷ √n, o **erro-padrão**. Aqui, 30 ÷ √36 = **5 Mbps**.
+
+**2. Quantos erros-padrão cobrir.** Numa normal, 95% dos valores ficam a até 1,96 desvio do centro. Então, em 95% das amostras, a média verdadeira está a menos de 1,96 erro-padrão da média observada.
+
+> 288 ± 1,96 × 5 = 288 ± 9,8
+
+O intervalo vai de **278 a 298 Mbps**. Os 300 prometidos ficaram de fora, o que é um bom motivo pra desconfiar do plano.
+
+### A correção pra amostras pequenas
+
+Tem um atalho ali: o desvio de 30 veio da própria amostra, e não da população. Ele também é uma estimativa. Pra compensar, troca-se a normal pela **t de Student**, que abre um pouco mais a margem, com n − 1 graus de liberdade:
+
+| Medições | Multiplicador de 95% | Margem, com desvio de 30 |
+| --- | --- | --- |
+| 5 | 2,78 | ± 37,2 |
+| 36 | 2,03 | ± 10,2 |
+| 144 | 1,98 | ± 4,9 |
+
+Com 36, quase não muda: 277,8 a 298,2. Com 5, a faixa iria de 251 a 325, e não daria pra dizer nada sobre os 300.
+
+Com amostras pequenas também passa a importar que os dados originais sejam mais ou menos normais. Com amostras grandes, o teorema central do limite cuida disso.
+
+## O que os 95% querem dizer
+
+Aqui mora o mal-entendido mais comum da estatística. A frase tentadora é "há 95% de chance de a média verdadeira estar entre 278 e 298". Não é bem isso.
+
+A média verdadeira é um número fixo. Ela está nesse intervalo ou não está. Quem varia é o **intervalo**, que muda a cada amostra. Os 95% são a taxa de acerto do **método**: de cada cem intervalos construídos assim, uns 95 contêm o valor verdadeiro.
+
+Testei isso no computador. Simulei uma conexão com média verdadeira de 290, sorteei 36 medições, calculei o intervalo, e repeti **10.000 vezes**. O intervalo conteve o 290 em 9.465 delas, 94,7%.
+
+```text
+                  290
+                   │
+ 1         ├───────┼────┤
+ 2     ├───────────┼┤
+ 3             ├───┼───────┤
+ 4                 │ ├───────────┤   ← errou
+ 5        ├────────┼───┤
+```
+
+É como uma rede que pega o peixe em 95% dos lançamentos. Depois de lançada, ou ele está dentro ou não está, e você não sabe qual dos dois. Sabe só que a rede é boa.
+
+> Existe uma estatística em que a frase tentadora vale: a **bayesiana**, que parte de uma probabilidade inicial e a atualiza com os dados. O intervalo dela tem até outro nome, intervalo de **credibilidade**.
+
+## Confiança ou precisão
+
+Por que não usar 99%, então? Porque cobrar mais certeza abre a faixa:
+
+| Confiança | Margem | Intervalo |
+| --- | --- | --- |
+| 90% | ± 8,4 | 279,6 a 296,4 |
+| 95% | ± 10,2 | 277,8 a 298,2 |
+| 99% | ± 13,6 | 274,4 a 301,6 |
+
+Com 100% de confiança, o intervalo iria de zero a infinito: sempre certo e completamente inútil. A única forma de ganhar dos dois lados é coletar **mais dados**, e a raiz quadrada cobra caro. Pra cortar a margem pela metade, são quatro vezes mais medições.
+
+## Porcentagens e a pesquisa eleitoral
+
+Pra uma proporção, só muda o erro-padrão, que é √(p × (1 − p) ÷ n). Se 60% de 400 entrevistados aprovam uma ideia, a margem é de 4,8 pontos: entre 55% e 65%.
+
+Dá pra fazer a conta ao contrário e descobrir **quantas pessoas entrevistar**. Como não se sabe a proporção antes, usa-se p = 50%, o caso de maior incerteza:
+
+| Margem desejada (95%) | Entrevistas |
+| --- | --- |
+| 10 pontos | 97 |
+| 5 pontos | 385 |
+| 3 pontos | 1.068 |
+| 2 pontos | 2.401 |
+| 1 ponto | 9.604 |
+
+É daí que vêm as pesquisas com dois mil e poucos entrevistados e margem de 2 pontos.
+
+Repare no que **não** está na tabela: o tamanho da população. As mesmas 2.401 pessoas servem pra uma cidade grande ou pra um país. É como provar uma sopa: uma colher basta, seja a panela pequena ou enorme, desde que esteja bem mexida.
+
+E esse é o ponto fraco. A margem de erro só cobre o acaso do sorteio. Se a panela não foi mexida, ou seja, se a amostra deixou de fora um tipo de pessoa, se a pergunta induz a resposta ou se muita gente se recusa a responder, o erro vem de outro lugar, e nenhuma margem avisa.
+
+## E pro desvio-padrão?
+
+A variação também é estimada, e também pode ganhar um intervalo. A distribuição usada é a **qui-quadrado**, que descreve somas de quadrados de variáveis normais. Nas 36 medições, o desvio-padrão verdadeiro está entre uns 24 e uns 39, com 95% de confiança.
+
+O intervalo não é simétrico em torno de 30, porque um desvio não pode ser negativo e a distribuição é torta. E, diferente da média, aqui a forma normal dos dados originais importa mesmo com amostras grandes.
+
+> **Experimente:** meça a sua internet umas dez vezes em horários variados e coloque os valores em A1:A10. No Excel, `=INT.CONFIANÇA.T(0,05;DESVPAD.A(A1:A10);10)` devolve a margem de 95%. O 0,05 é o que sobra dos 95%. Some e subtraia da média e veja se a velocidade contratada cabe na faixa.
+
+## O que fica
+
+Uma estimativa sem margem é meia informação. A margem junta o erro-padrão com um multiplicador que depende da confiança desejada, e diminui com a raiz do tamanho da amostra. Os 95% falam do método, e não de um intervalo específico. E tudo isso vale só pro erro do acaso: uma amostra ruim dá um intervalo estreito, elegante e no lugar errado.

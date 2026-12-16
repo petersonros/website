@@ -1,0 +1,103 @@
+---
+title: "Quando somar e quando multiplicar probabilidades"
+summary: "A regra da adição para o \"ou\", a da multiplicação para o \"e\", o que significa dois eventos serem independentes e por que bastam 23 pessoas para dois aniversários provavelmente coincidirem."
+date: "2026-12-15"
+status: "publicado"
+tema: "probabilidade"
+ordem: 3
+tags: ["estatística", "probabilidade", "independência"]
+---
+
+A previsão dá 50% de chance de chuva no sábado e 50% no domingo. Logo, é certo que vai chover no fim de semana: 50 mais 50 dá 100.
+
+A conta soa estranha, e fica pior se a previsão for de 60% em cada dia, porque aí daria 120%. Alguma coisa está sendo somada errado. Pra juntar probabilidades existem duas regras, uma pro "ou" e outra pro "e", e as duas têm uma condição que é fácil deixar passar.
+
+## A regra do "ou"
+
+Numa turma de 40 pessoas, 22 acompanham séries, 15 jogam videogame e 7 fazem as duas coisas. Sorteando alguém, qual a chance de a pessoa ver séries **ou** jogar?
+
+Somar 22 + 15 dá 37, mas os 7 que fazem as duas coisas entraram duas vezes: uma na lista das séries, outra na dos jogos. É preciso descontar uma delas: 22 + 15 − 7 = **30 pessoas**, e 30 ÷ 40 = **75%**.
+
+É a **regra da adição**:
+
+> P(A ou B) = P(A) + P(B) − P(A e B)
+
+Quando os eventos são **mutuamente excludentes**, ou seja, não podem acontecer juntos, não há o que descontar, e aí sim basta somar. Num dado, a chance de sair 1 ou 2 é 1/6 + 1/6 = 1/3.
+
+O erro da previsão foi esse: chover no sábado não impede de chover no domingo. Falta descontar a chance de chover nos dois.
+
+### Com três eventos
+
+A ideia continua, só que o desconto passa do ponto. Você soma os três, tira as três interseções de dois em dois e percebe que quem estava nos três grupos foi somado três vezes e tirado três vezes. Sumiu da conta, então precisa voltar:
+
+> P(A ou B ou C) = soma das três − soma dos pares + P(A e B e C)
+
+## A regra do "e"
+
+Jogue uma moeda e um dado. Qual a chance de dar cara **e** seis? A moeda dá cara em metade das vezes, e em um sexto dessa metade o dado dá seis: 1/2 × 1/6 = **1/12**.
+
+É a **regra da multiplicação**, e ela tem uma exigência:
+
+> P(A e B) = P(A) × P(B), se A e B forem independentes
+
+Dois eventos são **independentes** quando saber de um não muda a chance do outro. A moeda não tem como influenciar o dado.
+
+Agora dá pra consertar o fim de semana. **Se** os dois dias fossem independentes:
+
+1. Chover nos dois: 0,5 × 0,5 = 25%.
+2. Chover em pelo menos um: 50% + 50% − 25% = **75%**.
+
+Bem provável, mas longe de certo. Na vida real, o tempo de um dia costuma ter relação com o do dia seguinte, então esse 75% é só uma aproximação.
+
+## Como saber se são independentes
+
+Às vezes o raciocínio basta, como na moeda e no dado. Quando existem dados, dá pra testar: multiplica as probabilidades separadas e compara com a interseção observada.
+
+Na turma de 40 pessoas:
+
+- **Se fossem independentes:** 22/40 × 15/40 ≈ 20,6%
+- **O que aconteceu:** 7/40 = 17,5%
+
+Não bateu, então nessa turma ver séries e jogar **não** são independentes: quem joga vê um pouco menos de séries. Se a turma fosse uma amostra de uma população maior, uma diferença pequena assim poderia ser só acaso, e decidir isso é assunto dos testes de hipótese.
+
+### Independente não é o mesmo que excludente
+
+Os dois termos se confundem muito, e são quase opostos. Se dois eventos são mutuamente excludentes, saber que um aconteceu garante que o outro **não** aconteceu. Isso é o máximo de influência possível, o contrário de independência.
+
+| | Mutuamente excludentes | Independentes |
+| --- | --- | --- |
+| Podem ocorrer juntos? | Não | Sim |
+| P(A e B) | 0 | P(A) × P(B) |
+| Exemplo | Sair 1 e sair 2 no mesmo dado | Sair cara na moeda e 6 no dado |
+
+## "Pelo menos um": calcule o contrário
+
+Qual a chance de sair pelo menos um seis em quatro lançamentos de um dado? Pode sair um, dois, três ou quatro, em várias ordens. O contrário é um caso só: nenhum seis.
+
+1. Não sair seis em um lançamento: 5/6.
+2. Não sair em nenhum dos quatro: (5/6)⁴ ≈ 48,2%.
+3. Sair pelo menos um: 100% − 48,2% = **51,8%**.
+
+Sempre que aparecer "pelo menos um", vale tentar por esse caminho.
+
+Ele também desmonta uma intuição comum. Um prêmio com 1% de chance, tentado 100 vezes, não é garantido: 1 − 0,99¹⁰⁰ dá uns **63%**. De cada três pessoas que tentam cem vezes, mais de uma sai sem nada.
+
+> **Curiosidade:** em um grupo de 23 pessoas, a chance de pelo menos duas fazerem aniversário no mesmo dia passa de 50%. Parece pouca gente, mas o que conta são os **pares**, e 23 pessoas formam 253. A conta também é pelo contrário: a segunda pessoa precisa de um dia diferente da primeira (364/365), a terceira, dos dois anteriores (363/365), e assim por diante. Multiplicando até a 23ª, a chance de ninguém coincidir cai pra 49,3%.
+
+## Onde isso aparece em sistemas
+
+Uma página depende de cinco serviços, e cada um fica no ar 99% do tempo. Se as falhas forem independentes, os cinco estão funcionando juntos em 0,99⁵ ≈ **95,1%** do tempo. Cada dependência obrigatória puxa o total pra baixo.
+
+A redundância usa a mesma regra a favor. Se um disco tem 5% de chance de falhar no ano, a de dois falharem seria 0,05 × 0,05 = **0,25%**. Só que essa conta supõe independência. Dois discos no mesmo gabinete dividem a mesma fonte, o mesmo calor e o mesmo raio. Um problema só derruba os dois, e a chance real é bem maior que 0,25%. É por isso que um backup de verdade fica em outro lugar.
+
+## A moeda não tem memória
+
+Deu cara cinco vezes seguidas. Agora a coroa está "devendo"? Não. Os lançamentos são independentes, e a chance continua 50%. Achar que o acaso compensa é a **falácia do apostador**.
+
+A confusão vem de misturar duas perguntas. Seis caras seguidas, antes de começar, é raro: 1 em 64. Mas quem já viu cinco não está nessa situação. A parte rara já aconteceu, e só falta um lançamento comum.
+
+> **Experimente:** em Python, sorteie 23 números de 1 a 365 com `random.randint`, veja se algum se repetiu e faça isso dez mil vezes num laço. A proporção de repetições deve ficar perto de 50,7%. Depois troque 23 por 50 e veja o que acontece.
+
+## O que fica
+
+"Ou" soma, e desconta o que foi contado duas vezes. "E" multiplica, desde que um evento não influencie o outro. "Pelo menos um" se resolve pelo contrário. As contas são curtas; o trabalho está em conferir a condição antes. Supor independência onde ela não existe é o jeito mais comum de chegar, com toda a matemática certa, num número errado.

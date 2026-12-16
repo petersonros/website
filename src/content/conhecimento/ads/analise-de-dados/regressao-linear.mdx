@@ -1,0 +1,127 @@
+---
+title: "Regressão linear: a reta que erra menos"
+summary: "Com cinco apartamentos dá para calcular à mão a reta de mínimos quadrados, entender de onde vêm a inclinação e o intercepto e por que os erros são elevados ao quadrado."
+date: "2026-12-15"
+status: "publicado"
+tema: "modelo-basico-de-regressao-linear"
+ordem: 2
+tags: ["estatística", "análise de dados", "regressão linear", "mínimos quadrados"]
+---
+
+Você procura apartamento pra alugar num bairro e anota cinco anúncios:
+
+| Área (m²) | Aluguel (R$) |
+| --- | --- |
+| 30 | 1.100 |
+| 40 | 1.300 |
+| 50 | 1.700 |
+| 60 | 1.800 |
+| 70 | 2.100 |
+
+Aparece um sexto, de 55 m², por R$ 1.950. Está caro?
+
+Nenhum dos cinco tem 55 m². Mesmo assim, dá pra ter uma noção, porque os preços seguem uma tendência: cada metro a mais custa um tanto. Transformar essa noção em número é o trabalho da **regressão linear**.
+
+## O modelo
+
+A ideia é que o aluguel seja mais ou menos uma reta em função da área:
+
+> y = β₀ + β₁x + u
+
+- **y**, o aluguel, é a variável **dependente**, a que se quer explicar.
+- **x**, a área, é a variável **explicativa**.
+- **β₀**, o **intercepto**, é onde a reta começa, o valor de y quando x é zero.
+- **β₁**, a **inclinação**, é quanto y muda quando x aumenta em uma unidade.
+- **u**, o **erro**, é tudo que também influencia o aluguel e não está no modelo: andar, vaga, reforma, pressa do dono.
+
+O erro não é um defeito do modelo. É a admissão de que área não explica tudo, e sem ele a reta teria que passar por todos os pontos.
+
+Os betas verdadeiros são do mercado inteiro e ninguém os conhece. Com cinco anúncios, o que se faz é **estimar**.
+
+## Qual reta?
+
+Dá pra traçar infinitas retas perto de cinco pontos. Pra escolher, é preciso um critério. Pra cada apartamento, a reta prevê um valor, e a diferença entre o real e o previsto é o **resíduo**.
+
+Compare dois palpites: R$ 600 mais R$ 20 por metro, e R$ 350 mais R$ 25 por metro.
+
+| Área | Real | Palpite 1 | Resíduo | Palpite 2 | Resíduo |
+| --- | --- | --- | --- | --- | --- |
+| 30 | 1.100 | 1.200 | −100 | 1.100 | 0 |
+| 40 | 1.300 | 1.400 | −100 | 1.350 | −50 |
+| 50 | 1.700 | 1.600 | 100 | 1.600 | 100 |
+| 60 | 1.800 | 1.800 | 0 | 1.850 | −50 |
+| 70 | 2.100 | 2.000 | 100 | 2.100 | 0 |
+
+Somar os resíduos não serve de critério: os dois palpites dão zero, porque o que sobra de um lado falta do outro. Elevando cada um ao **quadrado** antes de somar, aparece a diferença: 40.000 no primeiro e 15.000 no segundo.
+
+O método dos **mínimos quadrados ordinários**, ou MQO, escolhe a reta com a **menor soma dos quadrados dos resíduos** entre todas as possíveis. Neste caso, é exatamente o palpite 2.
+
+### Por que ao quadrado?
+
+O quadrado elimina o sinal e castiga mais os erros grandes: errar por 100 pesa quatro vezes mais que errar por 50. Também faz a conta ter solução exata, com uma reta só. Somar os valores sem o sinal seria outra opção legítima, menos sensível a pontos extremos e mais trabalhosa de resolver.
+
+## Calculando à mão
+
+A solução cabe em duas linhas:
+
+> inclinação = covariância de x e y ÷ variância de x
+
+> intercepto = média de y − inclinação × média de x
+
+A **covariância** mede se as duas variáveis se afastam das médias juntas. A média das áreas é 50, e a dos aluguéis, 1.600:
+
+| Desvio de x | Desvio de y | Produto | Desvio de x ao quadrado |
+| --- | --- | --- | --- |
+| −20 | −500 | 10.000 | 400 |
+| −10 | −300 | 3.000 | 100 |
+| 0 | 100 | 0 | 0 |
+| 10 | 200 | 2.000 | 100 |
+| 20 | 500 | 10.000 | 400 |
+| | **Soma** | **25.000** | **1.000** |
+
+Covariância e variância dividiriam essas somas pelo mesmo n − 1, que se cancela. Sobra:
+
+1. Inclinação: 25.000 ÷ 1.000 = **25**
+2. Intercepto: 1.600 − 25 × 50 = **350**
+
+> aluguel = 350 + 25 × área
+
+A conta também mostra uma exigência do método: se todos os apartamentos tivessem a mesma área, a variância de x seria zero, e não haveria divisão possível. Faz sentido. Sem variação na área, os dados não têm como dizer o que a área faz.
+
+## Lendo o resultado
+
+**A inclinação:** cada metro quadrado a mais está associado a R$ 25 a mais no aluguel, em média. O verbo é "está associado", e não "causa". Derrubar uma parede pra ganhar dez metros não garante R$ 250 a mais.
+
+**O intercepto:** um apartamento de 0 m² custaria R$ 350. Não existe, claro. Muitas vezes o intercepto é só o ponto que deixa a reta na altura certa, e não precisa de interpretação.
+
+**A previsão:** pra 55 m², 350 + 25 × 55 = **R$ 1.725**. O anúncio de R$ 1.950 está R$ 225 acima do que os outros sugerem. Pode ser caro, ou pode ter uma varanda que a reta não viu.
+
+## O que é sempre verdade na reta
+
+Três propriedades valem pra qualquer reta de mínimos quadrados com intercepto, por construção:
+
+- os resíduos **somam zero**;
+- a reta passa pelo **ponto das médias**, aqui 50 m² e R$ 1.600;
+- os resíduos **não têm correlação com x**. O que dava pra explicar com uma reta em x já foi explicado.
+
+Cuidado com a última. Ela fala dos **resíduos**, que a conta força a serem assim, e não do **erro** u do modelo, que ninguém observa. Se apartamentos maiores também costumam ser mais novos, parte do efeito da idade entra nos R$ 25. Os resíduos vão parecer perfeitos, e a inclinação não será só o efeito da área.
+
+Pra ela ter leitura de causa, é preciso supor que, em média, os outros fatores não mudam conforme x muda. É uma hipótese sobre o mundo, e nenhuma conta com esses dados prova que ela é verdadeira.
+
+## Mais de uma variável
+
+Nada impede de incluir andar, vaga e distância do metrô:
+
+> aluguel = β₀ + β₁ × área + β₂ × vagas + β₃ × distância + u
+
+É a **regressão múltipla**. O critério é o mesmo, e cada coeficiente passa a dizer o efeito da sua variável **mantendo as outras iguais**. É assim que se compara um apartamento de 50 com um de 60 metros, os dois com uma vaga e à mesma distância do metrô.
+
+Esse mesmo modelo é a porta de entrada do **aprendizado de máquina**. Lá as variáveis viram *features*, os coeficientes viram pesos, e o ajuste costuma ser feito aos poucos, por tentativa e correção. A medida de erro quase sempre é esta: a média dos quadrados.
+
+> **Curiosidade:** o nome "regressão" não tem nada a ver com retas. No século 19, Francis Galton comparou a altura de pais e filhos e viu que filhos de pais muito altos eram altos, mas em geral menos que os pais. Ele chamou isso de regressão à mediocridade, no sentido de "volta ao comum". A técnica herdou o nome. Já os mínimos quadrados são mais antigos: Legendre publicou o método em 1805, e Gauss respondeu que já o usava havia dez anos. A briga foi longa.
+
+> **Experimente:** digite as áreas em A1:A5 e os aluguéis em B1:B5. No Excel, `=INCLINAÇÃO(B1:B5;A1:A5)` dá 25, e `=INTERCEPÇÃO(B1:B5;A1:A5)` dá 350. O y vem primeiro. Num gráfico de dispersão, clique com o botão direito num ponto e escolha **Adicionar Linha de Tendência** pra ver a reta. Depois troque pelos anúncios do seu bairro.
+
+## O que fica
+
+A regressão linear procura a reta que deixa a menor soma de erros ao quadrado. A inclinação sai da covariância dividida pela variância, e o intercepto encaixa a reta no ponto das médias. Com isso dá pra resumir uma tendência e prever valores que não estavam na lista. O que a reta não faz é explicar o motivo, e isso continua dependendo do que ficou dentro do erro.

@@ -1,0 +1,99 @@
+---
+title: "Distribuição normal: a curva do sino e o escore z"
+summary: "O que a média e o desvio-padrão fazem com a curva, a regra 68-95-99,7 e como o escore z permite comparar notas de provas diferentes ou descobrir a que horas sair de casa."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-continuas-unidimensionais"
+ordem: 3
+tags: ["estatística", "probabilidade", "distribuição normal", "escore z"]
+---
+
+Duas amigas fizeram provas diferentes. Uma tirou 650 num exame em que a média foi 500. A outra tirou 26 num exame em que a média foi 20. Quem foi melhor?
+
+A primeira ficou 150 pontos acima, e a segunda, 6, mas as escalas não têm nada a ver uma com a outra. Em porcentagem da média, as duas ficaram 30% acima, e isso também não resolve. Falta saber o quanto as notas **se espalham** em cada prova. Se quase todo mundo fica a menos de 5 pontos da média, 6 acima é muito.
+
+Com o desvio-padrão e uma curva famosa, dá pra responder com um número.
+
+## A curva
+
+Alturas de adultos, erros de medição, o peso de pacotes cheios por uma máquina. Muita coisa que resulta de **várias influências pequenas somadas** forma um desenho parecido: a maioria perto do meio, cada vez menos gente conforme se afasta, igual dos dois lados. É a **distribuição normal**, ou gaussiana, a curva em forma de sino.
+
+Ela fica inteiramente definida por dois números:
+
+- **μ (mi), a média:** diz onde fica o centro. Mudar a média desliza a curva, sem deformar.
+- **σ (sigma), o desvio-padrão:** diz a largura. Desvio pequeno dá um sino alto e fino; desvio grande, um baixo e largo. A área é sempre 1, então o que se perde em altura se ganha em largura.
+
+A notação é N(μ, σ²), com a **variância** no segundo lugar, e não o desvio. N(100, 400) tem desvio-padrão 20. Trocar um pelo outro é um erro frequente, e cada programa tem a sua convenção: o Excel pede o desvio.
+
+Média, mediana e moda caem no mesmo ponto, o topo. E o desvio-padrão pode ser visto no desenho: fica exatamente onde a curva para de cair cada vez mais rápido e começa a se achatar.
+
+## A regra 68-95-99,7
+
+Não importa a média nem o desvio, a proporção é sempre a mesma:
+
+| Distância da média | Quanto cabe dentro | Quanto fica fora |
+| --- | --- | --- |
+| 1 desvio | 68,3% | 1 em cada 3 |
+| 2 desvios | 95,4% | 1 em cada 22 |
+| 3 desvios | 99,7% | 1 em cada 370 |
+
+Seu trajeto até o trabalho leva em média 40 minutos, com desvio de 6, e segue mais ou menos uma normal. Sem calculadora: em dois de cada três dias, leva entre 34 e 46 minutos. Em 95%, entre 28 e 52. Passar de 58 é caso de acidente na pista.
+
+Como a curva é simétrica, dá pra dividir. Se 4,6% dos dias ficam fora dos dois desvios, metade é de cada lado: em uns 2,3% deles, o trajeto passa de 52 minutos.
+
+## O escore z
+
+E pra 50 minutos, que não cai num número redondo de desvios? Mede-se a distância em desvios-padrão:
+
+> z = (valor − média) ÷ desvio-padrão
+
+No trajeto, (50 − 40) ÷ 6 ≈ **1,67**. Um z positivo está acima da média; um negativo, abaixo.
+
+Essa operação, a **padronização**, transforma qualquer normal numa só, a **normal padrão**, de média 0 e desvio 1. Isso foi uma necessidade: a área embaixo do sino **não tem fórmula** fechada, e alguém precisa calcular por aproximação. Com a padronização, bastou fazer isso uma vez, numa tabela só, que aparece no fim de todo livro de estatística.
+
+### Quem foi melhor na prova
+
+| | Nota | Média | Desvio | z | Superou |
+| --- | --- | --- | --- | --- | --- |
+| Prova 1 | 650 | 500 | 100 | 1,5 | 93,3% |
+| Prova 2 | 26 | 20 | 5 | 1,2 | 88,5% |
+
+A primeira, com folga pequena. O z compara coisas em unidades diferentes porque conta desvios, e não pontos.
+
+## Três perguntas, um método
+
+A tabela e os programas dão a área **à esquerda** de z, a chance de ficar abaixo. O resto se monta a partir dela. No trajeto de 40 ± 6 minutos:
+
+**Qual a chance de levar até 50 minutos?** z = 1,67, e a área à esquerda é **95,2%**.
+
+**Qual a chance de passar de 50?** O que sobra: 100% − 95,2% = **4,8%**.
+
+**Qual a chance de ficar entre 34 e 52?** São z = −1 e z = 2. Área até 2 menos área até −1: 97,7% − 15,9% = **81,9%**, fazendo a conta sem arredondar antes.
+
+Um esboço ajuda muito. Desenhe o sino, pinte a parte pedida e confira se o resultado combina. Se a área pintada é menos da metade e a conta deu 95%, faltou subtrair de 1.
+
+### O caminho de volta
+
+Você quer chegar no horário em 99 de cada 100 dias. Quanto tempo reservar? Agora a probabilidade é conhecida e falta o valor. O z que deixa 99% à esquerda é 2,33, e a fórmula se inverte:
+
+> valor = média + z × desvio = 40 + 2,33 × 6 ≈ 54 minutos
+
+Pra 95%, bastam 50. Os últimos 4% custam 4 minutos a mais todo santo dia.
+
+## Nem tudo é normal
+
+A curva é tão conhecida que dá vontade de usar em tudo. Três sinais de que não serve:
+
+- **O valor não pode ser negativo e o desvio é grande.** Uma renda média de R$ 3.000 com desvio de R$ 3.000 daria, pela normal, 16% das pessoas com renda negativa.
+- **Média e mediana são bem diferentes.** Isso indica cauda de um lado só, como em salários, preços de imóveis e tempos de espera.
+- **Extremos aparecem demais.** Na normal, passar de 5 desvios é coisa de 1 em quase 2 milhões. Em mercados financeiros isso acontece de tempos em tempos, e modelos que ignoraram esse detalhe já quebraram gente grande.
+
+Antes de usar, faça um histograma. Se ele não parece um sino, a regra 68-95-99,7 não vale.
+
+> **Curiosidade:** "normal" aqui não quer dizer que as outras são anormais. O nome pegou no século 19, quando se achava que quase tudo na natureza seguia essa forma. Já "gaussiana" homenageia Carl Friedrich Gauss, que a usou pra tratar erros em observações astronômicas. A curva era tão associada a ele que apareceu, com fórmula e tudo, na nota de 10 marcos alemães, ao lado do retrato.
+
+> **Experimente:** no Excel, `=DIST.NORM.N(50;40;6;VERDADEIRO)` dá a chance de o trajeto levar até 50 minutos, já sem precisar padronizar. O caminho de volta é `=INV.NORM.N(0,99;40;6)`. Cronometre o seu trajeto por umas semanas, calcule `MÉDIA` e `DESVPAD.A` e descubra a que horas sair pra chegar no horário em 95% dos dias.
+
+## O que fica
+
+Duas informações, média e desvio-padrão, definem a curva inteira. O z traduz qualquer valor em "quantos desvios longe da média", e com isso provas diferentes ficam comparáveis e uma tabela só resolve todos os casos. A regra 68-95-99,7 dá conta das estimativas de cabeça. O trabalho que sobra é verificar se os dados têm mesmo a forma do sino.

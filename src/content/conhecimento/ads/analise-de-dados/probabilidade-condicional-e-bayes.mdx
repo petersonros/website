@@ -1,0 +1,105 @@
+---
+title: "Teorema de Bayes: o que muda quando chega uma informação nova"
+summary: "Por que a maioria dos alertas de fraude pode ser alarme falso mesmo com um sistema bom. Probabilidade condicional, probabilidade total e o teorema de Bayes, contando casos em vez de decorar fórmulas."
+date: "2026-12-15"
+status: "publicado"
+tema: "probabilidade"
+ordem: 4
+tags: ["estatística", "probabilidade", "teorema de bayes"]
+---
+
+O banco bloqueia uma compra no seu cartão por suspeita de fraude. O sistema é bom: reconhece 95% das fraudes e só se engana em 2% das compras honestas. Qual a chance de aquela compra ser mesmo uma fraude?
+
+Quase todo mundo responde algo perto de 95%. Se uma em cada mil compras for fraude, a resposta certa é **menos de 5%**. O sistema não está com defeito, e a conta não tem truque. O que falta é uma informação que a pergunta deixa de lado, e é nela que o teorema de Bayes presta atenção.
+
+## Probabilidade condicional
+
+Uma loja virtual anotou 100 entregas, separando os dias de chuva:
+
+| | Atrasou | No prazo | Total |
+| --- | --- | --- | --- |
+| **Com chuva** | 18 | 12 | 30 |
+| **Sem chuva** | 14 | 56 | 70 |
+| **Total** | 32 | 68 | 100 |
+
+A chance de uma entrega qualquer atrasar é 32 ÷ 100 = **32%**. Mas e se você já sabe que está chovendo? As 70 entregas sem chuva deixam de interessar. Sobram 30, e 18 delas atrasaram: 18 ÷ 30 = **60%**.
+
+Essa é a **probabilidade condicional**, escrita `P(atraso | chuva)`. A barra se lê "dado que". Saber de alguma coisa **encolhe o universo** de casos possíveis, e a conta é refeita só com o que sobrou:
+
+> P(A dado B) = P(A e B) ÷ P(B)
+
+Se a informação não mudasse nada, e a chance continuasse em 32%, os eventos seriam **independentes**. Aqui ela quase dobrou: chuva e atraso têm relação.
+
+### A ordem muda a pergunta
+
+- `P(atraso | chuva)`: está chovendo, qual a chance de atrasar? 18 ÷ 30 = **60%**.
+- `P(chuva | atraso)`: atrasou, qual a chance de ter chovido? 18 ÷ 32 = **56,25%**.
+
+O 18 é o mesmo. O que muda é o total pelo qual ele é dividido. Neste exemplo os dois resultados ficaram próximos, mas podem ser absurdamente diferentes. Quase todo jogador profissional de basquete é alto, e quase nenhuma pessoa alta é jogadora profissional de basquete.
+
+Trocar uma pela outra é um dos erros mais comuns em estatística, e foi o que aconteceu no começo: 95% é a chance de **alerta dado que é fraude**. A pergunta era a chance de **fraude dado o alerta**.
+
+## Regra do produto
+
+Passando a divisão pro outro lado, a mesma fórmula calcula a chance de duas coisas acontecerem quando uma afeta a outra:
+
+> P(A e B) = P(B) × P(A dado B)
+
+Uma caixa tem 12 bombons, 4 com recheio de avelã, e por fora são todos iguais. Você come dois. Qual a chance de os dois serem de avelã?
+
+O primeiro tem 4 chances em 12. Se deu certo, sobraram 11 bombons e só 3 de avelã. Então 4/12 × 3/11 = 1/11, uns **9%**. Se cada bombom voltasse pra caixa antes do próximo sorteio, seria 4/12 nas duas vezes. **Sem reposição**, a primeira retirada muda a segunda.
+
+## Probabilidade total
+
+Às vezes a chance de um evento só é conhecida em pedaços. Suponha que a loja soubesse apenas isto:
+
+- chove em 30% das entregas, e aí 60% atrasam;
+- não chove em 70%, e aí 20% atrasam.
+
+"Com chuva" e "sem chuva" dividem todos os casos, sem sobra e sem sobreposição. Então dá pra calcular o atraso em cada parte e somar:
+
+> 0,30 × 0,60 + 0,70 × 0,20 = 0,18 + 0,14 = 0,32
+
+Deu os mesmos 32% da tabela. É o **teorema da probabilidade total**: uma média das partes em que cada uma pesa conforme a frequência com que acontece. Funciona com duas partes ou com vinte, desde que elas cubram tudo e não se misturem.
+
+## Teorema de Bayes
+
+Com as peças na mão, o **teorema de Bayes** vira a condicional do avesso. Ele parte de `P(B | A)`, que geralmente se conhece, e chega em `P(A | B)`, que geralmente é o que se quer saber:
+
+> P(A dado B) = P(A) × P(B dado A) ÷ P(B)
+
+Em cima fica um dos caminhos que levam a B; embaixo, todos os caminhos somados, que vêm da probabilidade total. No caso da loja, a chance de ter chovido, sabendo que atrasou, é 0,18 ÷ 0,32 = 56,25%. O mesmo valor de antes, agora sem precisar da tabela.
+
+### O alerta de fraude
+
+Em vez de aplicar a fórmula direto, imagine 100.000 compras:
+
+| | Alerta | Sem alerta | Total |
+| --- | --- | --- | --- |
+| **Fraude** | 95 | 5 | 100 |
+| **Honesta** | 1.998 | 97.902 | 99.900 |
+| **Total** | 2.093 | 97.907 | 100.000 |
+
+São 2.093 alertas, e só 95 são fraudes: 95 ÷ 2.093 ≈ **4,5%**.
+
+O sistema erra pouco, mas erra em cima de um grupo enorme. Dois por cento de 99.900 é muito mais compra do que 95% de cem. A informação esquecida era essa, a **taxa base**: o quanto a fraude é rara antes de qualquer alerta.
+
+Isso não torna o sistema inútil. A suspeita saiu de 0,1% pra 4,5%, ficou 45 vezes maior, e já justifica mandar uma mensagem perguntando "foi você?". Só não justifica ter certeza.
+
+O mesmo raciocínio vale pra exames de triagem de doenças raras. Um resultado positivo costuma ser motivo pra fazer um segundo exame, e não um diagnóstico.
+
+### Atualizar, e atualizar de novo
+
+A probabilidade antes da informação se chama **a priori**; a de depois, **a posteriori**. O resultado de uma rodada pode ser o ponto de partida da próxima.
+
+Se um segundo sistema, com a mesma precisão e independente do primeiro, também desconfiar da compra, a conta recomeça de 4,5% e não mais de 0,1%. O resultado sobe pra uns **69%**. Um alerta sozinho não bastava; dois independentes, apontando pro mesmo lado, já mudam a conversa.
+
+É assim que funcionam os filtros de spam clássicos, do tipo **Naive Bayes**. Cada palavra do e-mail empurra um pouco a probabilidade pra cima ou pra baixo. O "ingênuo" do nome é porque o método finge que as palavras são independentes entre si. Não são, e mesmo assim ele funciona surpreendentemente bem.
+
+> **Curiosidade:** Thomas Bayes era um pastor inglês e não chegou a publicar o teorema. O texto foi encontrado entre os papéis dele por um amigo, Richard Price, e saiu em 1763, dois anos depois da morte do autor.
+
+> **Experimente:** refaça a tabela das 100.000 compras numa planilha, com a taxa de fraude numa célula separada. Troque 0,1% por 1% e depois por 10%. O sistema continua exatamente o mesmo, e a chance de o alerta estar certo vai de 4,5% pra uns 32%, e depois pra 84%.
+
+## O que fica
+
+Informação nova encolhe o universo, e a probabilidade condicional é a conta refeita no que sobrou. `P(A | B)` e `P(B | A)` são perguntas diferentes, e Bayes é a ponte entre elas. Quando um número impressionante aparecer, tipo "95% de acerto", pergunte o quanto a coisa procurada é rara. Se a resposta for "muito", imagine cem mil casos e conte.

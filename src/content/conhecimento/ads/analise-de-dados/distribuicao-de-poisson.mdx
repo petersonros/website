@@ -1,0 +1,116 @@
+---
+title: "Distribuição de Poisson: contar o que acontece ao acaso no tempo"
+summary: "De bombas sobre Londres a chamados no suporte, como uma única taxa média permite calcular a chance de cada contagem, e como perceber quando os eventos não são tão aleatórios assim."
+date: "2026-12-15"
+status: "publicado"
+tema: "variaveis-aleatorias-discretas-unidimensionais"
+ordem: 4
+tags: ["estatística", "probabilidade", "distribuição de poisson"]
+---
+
+Durante a Segunda Guerra, bombas voadoras alemãs caíam sobre Londres, e os moradores notaram que alguns bairros eram atingidos várias vezes enquanto outros escapavam. Parecia pontaria. Se fosse, haveria lugares mais seguros do que outros.
+
+O estatístico R. D. Clarke testou a ideia. Dividiu uma área do sul da cidade em 576 quadrados iguais e contou as bombas em cada um. Foram 537 no total, menos de uma por quadrado em média. Depois calculou quantos quadrados teriam 0, 1, 2 ou mais bombas **se elas caíssem totalmente ao acaso**:
+
+| Bombas no quadrado | Esperado pelo acaso | Observado |
+| --- | --- | --- |
+| 0 | 226,7 | 229 |
+| 1 | 211,4 | 211 |
+| 2 | 98,5 | 93 |
+| 3 | 30,6 | 35 |
+| 4 | 7,1 | 7 |
+| 5 ou mais | 1,6 | 1 |
+
+As colunas são quase iguais. Não havia pontaria em bairros específicos: os agrupamentos eram o que o acaso produz sozinho. A coluna do meio saiu de uma fórmula que só precisou de um número, a média por quadrado. É a **distribuição de Poisson**.
+
+## Contar num intervalo
+
+Na **binomial** existe um número fixo de tentativas, e cada uma dá certo ou não. Mas quantas "tentativas" de chamado o suporte recebe numa hora? A pergunta nem faz sentido. Dá pra contar os chamados que chegaram, não os que deixaram de chegar.
+
+A Poisson é feita pra isso: contar eventos que aparecem ao longo de um intervalo **contínuo**, que pode ser de tempo, distância, área ou volume. Chamados por hora, buracos por quilômetro, erros de digitação por página, bombas por quadrado.
+
+## Só um número importa
+
+Um suporte técnico recebe em média 4 chamados por hora. Essa taxa média é o **λ** (lambda), e com ela a fórmula dá a chance de qualquer contagem k:
+
+> P(X = k) = (λᵏ ÷ k!) × e^(−λ)
+
+O **e** é uma constante, aproximadamente 2,718, e k! é o fatorial de k. Com λ = 4:
+
+| Chamados na hora | Probabilidade | |
+| --- | --- | --- |
+| 0 | 1,8% | `█` |
+| 1 | 7,3% | `████` |
+| 2 | 14,7% | `███████` |
+| 3 | 19,5% | `██████████` |
+| 4 | 19,5% | `██████████` |
+| 5 | 15,6% | `████████` |
+| 6 | 10,4% | `█████` |
+| 7 | 6,0% | `███` |
+| 8 ou mais | 5,1% | `███` |
+
+A média é 4, e mesmo assim só uma em cada cinco horas tem exatamente 4 chamados. Horas com 1 ou com 7 são normais, sem que nada tenha mudado.
+
+É essa a utilidade pra quem dimensiona equipe ou servidor. Se a equipe dá conta de 6 chamados por hora, vai estourar em 11% das horas. Se der conta de 8, em 2%. Planejar pela média, com capacidade pra 4, seria ficar pra trás em mais de um terço delas.
+
+### Mudando o intervalo
+
+A taxa acompanha o tamanho do intervalo. Com 4 chamados por hora, são 1 a cada 15 minutos, 32 num expediente de 8 horas. Antes de aplicar a fórmula, é preciso deixar o λ **no mesmo intervalo da pergunta**.
+
+Qual a chance de passar 15 minutos sem nenhum chamado? Com λ = 1 e k = 0, sobra só e^(−1), uns **37%**. Usar o 4 direto daria 1,8%, que é a resposta pra uma hora inteira de silêncio. Esse é o erro mais comum com a Poisson.
+
+## Média igual à variância
+
+A esperança da Poisson é λ. A variância também é **λ**. No suporte, média de 4 chamados e desvio-padrão de √4 = 2.
+
+Essa coincidência serve de teste. Com uma lista de contagens reais na mão, calcule a média e a variância:
+
+- **Parecidas:** a Poisson é uma boa candidata.
+- **Variância bem maior:** os eventos vêm em bloco, ou a taxa muda ao longo do tempo.
+- **Variância bem menor:** os eventos são mais regulares que o acaso, como um ônibus que cumpre horário.
+
+Em dados reais, o segundo caso é o mais comum.
+
+## As condições
+
+A distribuição supõe que:
+
+1. os eventos são **independentes**: um não puxa nem afasta o outro;
+2. a taxa é **constante** dentro do intervalo;
+3. dois eventos **não** acontecem exatamente no mesmo instante.
+
+No suporte, é fácil ver onde isso quebra. Se o sistema cai, vinte pessoas ligam pelo mesmo motivo, e a independência vai embora. Se segunda de manhã tem o triplo de chamados da sexta à tarde, a taxa não é constante, e o certo é usar um λ pra cada período.
+
+Costuma-se dizer que a Poisson é a distribuição dos **eventos raros**. O nome confunde, porque 4 por hora não é raro. Raro é cada oportunidade individual: entre milhares de usuários, a chance de um deles ligar naquele minuto específico é minúscula. Muitas oportunidades, cada uma com chance pequena.
+
+## A prima da binomial
+
+Essa ideia de muitas tentativas com chance pequena liga as duas distribuições. Um site recebe 1.000 acessos, e cada um tem 0,2% de chance de dar erro. É uma binomial, com média de 1.000 × 0,002 = 2. Agora compare com uma Poisson de λ = 2:
+
+| Erros | Binomial | Poisson |
+| --- | --- | --- |
+| 0 | 13,51% | 13,53% |
+| 1 | 27,07% | 27,07% |
+| 2 | 27,09% | 27,07% |
+| 3 | 18,06% | 18,04% |
+| 4 | 9,02% | 9,02% |
+
+Na prática, é a mesma coisa. Quando **n é grande e p é pequeno**, a Poisson com λ = n × p substitui a binomial. Antes dos computadores isso era uma salvação, porque ninguém queria calcular o fatorial de mil à mão. Hoje a vantagem é outra: nem sempre se conhece o n e o p, mas a média quase sempre dá pra medir.
+
+> **Curiosidade:** um dos primeiros usos famosos da fórmula foi em 1898, quando Ladislaus Bortkiewicz analisou vinte anos de registros do exército prussiano sobre soldados mortos por coices de cavalo. Um evento raro, em muitos soldados, e as contagens seguiram a distribuição de Poisson quase perfeitamente.
+
+> **Experimente:** no Excel, `=DIST.POISSON(6;4;VERDADEIRO)` dá a chance de até 6 chamados numa hora, e `=1-DIST.POISSON(6;4;VERDADEIRO)`, a de passar disso. Troque o 4 pela média de algo que você consiga contar, como mensagens por hora num grupo, e compare com a realidade. Conversa costuma vir em rajada, então é um bom lugar pra ver a Poisson falhar.
+
+## Escolhendo a distribuição
+
+| O que se conta | Distribuição | Média |
+| --- | --- | --- |
+| Sucesso ou fracasso numa tentativa | Bernoulli | p |
+| Sucessos em n tentativas independentes | Binomial | n × p |
+| Tentativas até o primeiro sucesso | Geométrica | 1 ÷ p |
+| Sucessos numa amostra sem reposição | Hipergeométrica | n × K ÷ N |
+| Eventos num intervalo contínuo | Poisson | λ |
+
+## O que fica
+
+Com uma média só, a Poisson dá a chance de cada contagem num intervalo, desde que os eventos sejam independentes e a taxa não mude. O cuidado principal é ajustar o λ ao intervalo da pergunta. E ela serve também como régua: mostra quanta irregularidade o acaso produz sozinho. Antes de procurar um culpado pra um dia cheio de problemas, vale conferir se ele não cabe na distribuição.

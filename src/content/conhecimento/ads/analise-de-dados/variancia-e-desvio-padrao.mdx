@@ -1,0 +1,108 @@
+---
+title: "Desvio-padrão: o que a média não conta"
+summary: "Por que duas médias iguais podem esconder realidades opostas, de onde vêm a variância e o desvio-padrão, por que a amostra divide por n − 1 e como comparar dispersões com o coeficiente de variação."
+date: "2026-12-15"
+status: "publicado"
+tema: "analise-de-dados-quantitativos"
+ordem: 4
+tags: ["estatística", "análise de dados", "desvio-padrão", "variância"]
+---
+
+Dois ônibus fazem o caminho até o seu trabalho, e os dois levam em média 30 minutos. Estes foram os tempos de cinco viagens de cada um:
+
+- **Linha A:** 28, 29, 30, 31, 32
+- **Linha B:** 10, 20, 30, 40, 50
+
+Com a linha A, dá pra sair de casa com hora marcada. Com a B, ou você chega vinte minutos antes, ou chega atrasado. A média é a mesma, a mediana também, e a experiência é completamente diferente. Falta um número que diga o quanto os valores se **espalham**. É pra isso que existem as **medidas de dispersão**.
+
+## A primeira tentativa dá zero
+
+A ideia natural é medir o quanto cada valor se afasta da média e somar. Na linha B, os desvios são:
+
+> −20, −10, 0, 10, 20
+
+A soma dá zero. Não é azar: dá zero **sempre**, com quaisquer dados. A média é o ponto de equilíbrio, então o que sobra de um lado é exatamente o que falta do outro.
+
+Pra dispersão não se cancelar, é preciso se livrar do sinal. A solução clássica é elevar cada desvio ao quadrado, porque o quadrado nunca é negativo.
+
+## Variância
+
+Com os quadrados, a linha B fica assim:
+
+| Tempo | Desvio | Desvio² |
+| --- | --- | --- |
+| 10 | −20 | 400 |
+| 20 | −10 | 100 |
+| 30 | 0 | 0 |
+| 40 | 10 | 100 |
+| 50 | 20 | 400 |
+| **Soma** | **0** | **1.000** |
+
+A **variância** é a média desses quadrados. Aqui aparece um detalhe que confunde muita gente: dividir por quanto?
+
+- **População** (você tem todos os dados que interessam): divide por **n**.
+- **Amostra** (você tem só uma parte): divide por **n − 1**.
+
+Cinco viagens são uma amostra de todas as que a linha faz, então a conta é 1.000 ÷ 4 = **250**. Na linha A, a soma dos quadrados é 10, e a variância, 10 ÷ 4 = **2,5**.
+
+### De onde sai esse n − 1
+
+A média usada na conta foi calculada com a própria amostra, e por isso fica no lugar mais confortável possível em relação àqueles cinco valores. A média verdadeira, de todas as viagens, quase sempre está um pouco ao lado. O resultado é que os desvios medidos a partir da média da amostra saem **pequenos demais**, e dividir por um número menor compensa essa diferença.
+
+Outro jeito de ver: como os desvios somam zero, conhecendo quatro deles o quinto já está decidido. Só quatro são livres. O nome técnico disso é **graus de liberdade**.
+
+Com cinco dados, a escolha pesa. Com cinco mil, quase não muda nada.
+
+## Desvio-padrão
+
+A variância tem um defeito: a unidade. Se os tempos estão em minutos, ela está em **minutos ao quadrado**, e ninguém sabe o que é isso. A correção é tirar a raiz quadrada, e o resultado é o **desvio-padrão**:
+
+- **Linha A:** √2,5 ≈ **1,6 minuto**
+- **Linha B:** √250 ≈ **15,8 minutos**
+
+Agora dá pra ler. Na linha A, as viagens costumam ficar a um ou dois minutos da média. Na B, a uns dezesseis. É a diferença entre as duas linhas, resumida num número e na unidade certa.
+
+Um desvio-padrão igual a zero significa que todos os valores são idênticos. E ele herda uma característica da média: como os desvios são elevados ao quadrado, um valor extremo pesa muito.
+
+### Como interpretar
+
+Em muitos conjuntos de dados, a maior parte dos valores fica a até um desvio-padrão da média. Nas 30 entregas de uma pizzaria, com média de 34,6 minutos e desvio-padrão de 9,7, essa faixa vai de uns 25 a uns 44 minutos, e 21 das 30 entregas, ou 70%, estão nela.
+
+Quando o histograma tem a forma de sino da **distribuição normal**, dá pra ser mais preciso: cerca de 68% dos dados ficam a até um desvio da média, 95% a até dois e 99,7% a até três. Fora dessa forma, essas porcentagens são só uma referência.
+
+## Quando só existe a tabela
+
+Com dados agrupados em classes, o raciocínio não muda. O ponto médio representa cada classe, e o quadrado do desvio é multiplicado pela frequência antes de somar. Na tabela das entregas, o desvio-padrão estimado dá 9,5, contra os 9,7 calculados com os dados originais.
+
+## Coeficiente de variação
+
+Um desvio-padrão de 6 minutos é muito ou pouco? Depende. Numa viagem de oito horas, não é nada. Num café que leva cinco minutos, é enorme.
+
+O **coeficiente de variação** (CV) resolve isso mostrando a dispersão como porcentagem da média:
+
+> CV = (desvio-padrão ÷ média) × 100
+
+Compare dois serviços de entrega:
+
+| Serviço | Média | Desvio-padrão | CV |
+| --- | --- | --- | --- |
+| Pizza | 30 min | 6 min | 20% |
+| Farmácia | 10 min | 4 min | 40% |
+
+Olhando só o desvio-padrão, a farmácia parece mais regular: 4 contra 6. Em proporção, é o dobro de irregular.
+
+Uma régua comum pra interpretar:
+
+- **até 15%:** baixa dispersão, a média representa bem os dados;
+- **de 15% a 30%:** dispersão moderada;
+- **acima de 30%:** alta dispersão, cuidado ao resumir tudo pela média.
+
+São limites de costume, e cada área tem os seus. Numa balança de laboratório, 5% já seria péssimo.
+
+Como o CV não tem unidade, ele permite comparar coisas diferentes, como a variação das alturas com a dos pesos de uma turma. Só não serve quando a média é zero ou perto disso, nem pra escalas em que o zero é arbitrário, como a temperatura em Celsius.
+
+> **Experimente:** o Excel tem duas funções, `DESVPAD.A` (amostra, divide por n − 1) e `DESVPAD.P` (população, divide por n). Com os tempos da linha B, a primeira dá 15,81 e a segunda, 14,14. A mesma armadilha existe em Python: por padrão, o `std` do NumPy divide por n, e o do pandas, por n − 1. Se dois programas discordarem no desvio-padrão, comece por aí.
+
+## O que fica
+
+A média diz onde os dados estão; a dispersão diz o quanto dá pra confiar nela. A variância eleva os desvios ao quadrado pra que não se cancelem, o desvio-padrão tira a raiz pra voltar à unidade original, e o coeficiente de variação coloca tudo em porcentagem pra permitir a comparação. Média sem desvio-padrão é metade da informação.

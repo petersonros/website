@@ -1,0 +1,114 @@
+---
+title: "Da lista bagunçada à tabela: o primeiro contato com os dados"
+summary: "Tipos de variáveis, população e amostra, como montar uma distribuição de frequência passo a passo e qual gráfico usar em cada situação."
+date: "2026-12-15"
+status: "publicado"
+tema: "analise-de-dados-quantitativos"
+ordem: 1
+tags: ["estatística", "análise de dados", "gráficos"]
+---
+
+Uma pizzaria anotou quanto tempo levou cada entrega de uma noite de sábado, em minutos:
+
+```text
+35 28 41 22 33 49 30 35 26 58 32 18 44 29 37
+25 52 31 35 24 39 28 46 34 21 42 27 48 32 38
+```
+
+São só trinta números, e mesmo assim é difícil dizer alguma coisa olhando pra eles. A maioria chega em meia hora? Atraso grande é comum ou é raro? A resposta está toda ali, mas a lista não mostra. Com trinta mil números seria pior.
+
+Arrumar os dados até eles começarem a falar é o trabalho da **análise exploratória de dados**. Ela vem antes de qualquer conta sofisticada: serve pra ver como os valores se distribuem, achar erros de digitação e notar o que foge do padrão.
+
+## Que tipo de dado é esse?
+
+Cada característica que a gente observa é uma **variável**, e o tipo dela decide o que dá pra fazer depois.
+
+| Tipo | O que é | Exemplo na pizzaria |
+| --- | --- | --- |
+| Qualitativa nominal | Categoria sem ordem | Bairro da entrega |
+| Qualitativa ordinal | Categoria com ordem | Avaliação: ruim, boa, ótima |
+| Quantitativa discreta | Número que se conta | Pizzas no pedido |
+| Quantitativa contínua | Número que se mede | Tempo de entrega |
+
+Nem tudo que é escrito com algarismos é quantitativo. CEP e número de telefone são categorias: ninguém calcula a média de dois CEPs. O teste é perguntar se a conta faria sentido.
+
+## População e amostra
+
+**População** é o conjunto completo do que interessa estudar. **Amostra** é a parte dela que foi de fato observada. Se a pergunta é sobre todas as entregas do ano, as trinta de sábado são uma amostra, e uma amostra meio suspeita, porque sábado à noite é o horário mais cheio. Uma amostra que não se parece com a população leva a conclusões erradas, por mais caprichada que seja a conta.
+
+## Primeiro passo: colocar em ordem
+
+A lista do começo são **dados brutos**, na ordem em que apareceram. Ordenada, ela vira um **rol**:
+
+```text
+18 21 22 24 25 26 27 28 28 29 30 31 32 32 33
+34 35 35 35 37 38 39 41 42 44 46 48 49 52 58
+```
+
+Só isso já ajuda. A entrega mais rápida levou 18 minutos, a mais lenta 58, e a diferença entre as duas, 40, é a **amplitude total**.
+
+## Segundo passo: agrupar em classes
+
+A **distribuição de frequência** divide os valores em faixas, as **classes**, e conta quantos caem em cada uma. São três contas.
+
+**1. Quantas classes?** Uma referência comum é a regra de Sturges, em que n é a quantidade de dados:
+
+> k = 1 + 3,3 × log₁₀(n)
+
+Pra n = 30, dá 5,87. Arredondando, **6 classes**. É uma sugestão, não uma lei: classes demais deixam a tabela tão confusa quanto a lista, e classes de menos escondem tudo.
+
+**2. Qual a largura de cada uma?** Amplitude total dividida pelo número de classes: 40 ÷ 6 = 6,67. Arredondando pra cima, **7 minutos**. Pra cima é mais seguro, porque pra baixo o maior valor pode ficar de fora.
+
+**3. Onde começa?** No menor valor, 18. Daí em diante é somar 7.
+
+| Tempo (min) | Frequência | Relativa | Acumulada |
+| --- | --- | --- | --- |
+| 18 a 25 | 4 | 13,3% | 4 |
+| 25 a 32 | 8 | 26,7% | 12 |
+| 32 a 39 | 9 | 30,0% | 21 |
+| 39 a 46 | 4 | 13,3% | 25 |
+| 46 a 53 | 4 | 13,3% | 29 |
+| 53 a 60 | 1 | 3,3% | 30 |
+
+### E o 25, entra em qual?
+
+O 25 aparece no fim de uma classe e no começo da outra, mas só pode ser contado uma vez. A convenção mais usada inclui o limite de baixo e exclui o de cima, o que se escreve `18 |--- 25`. A barrinha vertical marca o lado incluído. Então o 25 vai pra segunda classe.
+
+### O que cada coluna conta
+
+- **Frequência absoluta:** quantos dados caíram na classe.
+- **Frequência relativa:** a fatia que isso representa do total. É ela que permite comparar uma noite de 30 entregas com outra de 80.
+- **Frequência acumulada:** a soma até ali. A terceira linha diz que 21 das 30 entregas, ou 70%, levaram menos de 39 minutos.
+
+A tabela também tem um custo. Depois de agrupar, a gente sabe que quatro entregas ficaram entre 39 e 46 minutos, mas não sabe mais quais eram os valores exatos. Quando for preciso um número só pra representar a classe, usa-se o **ponto médio**: (39 + 46) ÷ 2 = 42,5.
+
+## Terceiro passo: desenhar
+
+O gráfico típico da distribuição de frequência é o **histograma**. Deitado e feito de texto, ele fica assim:
+
+```text
+18 a 25  ████
+25 a 32  ████████
+32 a 39  █████████
+39 a 46  ████
+46 a 53  ████
+53 a 60  █
+```
+
+Agora a noite de sábado aparece: a maior parte das entregas se concentra entre 25 e 39 minutos, e uma cauda se estica pro lado das demoradas. Era isso que a lista escondia.
+
+O histograma parece um gráfico de barras, mas tem uma diferença: as colunas ficam **encostadas**, porque uma faixa começa exatamente onde a outra termina. No gráfico de barras, cada barra é uma categoria separada.
+
+## Qual gráfico usar
+
+- **Barras ou colunas:** comparar categorias, como pedidos por bairro.
+- **Histograma:** ver a forma da distribuição de uma variável numérica.
+- **Linhas:** acompanhar algo ao longo do tempo, como pedidos por mês.
+- **Setores (pizza):** mostrar partes de um todo. Funciona com poucas fatias; com muitas, as barras são mais fáceis de ler.
+- **Boxplot:** resumir a distribuição e destacar valores atípicos.
+
+> **Curiosidade:** em 1973, o estatístico Francis Anscombe montou quatro conjuntos de dados com praticamente as mesmas médias, variâncias e correlação. No papel, são quase idênticos. No gráfico, um é uma nuvem comum de pontos, outro é uma curva, e os outros dois têm um ponto isolado que distorce tudo. Vale procurar por "quarteto de Anscombe": é o melhor argumento pra sempre desenhar os dados antes de confiar nos números.
+
+## O que fica
+
+Antes de calcular, olhe. Descobrir o tipo da variável diz quais contas fazem sentido, ordenar mostra os extremos, e a distribuição de frequência troca uma lista ilegível por poucas linhas. Perde-se o valor exato de cada dado e ganha-se a forma do conjunto, que o histograma mostra num relance.

@@ -1,0 +1,95 @@
+---
+title: "Teste de hipótese na prática: da média ao teste A/B"
+summary: "O passo a passo do teste t com uma conexão que não entrega o prometido, quando usar uma ou duas caudas, a ligação com o intervalo de confiança e como comparar duas versões de uma página."
+date: "2026-12-15"
+status: "publicado"
+tema: "testes-de-hipotese"
+ordem: 3
+tags: ["estatística", "inferência", "teste t", "teste a/b"]
+---
+
+O plano de internet promete 300 Mbps. Em 36 medições sorteadas ao longo de um mês, a média foi 288, com desvio-padrão de 30. A operadora responde o esperado: "a velocidade oscila, foi coincidência".
+
+É uma defesa razoável, e dá pra testar. Se a média verdadeira fosse mesmo 300, com que frequência 36 medições dariam uma média tão longe quanto 288? Se for raro, a coincidência fica difícil de sustentar.
+
+## O passo a passo
+
+**1. Escrever as hipóteses.** A nula é a alegação da operadora: a média é 300. A alternativa: a média é diferente de 300.
+
+**2. Escolher o nível de significância.** 5%, decidido antes de olhar os dados.
+
+**3. Calcular a estatística de teste.** Os 12 Mbps de diferença não dizem nada sozinhos. É preciso compará-los com o quanto uma média de 36 medições costuma oscilar, que é o erro-padrão, 30 ÷ √36 = 5:
+
+> t = (288 − 300) ÷ 5 = −2,4
+
+A média observada está a 2,4 erros-padrão do valor prometido.
+
+**4. Comparar com a distribuição.** Se a nula for verdadeira, esse número segue uma **t de Student** com 35 graus de liberdade. Nela, 95% dos valores ficam entre −2,03 e 2,03. O que está fora dessa faixa é a **região crítica**, ou de rejeição. O −2,4 caiu nela.
+
+**5. Concluir.** Rejeita-se a nula. O p-valor é 2,2%: se a média fosse 300, um desvio desse tamanho apareceria em cerca de 1 a cada 46 amostras. A coincidência é possível, mas não convence.
+
+Toda estatística de teste tem a mesma cara: **o que se observou, menos o que a nula previa, dividido pelo erro-padrão**. É sinal sobre ruído. Muda o erro-padrão e muda a tabela, mas a estrutura se repete.
+
+### Z ou t?
+
+| Situação | Estatística |
+| --- | --- |
+| Desvio da população conhecido, dados normais | z, tabela da normal |
+| Desvio desconhecido, dados mais ou menos normais | t, com n − 1 graus de liberdade |
+| Amostra grande, qualquer formato | z ou t: dão quase o mesmo |
+
+Na prática, o desvio da população quase nunca é conhecido, e a t serve pra quase tudo. O caso que pede cuidado é amostra pequena com dados bem tortos: aí nem a t é confiável, e existem testes próprios, chamados de não paramétricos.
+
+## Uma cauda ou duas
+
+A alternativa usada foi "diferente de 300", que inclui mais e menos. É o teste **bilateral**, e o alfa se divide entre as duas pontas: 2,5% de cada lado.
+
+Dá pra argumentar que só interessa se a velocidade é **menor**. É o teste **unilateral**: os 5% ficam todos de um lado, o limite passa de −2,03 pra −1,69, e o p-valor cai pela metade, pra 1,1%.
+
+Parece vantagem de graça, e é aí que mora a tentação. Com p-valor bilateral de 8%, trocar pra unilateral dá 4% e "salva" o resultado. Isso é mudar a regra depois do jogo. O unilateral só é honesto quando a direção foi definida antes e quando um resultado do outro lado seria tratado como "nada encontrado". Na dúvida, use duas caudas.
+
+## O intervalo já sabia
+
+O **intervalo de confiança** de 95% pra essas medições vai de 277,8 a 298,2. O 300 está fora. Não é coincidência: num teste bilateral de 5%, rejeitar a nula é exatamente o mesmo que o valor dela cair **fora do intervalo de 95%**. São duas formas da mesma conta.
+
+E o intervalo conta mais. O teste diz só que 300 é difícil de sustentar. O intervalo diz que a média real deve estar entre 278 e 298, ou seja, a diferença pode ser grande ou quase nada. Sempre que der, mostre os dois.
+
+A confiança escolhida também muda a história. Com 99%, o intervalo vai de 274,4 a 301,6 e passa a incluir o 300. A mesma amostra rejeita a 5% e não rejeita a 1%. O p-valor de 2,2% resume isso: é o **menor alfa com que a nula ainda seria rejeitada**.
+
+## Comparando dois grupos
+
+No dia a dia de quem trabalha com software, a pergunta costuma ser outra: a versão nova é melhor que a antiga? É o **teste A/B**. Metade dos visitantes, sorteada, vê o botão atual, e a outra metade, o novo:
+
+| Versão | Visitantes | Cliques | Taxa |
+| --- | --- | --- | --- |
+| A | 4.000 | 200 | 5,0% |
+| B | 4.000 | 248 | 6,2% |
+
+A nula diz que as duas taxas são iguais e que o 1,2 ponto veio do sorteio. A conta tem a mesma cara: diferença dividida pelo erro-padrão da diferença. Dá z = 2,33 e p-valor de **2,0%**. Rejeita-se a nula.
+
+Agora o tamanho do efeito: o intervalo de 95% pro ganho vai de **0,2 a 2,2 pontos**. O botão novo parece melhor, mas ninguém deveria prometer 1,2 no relatório.
+
+Com 400 visitantes por versão e praticamente as mesmas taxas, 20 cliques contra 25, o p-valor seria de 44%. A diferença é a mesma, mas faltam dados pra separá-la do acaso.
+
+### Espiar estraga o teste
+
+O erro mais comum em teste A/B é olhar o painel todo dia e parar quando der significativo. Cada olhada é uma chance nova de alarme falso.
+
+Simulei isso com dois grupos **idênticos**, conferindo o resultado dez vezes ao longo da coleta e parando no primeiro p-valor abaixo de 5%. O teste encontrou uma diferença inexistente em **19%** das vezes, quase quatro vezes o prometido.
+
+A solução é simples de dizer e difícil de cumprir: definir o tamanho da amostra antes e só concluir no fim. Quem precisa mesmo acompanhar no caminho usa métodos feitos pra isso, os testes sequenciais.
+
+## Antes de acreditar no resultado
+
+- **As medições são independentes?** Trinta e seis testes de velocidade feitos em sequência, na mesma noite, medem aquela noite, e não o mês.
+- **A amostra foi sorteada?** Se você só mede quando a internet está ruim, a média vai ser baixa, e o teste vai confirmar com toda a certeza.
+- **Quantos testes foram feitos?** Um resultado significativo entre vinte tentativas é o esperado do acaso.
+- **O efeito importa?** Doze Mbps em 300 são 4%. O teste diz que a diferença existe. Se vale a reclamação, é você quem decide.
+
+> **Curiosidade:** em 2012, a Microsoft testou no Bing uma mudança pequena na forma de mostrar os títulos dos anúncios. A ideia tinha ficado meses parada, sem ninguém achar que valia a pena. O teste A/B mostrou um aumento de cerca de 12% na receita, mais de 100 milhões de dólares por ano só nos Estados Unidos. A lição que a equipe tirou foi que quase ninguém acerta, de antemão, qual ideia vai funcionar.
+
+> **Experimente:** no Excel, `=DIST.T.BC(2,4;35)` dá o p-valor bilateral da operadora. O número entra sem o sinal de menos. Pra comparar dois grupos a partir dos dados brutos, existe `TESTE.T`. Em Python, a biblioteca SciPy tem `ttest_1samp`, pra uma média contra um valor, e `ttest_ind`, pra dois grupos.
+
+## O que fica
+
+O teste t mede quantos erros-padrão separam o observado do que a nula previa, e a tabela diz se essa distância é rara. O intervalo de confiança chega à mesma decisão e ainda mostra o tamanho do efeito. A conta é a parte fácil. O que decide se o resultado vale alguma coisa vem antes dela: sortear bem, fixar as regras e não ficar espiando.

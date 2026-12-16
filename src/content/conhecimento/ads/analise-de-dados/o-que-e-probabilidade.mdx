@@ -1,0 +1,108 @@
+---
+title: "Probabilidade: um número para a incerteza"
+summary: "Experimento aleatório, espaço amostral e eventos explicados com pedra, papel e tesoura, e as duas formas de chegar a uma probabilidade: contando possibilidades ou observando repetições."
+date: "2026-12-15"
+status: "publicado"
+tema: "probabilidade"
+ordem: 1
+tags: ["estatística", "análise de dados", "probabilidade"]
+---
+
+O aplicativo dizia 30% de chance de chuva. Você saiu sem guarda-chuva e voltou encharcado. O aplicativo errou?
+
+Não dá pra saber. Ele não disse que não ia chover: disse que, de cada cem dias parecidos com aquele, choveria em uns trinta. Você pegou um dos trinta. Pra julgar a previsão, seria preciso juntar todos os dias em que ele falou "30%" e conferir se choveu em mais ou menos 30% deles.
+
+É isso que a **probabilidade** faz. Ela não adivinha o resultado de uma vez específica. Ela mede o tamanho da incerteza, numa escala que vai de 0 (impossível) a 1 (certo).
+
+## Experimento aleatório
+
+Um **experimento aleatório** é qualquer processo que, mesmo repetido nas mesmas condições, pode dar resultados diferentes. Jogar um dado, sortear um nome, medir quanto tempo a próxima página vai levar pra carregar.
+
+Não saber **qual** resultado vem não impede de saber **quais** podem vir. O conjunto de todos eles é o **espaço amostral**, representado pela letra S.
+
+- **Uma moeda:** cara ou coroa. Dois resultados.
+- **Um dado:** de 1 a 6. Seis resultados.
+- **O tempo de carregamento da página:** qualquer valor positivo. Infinitos resultados, e nesse caso o espaço amostral é **contínuo**.
+
+## Pedra, papel e tesoura
+
+Ana e Bia jogam uma rodada. Cada uma tem três opções, então o espaço amostral tem 3 × 3 = **9 resultados**:
+
+| | Bia: pedra | Bia: papel | Bia: tesoura |
+| --- | --- | --- | --- |
+| **Ana: pedra** | empate | Bia | Ana |
+| **Ana: papel** | Ana | empate | Bia |
+| **Ana: tesoura** | Bia | Ana | empate |
+
+Um **evento** é um pedaço desse espaço, o grupo de resultados que interessa. "Deu empate" é um evento com 3 resultados. "Ana jogou pedra" é outro, também com 3: a primeira linha inteira.
+
+### Combinando eventos
+
+Como eventos são conjuntos, dá pra combiná-los do mesmo jeito:
+
+| Operação | Símbolo | Lê-se | No jogo | Resultados |
+| --- | --- | --- | --- | --- |
+| União | A ∪ B | A **ou** B | Ana jogou pedra ou deu empate | 5 |
+| Interseção | A ∩ B | A **e** B | Ana jogou pedra e deu empate | 1 |
+| Complementar | Aᶜ | **não** A | Não deu empate | 6 |
+
+A união dá 5 e não 6 porque "pedra contra pedra" está nos dois eventos e só pode ser contado uma vez. O "ou" da probabilidade inclui esse caso: vale um, vale outro, valem os dois.
+
+### Eventos que não se misturam
+
+Ana ganhar e Bia ganhar na mesma rodada é impossível. Eventos assim são **mutuamente excludentes**: a interseção deles é vazia.
+
+Agora junte os três: Ana ganha, Bia ganha, empate. Nenhum se sobrepõe ao outro, e os três juntos cobrem a tabela inteira. Isso é uma **partição** do espaço amostral. Toda rodada cai em exatamente uma das três partes, sem sobra e sem repetição. Parece só uma arrumação, mas dividir um problema em partes desse jeito é o que torna vários cálculos possíveis.
+
+## Primeira forma: contar
+
+Se todos os resultados têm a mesma chance, a probabilidade é uma divisão:
+
+> P(A) = resultados favoráveis ÷ resultados possíveis
+
+É a **definição clássica**. Se Ana e Bia escolhem ao acaso, a probabilidade de empate é 3 ÷ 9, cerca de 33%. A de não empatar é 6 ÷ 9, cerca de 67%.
+
+As duas somam 100%, e isso vale sempre: **P(não A) = 1 − P(A)**. Muitas vezes o contrário é bem mais fácil de calcular, e aí basta descontar de 1.
+
+### A condição que todo mundo esquece
+
+"Ou eu ganho na loteria, ou não ganho. Então é 50%." São dois resultados, sim, mas eles não têm a mesma chance, e sem isso a divisão não vale nada. O termo técnico é que os resultados precisam ser **equiprováveis**.
+
+No próprio jogo a condição pode falhar. Se a Ana tem mania de começar com pedra, as nove casas da tabela deixam de ter o mesmo peso.
+
+> **Curiosidade:** até gente grande caiu nessa. No século 18, o matemático francês D'Alembert calculou a chance de sair pelo menos uma cara em dois lançamentos de moeda e chegou a 2/3. Ele contou três casos: cara logo na primeira, cara só na segunda, nenhuma cara. Só que o primeiro caso vale por dois (cara-cara e cara-coroa). São quatro resultados equiprováveis, e a resposta é 3/4.
+
+## Segunda forma: observar
+
+Jogue uma tachinha pro alto. Ela pode cair com a ponta pra cima ou de lado. Qual a chance de cada um? Não existe simetria pra apoiar a conta, como no dado. O jeito é jogar muitas vezes e anotar.
+
+Essa é a **definição frequentista**: a probabilidade é o valor do qual a frequência relativa se aproxima quando o número de repetições cresce. Se em 1.000 arremessos a ponta ficou pra cima em 620, a estimativa é 62%.
+
+É assim que se estima quase tudo que importa fora dos jogos: a chance de um pagamento falhar, de um cliente cancelar a assinatura, de um voo atrasar. Ninguém deduz esses números. Alguém contou.
+
+| | Clássica | Frequentista |
+| --- | --- | --- |
+| De onde vem | Do raciocínio | Dos dados |
+| Precisa de | Resultados equiprováveis | Muitas repetições |
+| Resultado | Exato | Estimativa |
+| Exemplo | Dado, sorteio | Tachinha, atraso de voo |
+
+## Onde as duas se encontram
+
+Simulei um dado no computador e contei os seis. Pela definição clássica, a resposta é 1 ÷ 6, ou 16,67%. Olha o que a contagem mostrou:
+
+| Lançamentos | Seis obtidos | Frequência relativa |
+| --- | --- | --- |
+| 10 | 1 | 10% |
+| 100 | 20 | 20% |
+| 1.000 | 163 | 16,3% |
+| 10.000 | 1.627 | 16,27% |
+| 100.000 | 16.551 | 16,55% |
+
+Com poucos lançamentos, a frequência pula de um lado pro outro. Com muitos, ela se acomoda perto do valor teórico. É a **lei dos grandes números**, e ela explica por que uma pesquisa com dez pessoas não diz quase nada.
+
+> **Experimente:** numa planilha do Excel, digite `=ALEATÓRIOENTRE(1;6)` e arraste por mil linhas da coluna A. Em outra célula, `=CONT.SE(A1:A1000;6)/1000` mostra a frequência do seis. Cada vez que você aperta F9, são mil lançamentos novos. Depois refaça com dez linhas e veja como o número fica inquieto.
+
+## O que fica
+
+O espaço amostral lista tudo que pode acontecer, e um evento é o pedaço dele que interessa. Quando os resultados são equiprováveis, a probabilidade sai de uma divisão. Quando não são, sai da observação de muitas repetições. E em nenhum dos casos ela promete o que vai acontecer da próxima vez: 30% de chance de chuva também molha.

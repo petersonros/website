@@ -1,0 +1,106 @@
+---
+title: "A reta é boa? R², resíduos e os limites da regressão"
+summary: "O que o R² mede e o que ele esconde, como um único ponto derruba uma regressão, por que colunas aleatórias melhoram o ajuste e até onde dá para confiar numa previsão."
+date: "2026-12-15"
+status: "publicado"
+tema: "modelo-basico-de-regressao-linear"
+ordem: 3
+tags: ["estatística", "análise de dados", "regressão linear", "r-quadrado"]
+---
+
+Gerei uma coluna de números aleatórios, com 20 linhas. Depois gerei outras 15 colunas, também aleatórias, sem relação nenhuma com a primeira, e pedi a uma regressão que usasse as 15 pra explicar aquela uma. Repeti isso mil vezes. Em média, o modelo "explicou" **79%** da variação.
+
+Explicou ruído com ruído. A qualquer pessoa que visse só o número final, pareceria um ótimo modelo.
+
+Uma regressão **sempre** devolve uma resposta. Dê a ela qualquer tabela, e saem coeficientes com várias casas decimais. Saber se eles valem alguma coisa é outra etapa, e é dela que trata este artigo.
+
+## R²: quanto a reta explica
+
+Cinco apartamentos de um bairro, de 30 a 70 m², foram resumidos pela reta **aluguel = 350 + 25 × área**. O quanto ela ajuda?
+
+A comparação é com não ter reta nenhuma. Sem saber a área, o melhor palpite pra qualquer apartamento seria a média, R$ 1.600. Os erros desse palpite, ao quadrado, somam 640.000. É a **soma total**, toda a variação que existe pra ser explicada. Com a reta, os erros ao quadrado somam só 15.000, a **soma dos resíduos**.
+
+> R² = 1 − (15.000 ÷ 640.000) ≈ 0,98
+
+O **R²**, ou coeficiente de determinação, é a fração da variação que a reta deu conta de explicar. Aqui, 98%.
+
+- **0:** a reta não ajuda em nada, dá no mesmo que usar a média.
+- **1:** todos os pontos estão exatamente em cima da reta.
+
+Com uma variável só, ele é também a correlação ao quadrado: r ≈ 0,988 e r² ≈ 0,977.
+
+### O que é um bom R²?
+
+Depende do assunto. Num experimento de física, 0,95 pode ser decepcionante. Pra prever o comportamento de pessoas, 0,2 já pode ser útil, porque gente é difícil de prever. Um R² baixo também não invalida a inclinação: o efeito pode ser real e apenas pequeno perto de tudo mais que influencia o resultado.
+
+## O que o R² não vê
+
+**Não diz se a relação é reta.** Com x indo de −3 a 3 e y = x², a relação é perfeita, sem erro nenhum. O R² da reta é **zero**, porque a metade que desce cancela a que sobe. O contrário também acontece: uma curva suave pode dar 0,95 numa reta que erra sempre do mesmo jeito.
+
+**Não diz se há causa.** Duas coisas que só crescem com o tempo, como o preço do pão e o número de celulares, têm R² altíssimo uma com a outra.
+
+**Não diz se a previsão funciona.** É o caso dos números aleatórios do começo. Acrescentar uma variável **nunca piora** o R², mesmo que ela seja lixo, porque a regressão sempre acha algum jeito de usá-la:
+
+| Colunas aleatórias (20 linhas) | R² médio |
+| --- | --- |
+| 1 | 0,05 |
+| 5 | 0,26 |
+| 10 | 0,52 |
+| 15 | 0,79 |
+| 19 | 1,00 |
+
+Com 19 variáveis e 20 linhas, o ajuste é perfeito e não significa nada. O modelo decorou os dados. Isso é o **sobreajuste**, ou *overfitting*.
+
+O **R² ajustado** desconta o número de variáveis e ajuda a comparar modelos. O teste mais honesto, porém, é outro: separar uma parte dos dados **antes**, ajustar o modelo com o resto e medir o erro na parte que ele nunca viu. Ruído decorado não se repete em dados novos.
+
+## Olhe os resíduos
+
+O resíduo é o que sobrou depois da reta. Se ela capturou tudo que havia de padrão, o que sobra deve parecer bagunça. Desenhe os resíduos contra x e procure formas:
+
+| O que aparece | O que indica |
+| --- | --- |
+| Nuvem sem forma em torno do zero | Tudo certo |
+| Curva, em U ou em arco | A relação não é uma reta |
+| Funil, que abre ou fecha | O erro muda de tamanho conforme x |
+| Um ponto muito longe | Valor atípico, vale investigar |
+| Sequências do mesmo lado, em dados no tempo | Um erro está ligado ao anterior |
+
+O funil é comum em preços: apartamentos pequenos custam valores parecidos, e os grandes variam muito. A reta ainda serve, mas a margem de erro calculada do jeito padrão deixa de ser confiável.
+
+### Um ponto basta
+
+Acrescente aos cinco apartamentos um sexto, de 120 m² por R$ 1.500, talvez num prédio sem elevador e precisando de reforma:
+
+| | Cinco pontos | Com o sexto |
+| --- | --- | --- |
+| Inclinação | R$ 25 por m² | R$ 3,77 por m² |
+| Intercepto | 350 | 1.351 |
+| R² | 0,98 | 0,11 |
+
+Um anúncio acabou com a reta. Ele pesa tanto porque está **longe dos outros em x**, e como os erros entram ao quadrado, a reta se dobra pra não ficar longe dele. É o mesmo efeito de uma alavanca, e o nome técnico é esse: ponto de **alavancagem**.
+
+Apagar o ponto porque atrapalha não é solução. Pode ser um erro de digitação, e aí se corrige. Pode ser um apartamento que não pertence ao grupo, e aí se exclui, explicando. Ou pode ser a prova de que a reta simples não descreve esse mercado.
+
+## A margem da inclinação
+
+Os R$ 25 por metro saíram de cinco anúncios. Outros cinco dariam 23, ou 28. Como toda estimativa, a inclinação tem erro-padrão e intervalo de confiança.
+
+Aqui, o erro-padrão é de R$ 2,24, e o intervalo de 95% vai de **R$ 18 a R$ 32** por metro. Com poucos dados, a margem é larga mesmo com R² de 0,98.
+
+O teste de hipótese mais comum em regressão pergunta se a inclinação poderia ser **zero**, ou seja, se x não tem relação linear com y. Como o zero está bem longe do intervalo, a hipótese é rejeitada. É isso que significa o p-valor ao lado de cada coeficiente nos programas de estatística.
+
+Essas margens dependem de condições: relação linear, observações independentes, erros com espalhamento constante e, em amostras pequenas, mais ou menos normais. Com cinco pontos quase não dá pra conferir nenhuma delas. O exemplo serve pra mostrar a conta, e não pra fechar contrato.
+
+## Não saia do mapa
+
+A reta foi construída com apartamentos de 30 a 70 m². Pra 55, a previsão é razoável. Pra 500 m², ela diz R$ 12.850, e não há um único dado que sustente isso.
+
+Prever dentro da faixa observada é **interpolar**. Prever fora é **extrapolar**, e supõe que a tendência continua igual num lugar onde ninguém olhou. Uma criança que cresce 6 cm por ano dos 5 aos 10 não vai ter quase 4 metros aos 50.
+
+> **Curiosidade:** em 2004, uma revista científica de primeira linha, a Nature, publicou uma regressão com os tempos dos campeões olímpicos dos 100 metros rasos. As mulheres vinham melhorando mais rápido que os homens, e, prolongando as duas retas, elas correriam mais rápido na Olimpíada de 2156. Um leitor respondeu que, pelo mesmo raciocínio, por volta do ano 2636 alguém terminaria a prova num tempo negativo, antes de largar.
+
+> **Experimente:** com as áreas em A1:A5 e os aluguéis em B1:B5 no Excel, `=RQUAD(B1:B5;A1:A5)` dá 0,977. Acrescente o sexto apartamento na linha 6, atualize o intervalo e veja a queda. Depois mude a área dele de 120 pra 50, com o mesmo preço, e repare como o estrago diminui: perto do centro, um ponto estranho tem pouca alavanca.
+
+## O que fica
+
+O R² diz quanto da variação a reta acompanhou, e só. Ele não garante que a relação seja reta, nem que exista causa, nem que a próxima previsão acerte. Pra isso servem o gráfico dos resíduos, o intervalo da inclinação e dados que o modelo ainda não viu. Uma regressão sempre responde. Desconfiar da resposta é a parte que sobra pra quem usa.
