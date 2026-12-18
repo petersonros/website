@@ -11,7 +11,7 @@ import { assuntos, subsecoes } from "@/data/conhecimento";
 export const metadata: Metadata = {
   title: "Conhecimento",
   description:
-    "Base de conhecimento técnico de Peterson, organizada por assunto: Git, sistemas, web, ADS e Scratch.",
+    "Base de conhecimento técnico de Peterson, organizada por assunto: Git, sistemas, web, React, ADS e Scratch.",
 };
 
 export default function ConhecimentoPage() {

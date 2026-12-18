@@ -12,6 +12,7 @@ export const assuntos: { slug: Assunto; titulo: string; descricao: string }[] = 
   { slug: "sistemas", titulo: "Sistemas", descricao: "Linux e Windows no dia a dia: pacotes, terminal e automação." },
   { slug: "python", titulo: "Python", descricao: "Scripts e ferramentas em Python." },
   { slug: "web", titulo: "Web", descricao: "Hospedagem, deploy e desenvolvimento web." },
+  { slug: "react", titulo: "React", descricao: "Componentes, estado e animação na prática." },
 ];
 
 /** Subseções com páginas próprias, listadas depois dos assuntos. */

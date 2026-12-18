@@ -1,0 +1,545 @@
+---
+title: "Animando letras com React: de Peterson a Peter"
+summary: "Passo a passo de um componente React que embaralha, move e troca letras de uma palavra, usando só estado, setTimeout e transições CSS, sem biblioteca de animação."
+date: "2026-12-17"
+assunto: "react"
+status: "publicado"
+kind: "tutorial"
+tags: ["react", "css", "animação", "hooks"]
+---
+
+import { PetersonRideSeason } from "@/components/tutoriais/letras-animadas/PetersonRideSeason";
+import {
+  DemoPalco,
+  DemoMovimento,
+  DemoCorOpacidade,
+  DemoLinhaDoTempo,
+  DemoEntraESai,
+} from "@/components/tutoriais/letras-animadas/demos";
+
+## O que a gente vai construir
+
+Um nome que se desmonta e se remonta. **Peterson** perde o "Pete", as letras que sobram andam pros lados, letras novas aparecem nos espaços e a palavra vira **ride season**. Depois tudo volta, o "son" vai embora e sobra **Peter**:
+
+<PetersonRideSeason />
+
+Não tem biblioteca de animação nenhuma. O componente usa só três coisas que todo projeto React já tem: **estado** (`useState`), **tempo** (`setTimeout` e `setInterval` dentro de um `useEffect`) e **transição CSS**. Cada passo abaixo acrescenta uma peça, e as demos mostram o componente exatamente no ponto em que o texto está.
+
+## Ideia geral
+
+1. A palavra deixa de ser uma string e vira uma **lista de letras**, cada uma com posição, cor e visibilidade
+2. Numa fonte monoespaçada, toda letra tem a mesma largura, então dá pra posicionar cada uma numa **coluna** usando a unidade `ch`
+3. Pra animar, só **mudamos o estado** (a posição, a cor, a opacidade), e o CSS cuida do caminho entre o valor antigo e o novo
+4. Uma sequência de `setTimeout` funciona como **roteiro**: em tal momento, tais letras mudam
+
+As três palavras cabem numa grade de 13 colunas, numeradas de 0 a 12. A contagem começa no 0 porque a coluna é a distância até a borda esquerda: a letra na coluna 0 fica encostada na borda, e a da coluna 1 fica a uma letra de distância.
+
+| Coluna | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Peterson | | | P | e | t | e | r | s | o | n | | | |
+| ride season | | r | i | d | e | | s | e | a | s | o | n | |
+| Peter | | | | | P | e | t | e | r | | | | |
+
+As colunas 0 e 12 nunca recebem letra: elas são uma margem de uma letra de cada lado, pra que ride season, a palavra mais longa, fique centralizada no palco.
+
+Repare que o "r" de Peterson é o mesmo "r" de ride season e de Peter: ele só muda de coluna. O mesmo vale pro "son", que anda pro fim da palavra. Já "ide sea" são letras novas, que entram e depois saem.
+
+## Passo 1 — Letras como dados
+
+Antes de animar qualquer coisa, a palavra precisa virar dados. Cada letra ganha um tipo:
+
+```tsx
+type Color = "primary" | "danger" | "accent";
+
+type Letter = {
+  id: string;
+  final: string;
+  pos: number; // posição em "ch" dentro do palco
+  color: Color;
+  visible: boolean;
+};
+```
+
+- **`id`** identifica a letra ao longo de toda a animação. Peterson tem dois "e", então eles viram `E1` e `E2`: o texto é igual, mas são peças diferentes
+- **`final`** é o caractere que a letra mostra quando está parada
+- **`pos`** é a coluna onde ela está
+- **`color`** é um apelido de cor, não a cor em si. Quem traduz o apelido pra uma cor de verdade é um mapa separado, e assim dá pra trocar a paleta sem mexer na lógica
+- **`visible`** diz se a letra aparece ou não
+
+O estado inicial é Peterson, começando na coluna 2:
+
+```tsx
+const COLORS: Record<Color, string> = {
+  primary: "var(--foreground)",
+  danger: "#e06c5f",
+  accent: "var(--primary)",
+};
+
+const INITIAL: Letter[] = [
+  { id: "P", final: "P", pos: 2, color: "primary", visible: true },
+  { id: "E1", final: "e", pos: 3, color: "primary", visible: true },
+  { id: "T", final: "t", pos: 4, color: "primary", visible: true },
+  { id: "E2", final: "e", pos: 5, color: "primary", visible: true },
+  { id: "R", final: "r", pos: 6, color: "primary", visible: true },
+  { id: "S", final: "s", pos: 7, color: "primary", visible: true },
+  { id: "O", final: "o", pos: 8, color: "primary", visible: true },
+  { id: "N", final: "n", pos: 9, color: "primary", visible: true },
+];
+```
+
+Os grupos que se movem juntos ganham constantes próprias, pra não repetir a lista de ids em todo lugar:
+
+```tsx
+const PETE = ["P", "E1", "T", "E2"];
+const SON = ["S", "O", "N"];
+const NEW_RIDE = ["i", "d", "e1", "s1", "e2", "a"];
+```
+
+## Passo 2 — O palco e a unidade `ch`
+
+A unidade **`ch`** vale a largura do caractere "0" na fonte atual. Numa fonte monoespaçada todos os caracteres têm essa mesma largura, então `left: 6ch` quer dizer, literalmente, "seis letras pra direita".
+
+O palco é uma caixa com `position: relative` e 13 colunas de largura. Cada letra é um `span` com `position: absolute`, posicionado pela própria coluna:
+
+```tsx
+<div
+  role="img"
+  aria-label="Peterson se transforma em ride season e depois em Peter"
+  style={{
+    position: "relative",
+    width: "13ch",
+    height: "1.3em",
+    margin: "1.5rem auto 1rem",
+    fontFamily: "var(--font-mono), ui-monospace, monospace",
+    fontSize,
+    fontWeight: 500,
+    lineHeight: 1.3,
+  }}
+>
+  {letters.map((l) => (
+    <span
+      key={l.id}
+      style={{
+        position: "absolute",
+        top: 0,
+        left: `${l.pos}ch`,
+        opacity: l.visible ? 1 : 0,
+        color: COLORS[l.color],
+      }}
+    >
+      {l.final}
+    </span>
+  ))}
+</div>
+```
+
+<DemoPalco />
+
+Dois detalhes que parecem bobos, mas não são:
+
+- **`key={l.id}`, e não o índice do array.** É a `key` que diz ao React "esse `span` é o mesmo de antes". Com o índice, quando uma letra sai da lista, as seguintes herdam o `span` da vizinha, e a animação pula em vez de deslizar
+- **`fontSize` é um número.** No `style` do React, número sem unidade vira pixel, então `fontSize: 40` é `40px`. Como tudo dentro do palco é medido em `ch` e `em`, mudar o tamanho da fonte escala o desenho inteiro
+
+> Por que absoluto, e não letras lado a lado? Porque, no fluxo normal do texto, a posição de cada letra depende das anteriores. Com `position: absolute`, cada uma tem a sua coluna, e uma letra pode passar por cima da outra sem empurrar ninguém.
+
+## Passo 3 — Movimento com `transition`
+
+Aqui está o truque que sustenta o componente inteiro: **o React não anima nada**. Ele só troca o `left` de `6ch` pra `1ch`. Quem desenha o caminho entre um valor e outro é o navegador, porque o `span` tem uma transição declarada:
+
+```tsx
+<span
+  key={l.id}
+  className="transition-[left,opacity,color] duration-700 ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none"
+  style={{ /* ...igual ao passo 2 */ }}
+>
+```
+
+Isso é Tailwind, e equivale a este CSS:
+
+```css
+transition-property: left, opacity, color;
+transition-duration: 700ms;
+transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+```
+
+A curva `cubic-bezier(.4, 0, .2, 1)` acelera no começo e freia no fim, como um objeto de verdade. E o `motion-reduce:transition-none` desliga tudo pra quem configurou o sistema pra reduzir animações; a gente volta nisso no passo 8.
+
+<DemoMovimento />
+
+O botão da demo só faz `pos = 11 - pos` em cada letra. As letras se cruzam no meio do caminho e ninguém escreveu uma linha de código pra isso.
+
+## Passo 4 — Cor e opacidade também são estado
+
+Se `left` anima, `color` e `opacity` também: eles já estão na lista da transição. Então "apagar" uma letra é só `visible: false`, e "marcar como errada" é só `color: "danger"`.
+
+Pra mudar uma letra sem tocar nas outras, uma função pequena chamada **`patch`**:
+
+```tsx
+const patch = (id: string, p: Partial<Letter>) =>
+  setLetters((ls) => ls.map((l) => (l.id === id ? { ...l, ...p } : l)));
+```
+
+`Partial<Letter>` aceita qualquer pedaço de uma letra: `{ pos: 1 }`, `{ color: "danger" }` ou os dois juntos. E o `setLetters` recebe uma **função** em vez de um valor. Isso importa porque, no passo 5, várias chamadas de `patch` vão acontecer em sequência, dentro do mesmo timeout. Com a função, cada chamada parte do resultado da anterior; com um valor direto, todas partiriam do mesmo estado antigo e só a última valeria.
+
+<DemoCorOpacidade />
+
+A ordem importa: primeiro a cor avisa quais letras vão sair, e só depois elas somem. Se as duas coisas acontecem juntas, a letra desbota antes de dar tempo de ver o vermelho.
+
+## Passo 5 — Um roteiro com `setTimeout`
+
+Agora a animação precisa andar sozinha. Cada ato é um `setTimeout`: aos 1,8 s Peterson começa a virar ride season, e aos 5 s ride season vira Peter. Esse roteiro roda uma vez, quando o componente aparece na tela, então ele mora num `useEffect`.
+
+Todo timer criado precisa ser cancelado se o componente sair da tela antes da hora. Senão, ele dispara depois e tenta atualizar um estado que nem existe mais. Pra isso, cada timer criado deixa registrada a sua própria **função de limpeza**:
+
+```tsx
+useEffect(() => {
+  const cleanups: (() => void)[] = [];
+
+  const later = (ms: number, fn: () => void) => {
+    const t = window.setTimeout(fn, ms);
+    cleanups.push(() => window.clearTimeout(t));
+  };
+
+  const patch = (id: string, p: Partial<Letter>) =>
+    setLetters((ls) => ls.map((l) => (l.id === id ? { ...l, ...p } : l)));
+
+  // Peterson -> ride season
+  later(1800, () => {
+    PETE.forEach((id) => patch(id, { color: "danger" }));
+    patch("R", { pos: 1 });
+    patch("S", { pos: 9 });
+    patch("O", { pos: 10 });
+    patch("N", { pos: 11 });
+    later(300, () => PETE.forEach((id) => patch(id, { visible: false })));
+  });
+
+  // ride season -> Peter (mesma ideia, ver o código completo)
+
+  return () => cleanups.forEach((fn) => fn());
+}, []);
+```
+
+Três coisas pra notar:
+
+- **As funções auxiliares moram dentro do efeito.** Assim o efeito não depende de nada que muda a cada render, a lista de dependências fica vazia (`[]`) com razão, e o linter do React não reclama
+- **`later` pode ser chamado dentro de outro `later`.** O `later(300, ...)` dentro do ato 1 só começa a contar quando o ato 1 dispara, ou seja, aos 2,1 s. Os timers aninhados também entram em `cleanups`, porque o array é o mesmo
+- **A limpeza não precisa saber o que é cada timer.** Ela só chama todas as funções guardadas. No passo 7 vão entrar intervalos (`setInterval`), e a limpeza continua sendo a mesma linha
+
+<DemoLinhaDoTempo />
+
+Funciona, mas sobra um espaço: fica "r    son", com quatro colunas vazias no meio. Falta preencher.
+
+## Passo 6 — Letras que entram e saem
+
+Uma letra nova não pode simplesmente aparecer na lista com `visible: true`. Se ela já nasce visível, não existe um "antes" pra transição partir: ela surge de uma vez. O jeito é fazer a letra nascer invisível e só ligar a visibilidade logo depois:
+
+```tsx
+const add = (l: Omit<Letter, "visible">) => {
+  setLetters((ls) => [...ls, { ...l, visible: false }]);
+  later(50, () => patch(l.id, { visible: true }));
+};
+```
+
+Os 50 ms dão tempo pro navegador desenhar a letra com opacidade 0. Quando o `visible` vira `true`, existe um valor antigo e um novo, e o fade acontece. O tipo `Omit<Letter, "visible">` deixa claro que quem chama `add` não escolhe a visibilidade: toda letra nova entra do mesmo jeito.
+
+Sair é o caminho inverso. Se a letra for tirada da lista na hora, o `span` desaparece antes de o fade acontecer. Então primeiro ela some, e só depois sai da lista:
+
+```tsx
+const remove = (id: string) => {
+  patch(id, { visible: false });
+  later(750, () => setLetters((ls) => ls.filter((l) => l.id !== id)));
+};
+```
+
+Os 750 ms são a duração da transição (700 ms) com uma pequena folga. Se esse número for menor que a transição, a letra é cortada no meio do fade.
+
+<DemoEntraESai />
+
+## Passo 7 — O embaralhamento
+
+O toque final é que, enquanto anda, a letra mostra caracteres aleatórios, como um letreiro de aeroporto. Isso fica num **estado separado**, que guarda só as letras que estão embaralhando naquele momento:
+
+```tsx
+const [scrambled, setScrambled] = useState<Record<string, string>>({});
+```
+
+No render, a letra mostra o caractere embaralhado se ele existir, e o final se não existir:
+
+```tsx
+{scrambled[l.id] ?? l.final}
+```
+
+Por que não trocar o `final` direto? Porque aí seria preciso lembrar qual era o caractere certo pra devolver no fim. Com um estado à parte, a letra nunca "esquece" quem ela é: basta apagar a entrada do embaralhamento que o `final` volta a aparecer.
+
+Quem sorteia é um `setInterval` a cada 70 ms, que para sozinho quando o tempo acaba:
+
+```tsx
+const scramble = (id: string, ms: number) => {
+  if (reduceMotion) return;
+  const end = Date.now() + ms;
+  const iv = window.setInterval(() => {
+    if (Date.now() >= end) {
+      window.clearInterval(iv);
+      setScrambled((s) => {
+        const n = { ...s };
+        delete n[id];
+        return n;
+      });
+    } else {
+      const c = CHARS[Math.floor(Math.random() * CHARS.length)];
+      setScrambled((s) => ({ ...s, [id]: c }));
+    }
+  }, 70);
+  cleanups.push(() => window.clearInterval(iv));
+};
+
+const move = (id: string, pos: number) => {
+  patch(id, { pos });
+  scramble(id, 700);
+};
+```
+
+`move` junta as duas coisas: muda a coluna e embaralha pelo mesmo tempo que a transição leva, 700 ms. No roteiro, todo `patch(id, { pos })` vira `move(id, pos)`. E repare no `cleanups.push` com `clearInterval`: é aqui que a ideia do passo 5 se paga, porque intervalos e timeouts são limpos do mesmo jeito.
+
+O resultado é a demo do começo do artigo.
+
+## Passo 8 — Reiniciar e respeitar quem não quer movimento
+
+### Reiniciar com `key`
+
+O jeito mais tentador de reiniciar é guardar um contador, colocar ele nas dependências do efeito e, lá dentro, chamar `setLetters(INITIAL)`. Funciona, mas é o React fazendo trabalho dobrado: renderiza com o estado velho, roda o efeito, e o efeito manda renderizar de novo. As versões recentes do linter do React apontam esse padrão como erro.
+
+O React já tem uma ferramenta pra "começar do zero": a **`key`**. Quando a `key` de um componente muda, o React desmonta o antigo (o que roda a limpeza dos timers) e monta um novo, com o estado inicial. Por isso o componente se divide em dois: o `Palco` com a animação, e uma casca que só guarda o contador:
+
+```tsx
+export function PetersonRideSeason({ fontSize = 40 }: Props) {
+  const [runKey, setRunKey] = useState(0);
+
+  return (
+    <div className="my-6">
+      <Palco key={runKey} fontSize={fontSize} />
+      <div className="flex justify-center">
+        <button type="button" onClick={() => setRunKey((k) => k + 1)}>
+          Reiniciar
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+O `Palco` nem sabe que pode ser reiniciado. Ele só roda o roteiro uma vez, do jeito mais simples possível.
+
+### Movimento reduzido
+
+Tem gente que sente enjoo ou tontura com coisa se mexendo na tela, e por isso configura o sistema pra **reduzir movimento**. O componente respeita isso em dois pontos:
+
+- no CSS, a classe `motion-reduce:transition-none` tira as transições, e as letras trocam de lugar sem deslizar
+- no JavaScript, o `scramble` não roda:
+
+```tsx
+const reduceMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+```
+
+A troca de palavras continua acontecendo, porque ela é o conteúdo. O que sai é o enfeite.
+
+> Experimente: no Chrome, abra o DevTools, aperte Ctrl+Shift+P, digite "reduced motion" e escolha "Emulate CSS prefers-reduced-motion: reduce". Depois clique em Reiniciar.
+
+### Leitor de tela
+
+Pra um leitor de tela, um monte de `span` soltos com letras trocando seria ruído puro. O palco tem `role="img"` e um `aria-label` que descreve a animação numa frase, e assim ele é lido como uma imagem.
+
+## Código completo
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Color = "primary" | "danger" | "accent";
+
+type Letter = {
+  id: string;
+  final: string;
+  pos: number; // posição em "ch" dentro do palco
+  color: Color;
+  visible: boolean;
+};
+
+const CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const COLORS: Record<Color, string> = {
+  primary: "var(--foreground)",
+  danger: "#e06c5f",
+  accent: "var(--primary)",
+};
+
+const INITIAL: Letter[] = [
+  { id: "P", final: "P", pos: 2, color: "primary", visible: true },
+  { id: "E1", final: "e", pos: 3, color: "primary", visible: true },
+  { id: "T", final: "t", pos: 4, color: "primary", visible: true },
+  { id: "E2", final: "e", pos: 5, color: "primary", visible: true },
+  { id: "R", final: "r", pos: 6, color: "primary", visible: true },
+  { id: "S", final: "s", pos: 7, color: "primary", visible: true },
+  { id: "O", final: "o", pos: 8, color: "primary", visible: true },
+  { id: "N", final: "n", pos: 9, color: "primary", visible: true },
+];
+
+const PETE = ["P", "E1", "T", "E2"];
+const SON = ["S", "O", "N"];
+const NEW_RIDE = ["i", "d", "e1", "s1", "e2", "a"];
+
+type Props = {
+  fontSize?: number;
+};
+
+function Palco({ fontSize }: { fontSize: number }) {
+  const [letters, setLetters] = useState<Letter[]>(INITIAL);
+  const [scrambled, setScrambled] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const cleanups: (() => void)[] = [];
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const later = (ms: number, fn: () => void) => {
+      const t = window.setTimeout(fn, ms);
+      cleanups.push(() => window.clearTimeout(t));
+    };
+
+    const patch = (id: string, p: Partial<Letter>) =>
+      setLetters((ls) => ls.map((l) => (l.id === id ? { ...l, ...p } : l)));
+
+    const add = (l: Omit<Letter, "visible">) => {
+      setLetters((ls) => [...ls, { ...l, visible: false }]);
+      later(50, () => patch(l.id, { visible: true }));
+    };
+
+    const remove = (id: string) => {
+      patch(id, { visible: false });
+      later(750, () => setLetters((ls) => ls.filter((l) => l.id !== id)));
+    };
+
+    const scramble = (id: string, ms: number) => {
+      if (reduceMotion) return;
+      const end = Date.now() + ms;
+      const iv = window.setInterval(() => {
+        if (Date.now() >= end) {
+          window.clearInterval(iv);
+          setScrambled((s) => {
+            const n = { ...s };
+            delete n[id];
+            return n;
+          });
+        } else {
+          const c = CHARS[Math.floor(Math.random() * CHARS.length)];
+          setScrambled((s) => ({ ...s, [id]: c }));
+        }
+      }, 70);
+      cleanups.push(() => window.clearInterval(iv));
+    };
+
+    const move = (id: string, pos: number) => {
+      patch(id, { pos });
+      scramble(id, 700);
+    };
+
+    // Peterson -> ride season
+    later(1800, () => {
+      PETE.forEach((id) => patch(id, { color: "danger" }));
+      move("R", 1);
+      move("S", 9);
+      move("O", 10);
+      move("N", 11);
+      add({ id: "i", final: "i", pos: 2, color: "accent" });
+      add({ id: "d", final: "d", pos: 3, color: "accent" });
+      add({ id: "e1", final: "e", pos: 4, color: "accent" });
+      add({ id: "s1", final: "s", pos: 6, color: "accent" });
+      add({ id: "e2", final: "e", pos: 7, color: "accent" });
+      add({ id: "a", final: "a", pos: 8, color: "accent" });
+      later(300, () => PETE.forEach((id) => patch(id, { visible: false })));
+    });
+
+    // ride season -> Peter
+    later(5000, () => {
+      NEW_RIDE.forEach(remove);
+      PETE.forEach((id) => patch(id, { color: "primary", visible: true }));
+      SON.forEach((id) => patch(id, { color: "danger" }));
+      later(400, () => SON.forEach((id) => patch(id, { visible: false })));
+      move("P", 4);
+      move("E1", 5);
+      move("T", 6);
+      move("E2", 7);
+      move("R", 8);
+    });
+
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
+  return (
+    <div
+      role="img"
+      aria-label="Peterson se transforma em ride season e depois em Peter"
+      style={{
+        position: "relative",
+        width: "13ch",
+        height: "1.3em",
+        margin: "1.5rem auto 1rem",
+        fontFamily: "var(--font-mono), ui-monospace, monospace",
+        fontSize,
+        fontWeight: 500,
+        lineHeight: 1.3,
+      }}
+    >
+      {letters.map((l) => (
+        <span
+          key={l.id}
+          className="transition-[left,opacity,color] duration-700 ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: `${l.pos}ch`,
+            opacity: l.visible ? 1 : 0,
+            color: COLORS[l.color],
+          }}
+        >
+          {scrambled[l.id] ?? l.final}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function PetersonRideSeason({ fontSize = 40 }: Props) {
+  const [runKey, setRunKey] = useState(0);
+
+  return (
+    <div className="my-6">
+      <Palco key={runKey} fontSize={fontSize} />
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={() => setRunKey((k) => k + 1)}
+          className="rounded border border-border px-3 py-1.5 font-mono text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+        >
+          Reiniciar
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+O código usa as variáveis de cor e as classes do Tailwind deste site. Em outro projeto, troque `COLORS` pelas suas cores e a `className` da transição pelo CSS equivalente do passo 3.
+
+## O que fica
+
+- Pra animar em React, **mude o estado e deixe o CSS desenhar o caminho**. Uma transição declarada no elemento faz o trabalho que pareceria exigir uma biblioteca
+- **`key` estável** é o que faz o React entender que um elemento se moveu, e não que foi trocado por outro
+- Elemento que entra precisa nascer no estado "antes"; elemento que sai precisa terminar a transição antes de deixar a lista
+- **Todo timer criado num efeito precisa de limpeza**. Guardar funções de limpeza, em vez de ids, deixa timeouts e intervalos no mesmo lugar
+- Pra recomeçar do zero, **troque a `key`** em vez de resetar estado dentro de um efeito
+- Movimento é enfeite: quem pediu menos movimento continua vendo o conteúdo

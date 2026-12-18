@@ -12,7 +12,7 @@ const destaques = [
   {
     href: "/conhecimento",
     label: "Conhecimento",
-    description: "Git, sistemas, web, ADS e Scratch, organizados por assunto.",
+    description: "Git, sistemas, web, React, ADS e Scratch, organizados por assunto.",
     icon: BookOpen,
   },
   {

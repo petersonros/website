@@ -56,7 +56,7 @@ Todo post é um arquivo `.mdx` com frontmatter `title`, `summary`, `date`, `stat
 
 | Seção | Pasta | Frontmatter extra |
 |---|---|---|
-| Conhecimento | `src/content/conhecimento/` | `assunto` (`git` \| `sistemas` \| `python` \| `web`, ver `src/data/conhecimento.ts`), `kind` (`tutorial` \| `relato`) |
+| Conhecimento | `src/content/conhecimento/` | `assunto` (`git` \| `sistemas` \| `python` \| `web` \| `react`, ver `src/data/conhecimento.ts`), `kind` (`tutorial` \| `relato`) |
 | Scratch | `src/content/conhecimento/scratch/` | `category` (`movement` \| `control` \| `operators`), `project`, `aula`, `sb3Download` |
 | Conexões | `src/content/conexoes/` | — |
 | ADS | `src/content/conhecimento/ads/<disciplina>/` | `tema`, `ordem` |
