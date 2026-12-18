@@ -19,14 +19,14 @@ body {
 
 /*
  * Header fixo: `bg-background/90` (Tailwind) não funciona aqui porque
- * `--background` está em formato hex fechado (#0f2b47), não em canais
+ * `--background` está em formato hex fechado (#0d2742), não em canais
  * "r g b" — o modificador de opacidade do Tailwind precisa de
  * `rgb(var(--x) / alpha)` e falha silenciosamente com hex fechado,
  * deixando o header sem cor de fundo nenhuma (só o blur). Por isso a cor
  * fixa em rgba() aqui, fora do Tailwind.
  */
 .site-header {
-  background-color: rgba(15, 43, 71, 0.65);
+  background-color: rgba(13, 39, 66, 0.65);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -54,7 +54,7 @@ body {
 }
 
 .hero-editor-bar {
-  background-color: rgba(15, 43, 71, 0.6);
+  background-color: rgba(13, 39, 66, 0.6);
 }
 
 /*

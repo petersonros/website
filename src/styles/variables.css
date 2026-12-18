@@ -5,12 +5,12 @@
  * alternável, o design aprovado é um único tema cianotipo escuro.
  */
 :root {
-  --background: #0f2b47;
+  --background: #0d2742;
   --foreground: #eaf2f8;
-  --card: #0b2138;
+  --card: #091e34;
   --border: #1c3a57;
   --primary: #e3a857;
-  --primary-foreground: #0f2b47;
+  --primary-foreground: #0d2742;
   --muted: #14304c;
   --muted-foreground: #9fb4c7;
 }
